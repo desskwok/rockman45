@@ -1,0 +1,72 @@
+{
+ "charged": {
+  "newProj": 0,
+  "projCls": "proj enemy",
+  "proj": {
+   "x": 332.69,
+   "y": 202.81
+  },
+  "mflash": null,
+  "bolt": null
+ },
+ "hitTiming": {
+  "hp0": 790,
+  "enemyRight": 391.18,
+  "hit": {
+   "cx": 371.16,
+   "cy": 203.08,
+   "overshoot": -20.02,
+   "t": 2485
+  }
+ },
+ "resize": {
+  "before": {
+   "err": "no proj"
+  },
+  "after": {
+   "err": "no proj"
+  }
+ },
+ "calibrator": {
+  "base": {
+   "options": [
+    "player|player（player_shoot.png）",
+    "__new__|＋新角色"
+   ],
+   "selected": "player",
+   "name": "player",
+   "muzzle": [
+    0.9989,
+    0.2908
+   ],
+   "nw": 896,
+   "crossShown": "block"
+  },
+  "afterNew": {
+   "name": "player",
+   "muzzle": [
+    0.9989,
+    0.2908
+   ],
+   "imgName": "player_shoot.png",
+   "crossShown": "block",
+   "inputShown": true
+  },
+  "afterType": {
+   "name": "enemy_sniper",
+   "entry": {
+    "img": "player_shoot.png",
+    "muzzle": [
+     0.9989,
+     0.2908
+    ]
+   }
+  }
+ },
+ "pose404": {
+  "projDxFromCellCenter": 34.48,
+  "projDyFromCellCenter": -0.01,
+  "poseW": 0,
+  "warns": []
+ }
+}

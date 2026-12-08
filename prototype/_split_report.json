@@ -1,0 +1,168 @@
+{
+  "task": "index.html 源碼拆檔 ＋ build.py 合併（brief v2，D0 byte-identical 驗收＋D1 安全網）",
+  "files": [
+    {
+      "path": "src/index.head.html",
+      "bytes": 477,
+      "lines": 10,
+      "start_line": 1,
+      "start_byte": 0,
+      "role": "主 html 骨架 A：BOM + <head> 至 <style> 開標籤"
+    },
+    {
+      "path": "src/style.css",
+      "bytes": 45431,
+      "lines": 737,
+      "start_line": 11,
+      "start_byte": 477,
+      "role": "<style> 全部內容（L11-747）"
+    },
+    {
+      "path": "src/index.mid.html",
+      "bytes": 10311,
+      "lines": 200,
+      "start_line": 748,
+      "start_byte": 45908,
+      "role": "</style> 至 <script> 開標籤（L748-947）"
+    },
+    {
+      "path": "src/game.js",
+      "bytes": 146466,
+      "lines": 3150,
+      "start_line": 948,
+      "start_byte": 56219,
+      "role": "<script> 全部內容（L948-4097）"
+    },
+    {
+      "path": "src/index.tail.html",
+      "bytes": 29,
+      "lines": 4,
+      "start_line": 4098,
+      "start_byte": 202685,
+      "role": "</script> 至 EOF（L4098-4101，含尾 \r\n）"
+    }
+  ],
+  "build": {
+    "output": "build/index.html",
+    "output_bytes": 202714,
+    "sha256": "bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e",
+    "orig_sha256": "bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e",
+    "d0_match": true,
+    "byte_identical": true,
+    "crlf": 4100,
+    "bareLF": 0,
+    "note": "build.py 全 binary I/O（rb/wb）＋ b\"\".join；零生成字元；5 段按 src/manifest.json byte 偏移原序 join，切點喺行邊界、括號深度 0"
+  },
+  "split_method": "原檔無 SPLIT banner 且唔准加字元 → 用行/byte 偏移 manifest（src/manifest.json）；5 段：head 477B / style.css 45431B / mid 10311B / game.js 146466B / tail 29B；合計 202714B",
+  "checks": [
+    {
+      "name": "chk-home.mjs",
+      "pass": 15,
+      "total": 15,
+      "exit_code": 0
+    },
+    {
+      "name": "chk-btn.mjs",
+      "pass": 4,
+      "total": 4,
+      "exit_code": 0
+    },
+    {
+      "name": "visual-check.mjs",
+      "pass": 11,
+      "total": 11,
+      "exit_code": 0
+    },
+    {
+      "name": "zz_fixedbar.mjs",
+      "pass": 8,
+      "total": 8,
+      "exit_code": 0
+    },
+    {
+      "name": "zz_railfit.mjs",
+      "pass": 3,
+      "total": 4,
+      "exit_code": 1,
+      "note": "320px 已接受溢出，3/4 + exit 1 屬 brief 預期"
+    },
+    {
+      "name": "audit_views.mjs + build_audit.py",
+      "pass": 1,
+      "total": 1,
+      "exit_code": 0,
+      "detail": "audit_views: deckOpen/shopOpen/tourneyOpen/started 全 true、errors=[]；build_audit: count=5 dist={'med':3,'high':1,'low':1} views=8 shots=7 bytes=39355"
+    },
+    {
+      "name": "run4.py (6 rounds)",
+      "pass": 72,
+      "total": 72,
+      "exit_code": 0,
+      "note": "run4.py 冇 sys.exit（永綠），只記數唔作判準",
+      "rounds": [
+        {
+          "round": "round-06",
+          "pass_total": "13/13"
+        },
+        {
+          "round": "round-07",
+          "pass_total": "6/6"
+        },
+        {
+          "round": "round-08",
+          "pass_total": "13/13"
+        },
+        {
+          "round": "round-09",
+          "pass_total": "13/13"
+        },
+        {
+          "round": "round-10",
+          "pass_total": "21/21"
+        },
+        {
+          "round": "round-11",
+          "pass_total": "6/6"
+        }
+      ]
+    }
+  ],
+  "d1_logic": "D0 已證 build/index.html == index.html byte-for-byte，而 localhost:8000 供應嘅就係 prototype/index.html（實測 curl http://localhost:8000/ | sha256sum = bf8339c2…0582e，同兩檔一致），故各 check 讀 localhost:8000 等價於讀 build 產出。",
+  "bom_crlf": {
+    "bom": true,
+    "crlf": 4100,
+    "lines": 4101,
+    "bare_lf": 0,
+    "ends_crlf": true
+  },
+  "src_files_no_bom": "style.css / index.mid.html / game.js / index.tail.html 全無 BOM，bareLF 全 0；node --check src/game.js 通過",
+  "safety": {
+    "index_html_untouched": true,
+    "index_html_sha_before_after": "bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e（拆檔前後同一）",
+    "index.html.bak-layout": "未觸碰",
+    "git": "非 git repo（fatal: not a git repository）→ autocrlf 檢查 skip"
+  },
+  "anomalies": [
+    "原 src/ 係 12-06 00:08 舊版（index.html 於 02:51 改過），舊 build.py 用 text-mode + 標記 replace 會重寫換行；已重切換新 manifest 方案並覆寫 build.py，舊 src/index.html（標記骨架）已刪。",
+    "run4.py 永綠：只記 pass/total（合計 72/72），唔作 pass/fail 判準。",
+    "zz_railfit.mjs 3/4、exit 1 屬 brief 預期（fit_320 overflowed=true）。5 支 node check 全部 exit 0（無 124 timeout）。"
+  ],
+  "logs": [
+    "ego/_s_chk-home.log",
+    "ego/_s_chk-btn.log",
+    "ego/_s_visual-check.log",
+    "ego/_s_zz_fixedbar.log",
+    "ego/_s_zz_railfit.log",
+    "ego/_s_audit_views.log",
+    "ego/_s_build_audit.log",
+    "ego/_s_run4.log"
+  ],
+  "baseline_match": {
+    "chk-home": "15/15",
+    "chk-btn": "4/4",
+    "visual-check": "11/11",
+    "zz_fixedbar": "8/8",
+    "zz_railfit": "3/4 (exit 1 預期)",
+    "audit": "count=5 errors=[]"
+  }
+}

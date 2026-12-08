@@ -1,0 +1,88 @@
+{
+ "playerKids": [
+  {
+   "cls": "sp-fin",
+   "disp": "none"
+  },
+  {
+   "cls": "sp-helm",
+   "disp": "none"
+  },
+  {
+   "cls": "sp-visor",
+   "disp": "none"
+  },
+  {
+   "cls": "sp-core",
+   "disp": "none"
+  },
+  {
+   "cls": "sp-arm l",
+   "disp": "none"
+  },
+  {
+   "cls": "sp-arm r",
+   "disp": "none"
+  },
+  {
+   "cls": "sp-leg l",
+   "disp": "none"
+  },
+  {
+   "cls": "sp-leg r",
+   "disp": "none"
+  }
+ ],
+ "enemyKids": [
+  {
+   "cls": "sp-fin",
+   "disp": "block"
+  },
+  {
+   "cls": "sp-helm",
+   "disp": "block"
+  },
+  {
+   "cls": "sp-visor",
+   "disp": "block"
+  },
+  {
+   "cls": "sp-core",
+   "disp": "block"
+  },
+  {
+   "cls": "sp-arm l",
+   "disp": "block"
+  },
+  {
+   "cls": "sp-arm r",
+   "disp": "block"
+  },
+  {
+   "cls": "sp-leg l",
+   "disp": "block"
+  },
+  {
+   "cls": "sp-leg r",
+   "disp": "block"
+  }
+ ],
+ "cell": {
+  "x": 400.06072998046875,
+  "y": 251.63182067871094,
+  "w": 81.58218383789062,
+  "h": 78.38813781738281
+ },
+ "pose": {
+  "x": 394.5546875,
+  "y": 206.8125,
+  "w": 92.578125,
+  "h": 124,
+  "bottom": 330.8125,
+  "cx": 440.84375
+ },
+ "cellCx": 440.85182189941406,
+ "cellBottom": 330.01995849609375,
+ "alignX": 0,
+ "alignBottom": 1
+}

@@ -1,0 +1,15 @@
+WRITES []
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: TypeError: Cannot read properties of undefined (reading 'hp')
+    at hurtEnemy (http://localhost:8000/:1911:34)
+    at Object.killEnemy (http://localhost:8000/:4320:30)
+    at <anonymous>:1:12
+    at <anonymous>:1:24
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/_rt_test.mjs:138:1
+
+Node.js v24.13.0
+rt_exit=1

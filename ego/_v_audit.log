@@ -1,0 +1,16 @@
+DONE
+{
+  "shots": [
+    "C:\\Users\\kwoky\\Temp\\rockman45\\ego\\audit_out\\view_home.png",
+    "C:\\Users\\kwoky\\Temp\\rockman45\\ego\\audit_out\\view_deck.png",
+    "C:\\Users\\kwoky\\Temp\\rockman45\\ego\\audit_out\\view_shop.png",
+    "C:\\Users\\kwoky\\Temp\\rockman45\\ego\\audit_out\\view_tournament.png",
+    "C:\\Users\\kwoky\\Temp\\rockman45\\ego\\audit_out\\view_battle.png"
+  ],
+  "deckOpen": true,
+  "shopOpen": true,
+  "tourneyOpen": true,
+  "started": true,
+  "errors": []
+}
+EXIT=0

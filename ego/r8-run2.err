@@ -1,0 +1,59 @@
+{
+ "pass": 13,
+ "total": 13,
+ "R": {
+  "1_開局地圖": {
+   "ok": true,
+   "extra": "{\"clicked\":true,\"d1\":{\"open\":true,\"nodes\":6,\"cur\":1,\"locked\":5,\"cleared\":0,\"curName\":\"港灣碼頭\",\"goText\":\"前進\",\"goDis\":false,\"evText\":\"\",\"choices\":0,\"msg\":\"\",\"done\":false,\"doneTxt\":\"\",\"hudZ\":\"💰 0 Z\",\"hudS\":\"💎 0\",\"eco\":\"💰 0 Z　💎 0\"},\"m1\":{\"current\":\"n1\",\"cleared\":[],\"zenny\":0,\"shards\":0,\"rewardsLen\":0}}"
+  },
+  "2_事件＋HUD即時": {
+   "ok": true,
+   "extra": "{\"adv2\":\"ok\",\"d2a\":{\"evText\":\"一名流浪商人推住貨車經過。\",\"choices\":2},\"d2b\":{\"evText\":\"路邊一個半開嘅補給箱，入面閃住微光。\",\"choices\":2},\"d2c\":{\"msg\":\"✓ 箱入面有 80 Z，但陷阱擦傷你 50 HP。\",\"hudZ\":\"💰 80 Z\"},\"m2\":{\"current\":\"n2\",\"cleared\":[\"n1\"],\"zenny\":80,\"shards\":0,\"rewardsLen\":1},\"zBefore\":0,\"zAfter\":80}"
+  },
+  "3_eff guard": {
+   "ok": true,
+   "extra": "{\"gz\":{\"z\":0,\"hud\":\"💰 0 Z\"},\"hpBefore\":950,\"hpAfter\":910,\"hpReload\":910,\"hpSaved\":910,\"msg\":\"✓ 你淨化殘骸，取得 2 塊碎片，但被電擊扣 40 HP。\"}"
+  },
+  "4_rest 節點": {
+   "ok": true,
+   "extra": "{\"adv4\":\"ok\",\"d4\":{\"choices\":0,\"evText\":\"\",\"msg\":\"休息完成：HP 已回滿！\",\"curName\":\"地下通道\"},\"m4\":{\"current\":\"n4\",\"cleared\":[\"n1\",\"n3\"],\"zenny\":0,\"shards\":2,\"rewardsLen\":2},\"hp\":1000}"
+  },
+  "5_battle 連動": {
+   "ok": true,
+   "extra": "{\"adv5\":\"ok\",\"d5a\":{\"open\":false},\"o5a\":{\"open\":true,\"overlay\":false,\"ok\":true},\"d5b\":{\"open\":true},\"o5b\":{\"open\":false,\"overlay\":false,\"ok\":true},\"adv5b\":\"ok\",\"o5c\":{\"open\":true,\"overlay\":false,\"ok\":true},\"battle5\":{\"defId\":\"met\",\"mapOpen\":false,\"oppOpen\":false,\"gameOver\":null},\"projAfterZ\":1,\"afterR5\":{\"projs\":0,\"gameOver\":null,\"mapOpen\":false,\"oppOpen\":false,\"cur\":\"n5\"}}"
+  },
+  "6_boss 節點": {
+   "ok": true,
+   "extra": "{\"adv6\":\"ok\",\"d6\":{\"open\":false},\"o6\":{\"open\":true,\"overlay\":false,\"ok\":true},\"defBefore6\":\"met\",\"defAfter6\":\"met\",\"gameOver\":null}"
+  },
+  "7_勝利推進": {
+   "ok": true,
+   "extra": "{\"adv7\":\"ok\",\"preWin7\":\"n5\",\"postWin7\":{\"cur\":\"n6\",\"cleared\":[\"n1\",\"n3\",\"n5\"]},\"m7\":{\"current\":\"n6\",\"cleared\":[\"n1\",\"n3\",\"n5\"],\"zenny\":0,\"shards\":2,\"rewardsLen\":2}}"
+  },
+  "8_持久": {
+   "ok": true,
+   "extra": "{\"rec8\":{\"current\":\"n2\",\"cleared\":[\"n3\",\"n5\",\"n1\"],\"zenny\":40,\"shards\":2,\"rewardsLen\":3},\"prog8\":{\"cur\":\"n2\",\"cleared\":[\"n3\",\"n5\",\"n1\"],\"hp\":1000,\"zenny\":40,\"shards\":2,\"rewards\":3},\"rec8r\":{\"current\":\"n2\",\"cleared\":[\"n3\",\"n5\",\"n1\"],\"zenny\":40,\"shards\":2,\"rewardsLen\":3},\"prog8r\":{\"cur\":\"n2\",\"rewardsIsArr\":true,\"rewardsLen\":3,\"zenny\":40,\"shards\":2}}"
+  },
+  "9_rewards 上限": {
+   "ok": true,
+   "extra": "{\"lens\":[49,50,50,50,50],\"maxLen\":50,\"finalLen\":50}"
+  },
+  "10_done 終態": {
+   "ok": true,
+   "extra": "{\"adv10\":\"ok\",\"rec10\":{\"current\":\"done\",\"rewardsLen\":50},\"rawCur10\":\"done\",\"d10\":{\"done\":true,\"doneTxt\":\"🏁 地圖完成！可重挑對手\",\"goText\":\"\"},\"rec10r\":{\"current\":\"done\",\"rewardsLen\":50},\"cur10r2\":\"done\"}"
+  },
+  "11_重入": {
+   "ok": true,
+   "extra": "{\"d11a\":{\"evText\":\"廢棄終端播出斷續嘅異常訊號。\",\"choices\":2},\"closed\":false,\"d11b\":{\"open\":true,\"evText\":\"廢棄終端播出斷續嘅異常訊號。\",\"choices\":2,\"goDis\":true},\"m11\":{\"current\":\"n1\",\"cleared\":[\"n3\",\"n5\",\"n6\"],\"zenny\":240,\"shards\":2,\"rewardsLen\":50},\"rw11a\":50,\"rw11b\":50,\"rw11c\":50}"
+  },
+  "12_回歸": {
+   "ok": true,
+   "extra": "{\"r6\":{\"pass\":13,\"total\":13},\"r7\":{\"pass\":6,\"total\":6},\"regErr\":\"\"}"
+  },
+  "13_零error": {
+   "ok": true,
+   "extra": "{\"errs\":0}"
+  }
+ }
+}
+

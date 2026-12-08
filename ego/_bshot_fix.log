@@ -1,0 +1,41 @@
+{
+ "out": "C:/Users/kwoky/Temp/rockman45/battle_now.png",
+ "bytes": 641528,
+ "info": {
+  "pose": {
+   "src": "http://localhost:8000/assets/poses/player_idle.png",
+   "w": 92.578125,
+   "h": 124.00001525878906,
+   "x": 674.8734130859375,
+   "y": 206.0124969482422,
+   "z": "4",
+   "disp": "block",
+   "vis": "visible",
+   "op": "1",
+   "complete": true,
+   "nw": 896
+  },
+  "navis": [
+   {
+    "i": 11,
+    "cls": "navi enemy",
+    "disp": "block",
+    "x": 769,
+    "y": 182,
+    "w": 60,
+    "h": 61
+   },
+   {
+    "i": 16,
+    "cls": "navi player",
+    "disp": "block",
+    "x": 691,
+    "y": 259,
+    "w": 60,
+    "h": 63
+   }
+  ],
+  "oppName": "Met",
+  "cells": 18
+ }
+}

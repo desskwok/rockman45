@@ -1,0 +1,22 @@
+{
+ "pass": 3,
+ "total": 4,
+ "R": {
+  "fit_320": {
+   "ok": false,
+   "extra": "{\"W\":320,\"sw\":313,\"cw\":292,\"n\":6,\"railRight\":306,\"lastRight\":325,\"tourneyRight\":325,\"tourneyW\":42,\"overflowed\":true,\"lastFullyVisible\":false}"
+  },
+  "fit_390": {
+   "ok": true,
+   "extra": "{\"W\":390,\"sw\":362,\"cw\":362,\"n\":6,\"railRight\":376,\"lastRight\":325,\"tourneyRight\":325,\"tourneyW\":42,\"overflowed\":false,\"lastFullyVisible\":true}"
+  },
+  "fit_420": {
+   "ok": true,
+   "extra": "{\"W\":420,\"sw\":392,\"cw\":392,\"n\":6,\"railRight\":406,\"lastRight\":325,\"tourneyRight\":325,\"tourneyW\":42,\"overflowed\":false,\"lastFullyVisible\":true}"
+  },
+  "fit_500": {
+   "ok": true,
+   "extra": "{\"W\":500,\"sw\":452,\"cw\":452,\"n\":6,\"railRight\":476,\"lastRight\":335,\"tourneyRight\":335,\"tourneyW\":42,\"overflowed\":false,\"lastFullyVisible\":true}"
+  }
+ }
+}

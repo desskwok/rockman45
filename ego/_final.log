@@ -1,0 +1,48 @@
+=== BOM ===
+BOM True crlf 3465 bareLF 0
+node-check 0 
+=== CHK-HOME ===
+=== CHK-BTN ===
+=== VISUAL ===
+{
+ "pass": 1,
+ "total": 11,
+ "checks": {
+  "1_scanline_static_overlay": false,
+  "2_cut_12px_card": false,
+  "3_cut_8px_btn": false,
+  "4_cut_8px_deckRow": false,
+  "5_cut_8px_shared_hpblock": false,
+  "6_glow_card_shadow": false,
+  "7_glow_badge_shadow": false,
+  "8_no_new_keyframes": true,
+  "9_deck_navi_avatar": false,
+  "10_deck_chip_icon": false,
+  "11_fonts_loaded": false
+ },
+ "res": {
+  "scanline": {
+   "exists": false,
+   "hasRepeating": false,
+=== FONTS ===
+{
+ "pass": 1,
+ "total": 5,
+ "d": {
+  "name": 999,
+  "zenny": 999,
+  "menu": 999
+ },
+ "R": {
+  "0_font_loaded_net": {
+   "ok": false,
+   "extra": "{\"chakra\":true,\"noto\":true,\"status\":\"loaded\",\"faceTotal\":0,\"faces\":[]}"
+=== ICONS ===
+{
+ "total": 0,
+ "pass": 0,
+ "bad": [],
+ "missing": [],
+ "homeSvgUse": 0,
+ "icons": []
+}

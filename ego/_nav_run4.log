@@ -1,0 +1,8 @@
+round-06: 13/13 FAIL=[] (10s)
+round-07: 6/6 FAIL=[] (14s)
+round-08: 11/13 FAIL=['3_eff guard', '5_battle 連動'] (16s)
+    "ok": false,
+    "ok": false,
+round-09: PARSE FAIL no pass/total bytes=708 tail='go/round-09.mjs:190:5)\n    at async sweep (file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:204:100)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:207:17\n\nNode.js v24.13.0\n'
+round-10: PARSE FAIL no pass/total bytes=546 tail='\n    at <anonymous>:1:25\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-10.mjs:90:1\n\nNode.js v24.13.0\n'
+round-11: PARSE FAIL no pass/total bytes=345 tail='24") >= 0 &&\n                               ^\n\nTypeError: Cannot read properties of undefined (reading \'indexOf\')\n    at file:///C:/Users/kwoky/Temp/rockman45/ego/round-11.mjs:34:32\n\nNode.js v24.13.0\n'

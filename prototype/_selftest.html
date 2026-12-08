@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>t</title></head><body>
+<iframe id="f" src="fx-gallery.html" style="width:1200px;height:900px;border:0"></iframe>
+<pre id="out">pending</pre>
+<script>
+const errs=[];
+window.addEventListener('error',e=>errs.push('ERR '+e.message));
+const f=document.getElementById('f');
+f.onload=()=>{
+  const w=f.contentWindow, d=f.contentDocument;
+  w.addEventListener('error',e=>errs.push('IFRAME_ERR '+e.message+' @'+(e.filename||'')+':'+e.lineno));
+  setTimeout(()=>{
+    const cards=[...d.querySelectorAll('#grid .card')];
+    const imgs=[...d.querySelectorAll('img.hero')];
+    const loaded=imgs.filter(i=>i.naturalWidth>0).length;
+    // play every card and catch throws
+    const plays=[];
+    cards.forEach(c=>{try{c.querySelector('.go').click();plays.push(c.dataset.k+':ok');}catch(e){plays.push(c.dataset.k+':THROW '+e.message);}});
+    setTimeout(()=>{
+      // geometry sample: find card spark hero + compute
+      const res={cards:cards.length,titles:cards.map(c=>c.querySelector('.nm').textContent),
+        order:[...cards].map(c=>c.dataset.k), heroImgs:imgs.length, heroLoaded:loaded,
+        heroNatural: imgs[0]?imgs[0].naturalWidth+'x'+imgs[0].naturalHeight:'none',
+        heroBox: imgs[0]?[imgs[0].offsetLeft,imgs[0].offsetTop,imgs[0].offsetWidth,imgs[0].offsetHeight].join(','):'',
+        stageH: cards.map(c=>c.querySelector('.stage').clientHeight).join(','),
+        plays:plays, errs:errs};
+      document.getElementById('out').textContent='RESULT '+JSON.stringify(res);
+    },1200);
+  },1500);
+};
+</script></body></html>

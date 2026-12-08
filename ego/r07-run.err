@@ -1,0 +1,11 @@
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: TypeError: Cannot read properties of null (reading 'classList')
+    at <anonymous>:1:55
+    at <anonymous>:1:156
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-07.mjs:89:11
+
+Node.js v24.13.0

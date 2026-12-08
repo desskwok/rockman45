@@ -1,0 +1,90 @@
+{
+ "pass": 21,
+ "total": 21,
+ "R": {
+  "1_roster12": {
+   "ok": true,
+   "extra": "[\"met\",\"guts\",\"quick\",\"shadow\",\"fire\",\"aqua\",\"wood\",\"elec\",\"ice\",\"star\",\"wind\",\"forte\"]"
+  },
+  "2_skillfx10": {
+   "ok": true,
+   "extra": "{\"met\":\"\",\"guts\":\"hammer\",\"quick\":\"\",\"shadow\":\"invisible\",\"fire\":\"bigshot\",\"aqua\":\"push\",\"wood\":\"seed\",\"elec\":\"stun\",\"ice\":\"slow\",\"star\":\"meteor\",\"wind\":\"vacuum\",\"forte\":\"darkness\"}"
+  },
+  "3_routes_cover": {
+   "ok": true,
+   "extra": "{\"n\":12,\"lv\":3}"
+  },
+  "4_join_route": {
+   "ok": true,
+   "extra": "{\"level\":\"bronze\",\"route\":[\"met\",\"quick\",\"guts\"],\"idx\":0,\"won\":[]}"
+  },
+  "4b_join_guards": {
+   "ok": true,
+   "extra": "{\"again\":false,\"silver\":false}"
+  },
+  "5_win_reward": {
+   "ok": true,
+   "extra": "{\"m1\":{\"level\":\"bronze\",\"oppId\":\"met\",\"idx\":0,\"route\":[\"met\",\"quick\",\"guts\"],\"replay\":false},\"w1\":{\"t\":{\"active\":{\"level\":\"bronze\",\"route\":[\"met\",\"quick\",\"guts\"],\"idx\":1,\"won\":[\"met\"]},\"history\":[]},\"eco\":200,\"ovR\":\"獎勵：+200 Z\"}}"
+  },
+  "6_replay_no_reward": {
+   "ok": true,
+   "extra": "{\"m2\":{\"level\":\"bronze\",\"oppId\":\"met\",\"idx\":0,\"route\":[\"met\",\"quick\",\"guts\"],\"replay\":true},\"w2\":{\"t\":{\"active\":{\"level\":\"bronze\",\"route\":[\"met\",\"quick\",\"guts\"],\"idx\":0,\"won\":[\"met\"]},\"history\":[]},\"eco\":200}}"
+  },
+  "7_lose_keep": {
+   "ok": true,
+   "extra": "{\"t\":{\"active\":{\"level\":\"bronze\",\"route\":[\"met\",\"quick\",\"guts\"],\"idx\":1,\"won\":[\"met\"]},\"history\":[]},\"over\":\"lose\"}"
+  },
+  "8_bronze_done": {
+   "ok": true,
+   "extra": "{\"t\":{\"active\":null,\"history\":[{\"level\":\"bronze\",\"rewards\":{\"z\":500,\"sh\":0,\"s\":3,\"c\":0},\"ts\":1796473716158}]},\"eco\":1100}"
+  },
+  "9_silver_abandon": {
+   "ok": true,
+   "extra": "{\"t2\":{\"level\":\"silver\",\"route\":[\"fire\",\"aqua\",\"wood\",\"elec\"],\"idx\":0,\"won\":[]},\"ab\":true}"
+  },
+  "10_rejoin_fresh": {
+   "ok": true,
+   "extra": "{\"level\":\"bronze\",\"route\":[\"met\",\"quick\",\"guts\"],\"idx\":0,\"won\":[]}"
+  },
+  "11_fire_bigshot": {
+   "ok": true,
+   "extra": "{\"info\":{\"fx\":\"bigshot\",\"t\":0.1833,\"fire\":3,\"last\":\"bigshot\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":3},\"last\":{\"cls\":\"enemy bigshot\",\"dmg\":18,\"spd\":1,\"r\":0,\"side\":\"e\"}}"
+  },
+  "12_shadow_invis": {
+   "ok": true,
+   "extra": "{\"s1\":{\"i\":{\"fx\":\"invisible\",\"t\":6.2665999999999995,\"fire\":0,\"last\":\"invis\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":true,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":0},\"nav\":\"navi enemy invis\",\"hp\":1000},\"s2\":{\"p\":[{\"cls\":\"buster\",\"dmg\":10,\"spd\":1,\"r\":1,\"side\":\"p\"}],\"hp\":1200},\"s3\":{\"after\":1200,\"invis\":true}}"
+  },
+  "13_guts_hammer": {
+   "ok": true,
+   "extra": "{\"g1\":{\"i\":{\"fx\":\"hammer\",\"t\":5.2166999999999994,\"fire\":0,\"last\":\"hammer:warn\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":true,\"meteor\":false,\"projs\":0},\"hp\":1000,\"row\":1},\"g2\":{\"before\":1000,\"after\":1000,\"row\":2,\"i\":{\"fx\":\"hammer\",\"t\":5.2166999999999994,\"fire\":0,\"last\":\"hammer:hit\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":0}}}"
+  },
+  "14_wood_seed": {
+   "ok": true,
+   "extra": "{\"i\":{\"fx\":\"seed\",\"t\":5.2334,\"fire\":0,\"last\":\"seed:place\",\"seeds\":1,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":0},\"cells\":1}"
+  },
+  "15_star_meteor": {
+   "ok": true,
+   "extra": "{\"st1\":{\"i\":{\"fx\":\"meteor\",\"t\":6.2334,\"fire\":0,\"last\":\"meteor:warn\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":true,\"projs\":0},\"hp\":1000},\"st2\":{\"d\":30,\"i\":{\"fx\":\"meteor\",\"t\":6.2334,\"fire\":0,\"last\":\"meteor:hit\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":1}}}"
+  },
+  "16_forte_darkness": {
+   "ok": true,
+   "extra": "{\"i\":{\"fx\":\"darkness\",\"t\":12.216700000000001,\"fire\":0,\"last\":\"darkness:8\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":8},\"n\":8,\"rows\":{\"0\":3,\"1\":2,\"2\":3},\"spd\":0.5}"
+  },
+  "17_aqua_push": {
+   "ok": true,
+   "extra": "{\"c0\":0,\"c1\":1,\"last\":\"push\"}"
+  },
+  "18_elec_ice_wind": {
+   "ok": true,
+   "extra": "{\"el\":{\"fx\":\"stun\",\"t\":0.15000000000000002,\"fire\":0,\"last\":\"stun\",\"seeds\":0,\"stunned\":true,\"slow\":false,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":0},\"ic\":{\"fx\":\"slow\",\"t\":0.16670000000000007,\"fire\":0,\"last\":\"slow\",\"seeds\":0,\"stunned\":false,\"slow\":true,\"invis\":false,\"vacuum\":false,\"hamWarn\":false,\"meteor\":false,\"projs\":0},\"wi\":{\"i\":{\"fx\":\"vacuum\",\"t\":8.233400000000001,\"fire\":0,\"last\":\"vacuum:tick\",\"seeds\":0,\"stunned\":false,\"slow\":false,\"invis\":false,\"vacuum\":true,\"hamWarn\":false,\"meteor\":false,\"projs\":0},\"c0\":0,\"c1\":1,\"hp\":992}}"
+  },
+  "19_tuning": {
+   "ok": true,
+   "extra": "{\"q\":{\"id\":\"quick\",\"name\":\"QuickMan\",\"hp\":1000,\"moveMs\":500,\"fireMs\":1000,\"pushRate\":0.1,\"aim\":\"random\",\"dmg\":8,\"color\":\"#4da3ff\",\"skill\":\"快\",\"skillFx\":\"\",\"tourneyOnly\":false},\"gm\":{\"id\":\"guts\",\"name\":\"GutsMan\",\"hp\":1400,\"moveMs\":1100,\"fireMs\":2000,\"pushRate\":0.35,\"aim\":\"playerRow\",\"dmg\":16,\"color\":\"#ff9c40\",\"skill\":\"前壓猛\",\"skillFx\":\"hammer\",\"tourneyOnly\":false}}"
+  },
+  "20_guards_4cards": {
+   "ok": true,
+   "extra": "{\"open\":false,\"cards\":4,\"tbBtn\":3}"
+  }
+ }
+}

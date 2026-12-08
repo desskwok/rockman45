@@ -1,0 +1,4 @@
+WROTE audit.json bytes= 39860
+count= 5 dist= {'med': 3, 'high': 1, 'low': 1}
+views= ['home', 'home_global', 'deck', 'shop', 'tournament', 'battle', 'opp', 'map']
+shots= 7

@@ -1,0 +1,58 @@
+{
+ "pass": 13,
+ "total": 13,
+ "R": {
+  "1_觸控列＋互斥": {
+   "ok": true,
+   "extra": "{\"n\":7,\"h\":65,\"tops\":[8,8,8,8,8,8,8],\"ws\":[[\"⚡ 出招\",162,48],[\"Buster\",162,48],[\"♻ Custom\",162,48],[\"組牌\",162,48],[\"對手\",162,48],[\"地圖\",162,48],[\"🛒 商店\",162,48]],\"pad\":\"73px\",\"v1a\":{\"shop\":true,\"map\":false,\"deck\":false,\"opp\":false,\"ov\":false},\"v1b\":{\"shop\":true,\"map\":false,\"deck\":false,\"opp\":false,\"ov\":false},\"v1c\":{\"shop\":true,\"map\":false,\"deck\":false,\"opp\":false,\"ov\":false},\"v1d\":{\"shop\":true,\"map\":false,\"deck\":false,\"opp\":false,\"ov\":false},\"v1e\":{\"shop\":false,\"map\":false,\"deck\":false,\"opp\":false,\"ov\":false},\"v1f\":{\"shop\":false,\"map\":true,\"deck\":false,\"opp\":false,\"ov\":false},\"shopBlockedByMap\":false}"
+  },
+  "2_買HP扣款補血": {
+   "ok": true,
+   "extra": "{\"b2\":\"ok\",\"hp\":1100,\"stHp\":1,\"zenny\":800,\"rowHp\":[\"hp\",\"HP 上限 +100　Lv.1/5\",\"費用 400 Z\",false],\"before\":[[\"hp\",\"HP 上限 +100　Lv.0/5\",\"費用 200 Z\",false],[\"atk\",\"攻擊 +10%　Lv.0/5\",\"費用 300 Z\",false],[\"spd\",\"速度 +8%　Lv.0/3\",\"費用 500 Z\",false]],\"hpText\":[\"1100 / 1100\",\"HP：玩家 1100 / 1100｜敵方 800 / 800\",\"100%\"],\"dn2\":\"disabled\"}"
+  },
+  "3_唔夠錢": {
+   "ok": true,
+   "extra": "{\"b3\":\"ok\",\"zenny\":100,\"stAtk\":0,\"raw\":[\"number\",true],\"eco\":\"💰 100 Z　💎 0\",\"msg\":\"Z 不足，需要 300 Z\",\"b3b\":\"ok\",\"zenny2\":100}"
+  },
+  "4_maxHp1200": {
+   "ok": true,
+   "extra": "{\"ns4\":{\"hp\":2,\"atk\":0,\"spd\":0,\"maxHp\":1200},\"max4\":1200,\"st4\":{\"hp\":2,\"atk\":0,\"spd\":0},\"hpText\":[\"1000 / 1200\",\"HP：玩家 1000 / 1200｜敵方 800 / 800\",\"83.3333%\"],\"savedHp\":1000}"
+  },
+  "5_atk乘算": {
+   "ok": true,
+   "extra": "{\"normal\":[\"normal\",15],\"charged\":[\"charged\",60],\"pre5\":800,\"post5\":740,\"bombDmg\":60}"
+  },
+  "6_spd行動率": {
+   "ok": true,
+   "extra": "{\"probes0\":[[0.1,true],[0.12,true],[0.14,true],[0.16,true],[0.18,true],[0.2,true],[0.22,true],[0.24,true],[0.26,true],[0.28,true],[0.3,false],[0.32,false],[0.34,false],[0.36,false],[0.38,false],[0.4,false],[0.42,false],[0.44,false],[0.46,false],[0.48,false],[0.5,false],[0.52,false],[0.54,false],[0.56,false],[0.58,false],[0.6,false],[0.62,false],[0.64,false],[0.66,false],[0.68,false],[0.7,false]],\"probes3\":[[0.1,true],[0.12,false],[0.14,true],[0.16,true],[0.18,true],[0.2,false],[0.22,true],[0.24,true],[0.26,true],[0.28,true],[0.3,true],[0.32,true],[0.34,true],[0.36,true],[0.38,false],[0.4,false],[0.42,false],[0.44,false],[0.46,false],[0.48,false],[0.5,false],[0.52,false],[0.54,false],[0.56,false],[0.58,false],[0.6,false],[0.62,false],[0.64,false],[0.66,false],[0.68,false],[0.7,false]],\"measuredRate0\":0.28,\"measuredRate3\":0.36,\"expect\":\"0.30→0.372（0.3*(1+3*0.08)）\"}"
+  },
+  "7_q1領獎": {
+   "ok": true,
+   "extra": "{\"q7a\":[[\"q1\"],[],0,0,0,0],\"row7\":{\"prog\":\"1 / 1\",\"btn\":\"領獎\",\"dis\":false},\"c7\":\"ok\",\"z7a\":[0,0],\"z7b\":[100,0],\"q7b\":[[],[\"q1\"],1,0,0,0],\"doneRow\":[\"首勝\",\"已領取\",\"\",null,\"sh-row done\"],\"c7b\":false,\"z7c\":[100,0]}"
+  },
+  "8_未接任務": {
+   "ok": true,
+   "extra": "{\"q8a\":[[\"q1\"],[],0,0,0,0],\"row8\":{\"prog\":\"0 / 3\",\"btn\":\"接取\"},\"claim8\":false,\"q8b\":[[\"q1\"],[],3,0,0,0],\"acc8\":\"ok\",\"q8c\":[[\"q1\",\"q2\"],[],3,0,0,0],\"row8c\":{\"prog\":\"0 / 3\",\"btn\":\"領獎\",\"dis\":true}}"
+  },
+  "9_bosses": {
+   "ok": true,
+   "extra": "{\"before\":[[\"q1\"],[],0,0,0,0],\"afterBoss\":[[\"q1\"],[],1,0,1,1],\"afterNormal\":[[\"q1\"],[],2,0,1,2]}"
+  },
+  "10_對換拆卡": {
+   "ok": true,
+   "extra": "{\"row10a\":[\"cannon\",\"Cannon\",\"擁有 5（deck 用 5）\",false,true],\"dmNoSpare\":\"disabled\",\"own10b\":[2,5,36],\"ex10\":\"ok\",\"own10c\":[0,6,36],\"row10b\":[\"cannon\",\"Cannon\",\"擁有 6（deck 用 5）\",true,false],\"dm10\":\"ok\",\"own10d\":[1,5,36],\"row10c\":[\"cannon\",\"Cannon\",\"擁有 5（deck 用 5）\",true,true],\"dmAgain\":\"disabled\",\"own10e\":[1,5,36],\"deck\":36}"
+  },
+  "11_持久冪等": {
+   "ok": true,
+   "extra": "{\"pre11\":[1100,1,0,0,0,[],[\"q1\"],1,0,0,900,0,6,36],\"post11\":[1100,1,0,0,0,[],[\"q1\"],1,0,0,900,0,6,36],\"qPre\":[[],[\"q1\"],1,0,0,0],\"qPost\":[[],[\"q1\"],1,0,0,0],\"pre11q\":[900,0,6],\"post11q\":[900,0,6],\"questsAfter2\":[[],[\"q1\"]]}"
+  },
+  "12_回歸": {
+   "ok": true,
+   "extra": "{\"r6\":{\"pass\":13,\"total\":13},\"r7\":{\"pass\":6,\"total\":6},\"r8\":{\"pass\":13,\"total\":13},\"regErr\":\"\"}"
+  },
+  "13_零error": {
+   "ok": true,
+   "extra": "{\"errs\":0}"
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "fps_idle": {
+  "fps": 55.2,
+  "n": 67
+ },
+ "fps_shoot_css": {
+  "fps": 41.5,
+  "n": 63
+ },
+ "fired_shoot_css": 1,
+ "fps_shoot_noprojfx": {
+  "fps": 40.9,
+  "n": 62
+ },
+ "fps_shoot_nofilter": {
+  "fps": 53.6,
+  "n": 81
+ },
+ "fps_shoot_css_again": {
+  "fps": 59.7,
+  "n": 90
+ },
+ "state": {
+  "projs": 0,
+  "battle": true
+ },
+ "projsCss": null
+}

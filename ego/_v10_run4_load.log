@@ -1,0 +1,9 @@
+round-06: 12/13 FAIL=['9_isolate'] (23s)
+    "ok": false,
+round-07: 5/6 FAIL=['1_兩級傷害'] (40s)
+    "ok": false,
+round-08: 13/13 FAIL=[] (63s)
+round-09: 12/13 FAIL=['5_atk乘算'] (198s)
+    "ok": false,
+round-10: 21/21 FAIL=[] (47s)
+round-11: 6/6 FAIL=[] (21s)

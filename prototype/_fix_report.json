@@ -1,0 +1,128 @@
+{
+ "fixes": [
+  {
+   "id": 1,
+   "section": "CSS 331-332 (#appbar .ab-rail .hv-btn) + 新增 333-337 (.ab-inner::after 漸變) + JS syncAppbarH",
+   "what": "min-width 62→42px、padding 4px 10px→4px 5px，6 粒掣 390px 內放得落；加 JS 偵測 rail.scrollWidth>clientWidth 給 #appbar 加 .rail-overflow，CSS ::after 尾端漸變提示（無 keyframes）",
+   "evidence": "390 sw=362=cw(放得落,lastRight=325,右側51px餘裕); 320 sw=313>cw=292 溢出21px但比賽掣 88% 可見; keyframes 維持6"
+  },
+  {
+   "id": 2,
+   "section": "restart() 2268-2270",
+   "what": "補 deckview/oppview classList.remove('open')(同 shopview 寫法+null guard);確認 mapview(2324-25)/homeview(2264)/shopview(2268) 已有收",
+   "evidence": "新增2行 var dvEl/ovEl...remove('open')；restart 已收 home/shop/map，只漏 deck/opp"
+  },
+  {
+   "id": 3,
+   "section": "2428-2429 (syncAppbarH 定義後)",
+   "what": "加 document.fonts.ready.then(syncAppbarH) 重算 --ab-h（無 keyframes）",
+   "evidence": "新增 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(syncAppbarH);"
+  },
+  {
+   "id": 4,
+   "section": "openTournament 2004-2005 / openShop 3203-3205 / openMap 3383-3385",
+   "what": "靜默 return 前 call 現成 toast()；戰鬥守衛→'戰鬥中，暫時唔開得'，互斥守衛→'請先關閉目前頁面'；子頁已開(重入)維持靜默",
+   "evidence": "toast 提示各 3 處 battle/互斥；toast 用 transition 無 keyframes"
+  },
+  {
+   "id": 5,
+   "section": "ego/chk-home.mjs 新增 #15",
+   "what": "保留舊 #6(rail.bottom<=innerHeight)，新增 390x780 下每粒 .hv-btn right<=innerWidth 真斷言，總數 14→15",
+   "evidence": "chk-home 15/15 pass，#15_rail_fit390"
+  },
+  {
+   "id": 6,
+   "section": "chk-home/chk-btn/visual-check/zz_fixedbar 尾",
+   "what": "每個 console.log(JSON) 後補 process.exit(0)，斷言內容不變",
+   "evidence": "4 支皆 exit=0(不再 124)"
+  }
+ ],
+ "checks": [
+  {
+   "name": "chk-home",
+   "pass": 15,
+   "total": 15,
+   "fails": []
+  },
+  {
+   "name": "chk-btn",
+   "pass": 4,
+   "total": 4,
+   "fails": []
+  },
+  {
+   "name": "visual-check",
+   "pass": 11,
+   "total": 11,
+   "fails": []
+  },
+  {
+   "name": "zz_fixedbar",
+   "pass": 8,
+   "total": 8,
+   "fails": []
+  },
+  {
+   "name": "zz_railfit",
+   "pass": 3,
+   "total": 4,
+   "fails": [
+    "fit_320 (預期, 320仍溢出屬可接受)"
+   ]
+  },
+  {
+   "name": "audit_views",
+   "pass": 1,
+   "total": 1,
+   "fails": [],
+   "extra": "errors=[] deck/shop/tourney/started 全 true"
+  },
+  {
+   "name": "build_audit",
+   "pass": 1,
+   "total": 1,
+   "fails": [],
+   "extra": "audit.json 39355B count=5 dist={med:3,high:1,low:1}"
+  }
+ ],
+ "railfit": {
+  "320": {
+   "scrollWidth": 313,
+   "clientWidth": 292,
+   "tourneyRight": 325,
+   "tourneyW": 42,
+   "tourneyVisiblePct": 88,
+   "fit": false
+  },
+  "390": {
+   "scrollWidth": 362,
+   "clientWidth": 362,
+   "tourneyRight": 325,
+   "fit": true
+  },
+  "420": {
+   "scrollWidth": 392,
+   "clientWidth": 392,
+   "tourneyRight": 325,
+   "fit": true
+  },
+  "500": {
+   "scrollWidth": 452,
+   "clientWidth": 452,
+   "tourneyRight": 335,
+   "fit": true
+  }
+ },
+ "anomalies": [
+  "openDeck(3624)/openOpp(2499) 亦有同款靜默互斥return，未在本次6項範圍(只修3支指定)，rain rail 組牌/對戰掣仍可能無反應",
+  "restart() 未收 tournamentview/tournamentOpen，但appbar出戰在比賽開啟時走 openTournament() 分支而非 restart()，未發現可達路徑；且涉 tourneyMatch 耦合，按指示不郁",
+  "320px 仍溢出21px(可接受)；比賽掣右緣325>320但左緣283→約88%可見(≥半)"
+ ],
+ "bom_crlf_verified": {
+  "bom": true,
+  "crlf": 4096,
+  "lines": 4096,
+  "equal": true,
+  "keyframes": 6
+ }
+}

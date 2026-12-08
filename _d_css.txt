@@ -1,0 +1,84 @@
+--- style.css.bak-chargeunify-20261208	2026-12-08 22:07:32.987534300 +0800
++++ style.css	2026-12-08 22:07:50.614534600 +0800
+@@ -99,7 +99,7 @@
+   .proj.cannon { --pc: #7affd0; --tc: #7affd0; width: 14px; height: 14px; }
+   .proj.wide   { --pc: #b28dff; --tc: #b28dff; width: 14px; height: 14px; }
+   .proj.bomb   { --pc: #ffae42; --tc: #ffae42; width: 16px; height: 16px; }
+-  .proj.charged { width: 26px; height: 26px; --pc: #fff3a0; --tc: #ffd94a; }
++  .proj.charged { width: 26px; height: 26px; --pc: #bfefff; --tc: #8fe4ff; }
+   .proj.spread { --pc: #9ef0ff; --tc: #9ef0ff; width: 10px; height: 10px; }
+   .proj.homing { --pc: #ff5fd0; --tc: #ff5fd0; }
+   /* 彈道拖尾（純視覺：::after 殘影；速度／座標／命中邏輯零改） */
+@@ -112,7 +112,10 @@
+     filter: drop-shadow(0 0 5px var(--tc, rgba(0,240,255,.6))); }
+   .proj.enemy::after { right: auto; left: calc(100% - 6px);
+     background: linear-gradient(270deg, transparent, var(--tc)); }
+-  .proj.charged::after { width: 54px; height: 46%; }
++  /* 集氣彈拖尾＝樣板 .bolt .tl（藍白能量尾，54px 硬上限，唔超一格） */
++  .proj.charged::after { width: 54px; height: 46%; transform: translateY(-50%);
++    background: linear-gradient(90deg, rgba(30,140,255,0), rgba(60,180,255,.30) 42%, rgba(140,230,255,.66) 80%, rgba(225,250,255,.9));
++    clip-path: polygon(0 40%, 100% 4%, 100% 96%, 0 60%); filter: blur(.7px); opacity: .95; }
+   .proj.bomb::after, .proj.wide::after { width: 46px; }
+   /* 範圍視覺分化：形狀按彈種（菱形/三角/圓球/三連點） */
+   .proj.wide   { width: 36px; height: 15px; }
+@@ -123,32 +126,25 @@
+   .proj.spread::before { clip-path: none; border-radius: 50%;
+     background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.98) 0 30%, var(--pc) 62%, transparent 76%), var(--pc);
+     box-shadow: -9px 0 0 -2px var(--pc), 9px 0 0 -2px var(--pc); }
+-  .proj.charged::before { filter: drop-shadow(0 0 12px #ffd94a) drop-shadow(0 0 6px #fff); }
++  /* 集氣彈本體＝樣板 .bolt .bd（藍白錐形）＋ .cr（白熱核心）併入 radial */
++  .proj.charged::before { filter: drop-shadow(0 0 4px rgba(120,225,255,.85)) drop-shadow(0 0 11px rgba(40,150,255,.5));
++    clip-path: polygon(0 50%, 14% 16%, 62% 0, 100% 50%, 62% 100%, 14% 84%);
++    background:
++      radial-gradient(58% 42% at 62% 50%, #fff 0%, #fff 34%, rgba(255,255,255,.45) 66%, rgba(255,255,255,0) 100%),
++      radial-gradient(90% 58% at 68% 50%, #fff 0%, #eefcff 22%, rgba(150,235,255,.85) 44%, rgba(50,170,255,.35) 66%, rgba(20,90,200,0) 86%),
++      linear-gradient(90deg, rgba(20,90,200,0) 0%, rgba(45,150,255,.5) 26%, rgba(120,220,255,.85) 62%, #f4feff 92%); }
+   .cell.pv   { outline: 2px solid #ffd94a; outline-offset: -2px;
+     background: rgba(255, 217, 74, .16) !important; }
+   .cell.boom { background: rgba(255, 120, 30, .62) !important;
+     box-shadow: inset 0 0 16px #ff7800; }
+   .cell.shielded { box-shadow: inset 0 0 14px #6ec1ff;
+     border-color: #6ec1ff; }
+-  /* charge 放最後：animation 嘅 box-shadow 贏一般宣告（唔用 !important），
+-     令集氣 pulse 喺 shielded／pv 格都見到 */
+-  .cell.charge { animation: chgPulse .45s infinite alternate; }
+-  /* 集氣環：只讀 chargeStart／CHARGE_MS，conic-gradient 畫進度 */
+-  #chg-ring { position: absolute; left: 0; top: 0; width: calc(var(--cell) * .92);
+-    height: calc(var(--cell) * .92); transform: translate(-50%, -50%);
+-    border-radius: 50%; pointer-events: none; z-index: 3; display: none; }
+-  #chg-ring.on { display: block; }
+-  #chg-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+-    background: conic-gradient(from -90deg, var(--chg-col, #35d6ff) calc(var(--chg-pct, 0) * 1%), rgba(53, 214, 255, .13) 0);
+-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+-    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+-    filter: drop-shadow(0 0 6px var(--chg-col, #35d6ff)); }
++  /* .cell.charge class 由 JS toggle 保留（round-07 斷言用），黃光脈動已刪：
++     集氣視覺一律交 fxpack 藍粒子＋ready 光核 */
+   .wave-tag { display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700;
+     letter-spacing: .8px; color: #8fa0bd; border: 1px solid #3a4152;
+     border-radius: 4px; padding: 0 5px; line-height: 14px; }
+   .wave-tag.hot { color: #ffd94a; border-color: #ffd94a; text-shadow: 0 0 6px #ffd94a; }
+-  @keyframes chgPulse { from { box-shadow: inset 0 0 4px #ffd94a; }
+-    to { box-shadow: inset 0 0 18px #ffd94a; } }
+   .fx { position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+     z-index: 4; font-weight: 900; font-size: 20px; color: #fff;
+     letter-spacing: .5px; -webkit-text-stroke: .6px #000;
+@@ -768,18 +764,6 @@
+     transform: translate(-50%,-50%); opacity: 0; border: 2px solid rgba(255,236,150,.62);
+     box-shadow: 0 0 15px rgba(255,214,90,.55), inset 0 0 12px rgba(255,236,150,.3);
+     background: radial-gradient(circle,rgba(255,226,122,0) 54%,rgba(255,226,122,.13) 72%,rgba(255,200,80,0) 100%); }
+-  .fxp-mflash { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+-    border-radius: 50%; pointer-events: none; z-index: 7;
+-    background: radial-gradient(circle,#fff 0%,rgba(255,243,160,.9) 45%,rgba(255,200,90,0) 100%); }
+-  .fxp-bolt { position: absolute; left: 0; top: 0; transform: translate(-50%,-50%); pointer-events: none; z-index: 7;
+-    will-change: transform, opacity; }
+-  .fxp-bolt-tl { position: absolute; left: -80%; top: 50%; width: 92%; height: 60%; transform: translateY(-50%);
+-    background: linear-gradient(90deg,rgba(30,140,255,0),rgba(60,180,255,.30) 42%,rgba(140,230,255,.66) 80%,rgba(225,250,255,.9));
+-    clip-path: polygon(0 40%,100% 4%,100% 96%,0 60%); filter: blur(.7px); }
+-  .fxp-bolt-bd { position: absolute; inset: 0;
+-    clip-path: polygon(0 50%,14% 16%,62% 0,100% 50%,62% 100%,14% 84%);
+-    background: linear-gradient(90deg,rgba(255,246,180,.4),#fff3a0 40%,#fff 62%,rgba(255,214,90,0) 100%);
+-    box-shadow: 0 0 16px rgba(255,214,90,.8); }
+   .fxp-healP { border-radius: 50%; }
+   .fxp-plus { position: absolute; left: 0; top: 0; transform: translate(-50%,-50%);
+     font-weight: 800; font-size: 30px; line-height: 1; color: #8dffc8; pointer-events: none; z-index: 7;

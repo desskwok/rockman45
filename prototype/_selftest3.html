@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
+<iframe id="f" src="fx-gallery.html" style="width:1200px;height:2600px;border:0"></iframe>
+<pre id="out">pending</pre>
+<script>
+const f=document.getElementById('f');
+f.onload=()=>{setTimeout(()=>{
+  const w=f.contentWindow,d=f.contentDocument;
+  const errs=[]; w.addEventListener('error',e=>errs.push(e.message));
+  const cards=[...d.querySelectorAll('.card')];
+  cards.forEach(c=>c.querySelector('.go').click());
+  setTimeout(()=>{
+    const tcards=[...d.querySelectorAll('.card[data-k="terrain"] .tile')];
+    const st=d.querySelector('.card[data-k="terrain"] .stage');
+    const sr=st.getBoundingClientRect();
+    const over=tcards.map(t=>Math.round(t.getBoundingClientRect().right-sr.right));
+    // 元素越界檢查：所有 fxLayer 子節點右邊界
+    const bad=[];
+    d.querySelectorAll('.stage').forEach(st=>{
+      const r=st.getBoundingClientRect();
+      st.querySelectorAll('.fxLayer > *').forEach(el=>{
+        const b=el.getBoundingClientRect();
+        if(b.right-r.right>6||b.left-r.left<-6) bad.push(st.parentElement.dataset.k+':'+el.className+':'+Math.round(b.left-r.left)+'..'+Math.round(b.right-r.right));
+      });
+    });
+    document.getElementById('out').textContent='CHK '+JSON.stringify({cards:cards.length,tiles:tcards.length,
+      tileOverflowPx:over, stageW:st.clientWidth, badBoxes:bad.slice(0,12), badCount:bad.length, errs:errs,
+      pickedExists:!!d.querySelector('#picked')});
+  },900);
+},1400)};
+</script></body></html>

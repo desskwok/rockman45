@@ -1,0 +1,2427 @@
+
+(function () {
+  "use strict";
+
+  var COLS = 6, ROWS = 3;
+  var PLAYER_MAX = 1000, ENEMY_MAX = 1000;
+  var BUSTER_CD = 700, CHIP_CD = 600;
+  var CHARGE_MS = 1500; // 自動集氣時間（普通射 10 傷 → 集氣 40 傷）
+  var DECK_SIZE = 36; // 單一真相：P6 加卡時改呢度
+  var booms = [], chargeStart = 0, pauseAt = 0; // pauseAt：組牌／揀對手頁開頁時間（暫停期間凍結充能同冷卻）
+  var PROJ_SPEED = 5.5;
+
+  // P3 對手庫：只讀常數，唔准 mutate（AI 參數差異＝技能）
+  var OPPONENTS = [
+    { id: "met", name: "Met", color: "#ff4d5e", hp: 800, moveMs: 900, fireMs: 1800, pushRate: 0.2, aim: "random", dmg: 10, skill: "" },
+    { id: "guts", name: "GutsMan", color: "#ff9c40", hp: 1400, moveMs: 1100, fireMs: 2000, pushRate: 0.35, aim: "playerRow", dmg: 16, skill: "前壓猛" },
+    { id: "quick", name: "QuickMan", color: "#4da3ff", hp: 1000, moveMs: 500, fireMs: 1000, pushRate: 0.1, aim: "random", dmg: 8, skill: "快" },
+    { id: "shadow", name: "ShadowMan", color: "#a06bff", hp: 1200, moveMs: 700, fireMs: 1400, pushRate: 0.3, aim: "playerRow", dmg: 14, skill: "瞄行" }
+  ];
+
+  // P8 比賽路線（固定序、逐場解鎖）：12 對手全落路線；won 存 oppId
+  var TOURNEY_ROUTES = {
+    bronze: ["met", "quick", "guts"],
+    silver: ["fire", "aqua", "wood", "elec"],
+    gold:   ["ice", "star", "wind", "shadow", "forte"]
+  };
+  var TOURNEY_LEVELS = ["bronze", "silver", "gold"];
+  // 場勝／大獎（每 level 大獎只發一次，場勝無限次）；c＝隨機卡數
+  var TOURNEY_META = {
+    bronze: { name: "🥉 初級", win: { z: 200, sh: 0, c: 0 },  big: { z: 500,  sh: 0,  c: 0 } },
+    silver: { name: "🥈 中級", win: { z: 400, sh: 5, c: 0 },  big: { z: 1000, sh: 20, c: 0 } },
+    gold:   { name: "🥇 高級", win: { z: 800, sh: 10, c: 1 }, big: { z: 2000, sh: 50, c: 1 } }
+  };
+
+  // P4 世界地圖：只讀常數，唔准 mutate
+  var MAP_NODES = [
+    { id: "n1", name: "港灣碼頭", type: "event",  next: "n2" },
+    { id: "n2", name: "廢工場",   type: "event",  next: "n3" },
+    { id: "n3", name: "中央高架", type: "rest",   next: "n4" },
+    { id: "n4", name: "地下通道", type: "event",  next: "n5" },
+    { id: "n5", name: "數據塔",   type: "battle", next: "n6" },
+    { id: "n6", name: "終點站",   type: "boss",   next: "done" }
+  ];
+
+  // P4 預製事件池：只讀；eff 全 optional
+  var EVENTS = [
+    { id: "supply", text: "路邊一個半開嘅補給箱，入面閃住微光。",
+      choices: [
+        { label: "撬開（+80 Z／-50 HP）", eff: { z: 80, hp: -50 }, result: "箱入面有 80 Z，但陷阱擦傷你 50 HP。" },
+        { label: "無視離開", eff: {}, result: "你決定唔冒險，繞過補給箱。" }
+      ] },
+    { id: "signal", text: "廢棄終端播出斷續嘅異常訊號。",
+      choices: [
+        { label: "追蹤訊號（+3 碎片／-30 HP）", eff: { s: 3, hp: -30 }, result: "追到訊號源，拾得 3 塊數據碎片，但被殘餘電流灼傷 30 HP。" },
+        { label: "切斷電源（+20 Z）", eff: { z: 20 }, result: "你拆走終端零件，賣得 20 Z。" }
+      ] },
+    { id: "merchant", text: "一名流浪商人推住貨車經過。",
+      choices: [
+        { label: "幫忙搬貨（+60 Z／+1 碎片）", eff: { z: 60, s: 1 }, result: "商人多謝你，畀咗 60 Z 同一塊碎片。" },
+        { label: "拒絕（安全離開）", eff: {}, result: "你搖頭離開，冇賺冇蝕。" }
+      ] },
+    { id: "virus", text: "一堆病毒殘骸仲喺度放電。",
+      choices: [
+        { label: "淨化殘骸（+2 碎片／-40 HP）", eff: { s: 2, hp: -40 }, result: "你淨化殘骸，取得 2 塊碎片，但被電擊扣 40 HP。" },
+        { label: "繞路（冇收穫）", eff: {}, result: "你兜路行，避開咗殘骸。" }
+      ] },
+    { id: "cache", text: "牆入面嵌住一個晶片快取匣。",
+      choices: [
+        { label: "下載資料（+40 Z）", eff: { z: 40 }, result: "你下載咗快取資料，兌換得 40 Z。" },
+        { label: "格式化（+2 碎片）", eff: { s: 2 }, result: "你格式化快取匣，抽出 2 塊乾淨碎片。" }
+      ] },
+    { id: "survivor", text: "一名導航員被困喺瓦礫下面。",
+      choices: [
+        { label: "救援（+30 Z／+2 碎片／-20 HP）", eff: { z: 30, s: 2, hp: -20 }, result: "你救出導航員，佢送你 30 Z 同 2 塊碎片；你擦傷 20 HP。" },
+        { label: "無視（安全離開）", eff: {}, result: "你行開咗，冇人知。" }
+      ] }
+  ];
+
+  var CHIP_DEFS = {
+    cannon: { name: "Cannon", kind: "shot", dmg: 30, info: "傷害 30（直線到敵半場盡頭）" },
+    wide:   { name: "Wide Shot", kind: "shot", dmg: 20, info: "傷害 20（命中 ±1 行擴散）" },
+    bomb:   { name: "Bomb", kind: "bomb", dmg: 40, info: "傷害 40（3×3 範圍，燒 1 秒）" },
+    recover:{ name: "Recovery", kind: "heal", heal: 50, info: "回復 50 HP" },
+    widesword: { name: "Wide Sword", kind: "melee", dmg: 30, info: "斬擊 30（面前 1-2 格×3 行，即時）" },
+    spread:    { name: "Spread", kind: "spread", dmg: 15, info: "3 發直彈各 15 傷（行夾邊去重）" },
+    homing:    { name: "Homing", kind: "homing", dmg: 25, info: "追蹤彈 25（行自動收斂追敵）" },
+    barrier:   { name: "Barrier", kind: "shield", info: "擋下一擊（吸收傷害）" }
+  };
+
+  // P6 任務表：只讀常數；type 對應 progress.counts 嘅欄
+  var QUESTS = [
+    { id: "q1", title: "首勝", type: "wins", target: 1, reward: { z: 100 } },
+    { id: "q2", title: "三勝", type: "wins", target: 3, reward: { z: 300 } },
+    { id: "q3", title: "探險家（清 3 節點）", type: "mapcleared", target: 3, reward: { s: 2 } },
+    { id: "q4", title: "事件處理（完成 2 事件）", type: "events", target: 2, reward: { z: 200 } },
+    { id: "q5", title: "Boss 獵人（贏 2 Boss）", type: "bosses", target: 2, reward: { s: 3, card: { id: "bomb", n: 1 } } },
+    { id: "q6", title: "五勝", type: "wins", target: 5, reward: { z: 500 } }
+  ];
+
+  // P6 對換表：2 碎片 → 1 張（8 款全換）
+  var EXCHANGE = ["cannon", "wide", "bomb", "recover", "widesword", "spread", "homing", "barrier"];
+
+  // P6 強化表：上限／每級價（價 = cost × 下一級）
+  var SHOP = {
+    hp:  { label: "HP 上限 +100", stat: "hp",  max: 5, cost: 200 },
+    atk: { label: "攻擊 +10%",   stat: "atk", max: 5, cost: 300 },
+    spd: { label: "速度 +8%",    stat: "spd", max: 3, cost: 500 }
+  };
+
+  var player, enemy, hand, deck, gauge, selected;
+  var busterUntil, chipUntil, gameOver;
+  var projs = [], burns = [];
+  var timers = [];
+  var cells = [];
+  var lastCC = -1, lastSC = -1; // 上次加 charge／shielded 嘅玩家格 index（免每幀全掃 DOM）
+  var rafLast = 0;
+  var deckOpen = false, deckDraft = null;
+  // P4 地圖狀態
+  var mapOpen = false, mapFromOpp = false;
+  var pendingEvent = null; // { node: "<節點id>", def: EVENTS[i] }
+  var mapBattleNode = null; // 由地圖開嘅 battle/boss 節點 id（防非地圖仗亂推進）
+  var mapResult = "";
+  var ownedCache = null, deckCorrupt = false;
+  var shopOpen = false, curMaxHp = PLAYER_MAX; // P6：商店開關＋per-frame 用嘅 HP 上限快取
+  var homeOpen = false, battleActive = false; // P7a：Pet 主頁開關＋是否有戰局進行中
+  var testForceView = false; // P8：test-only 逃生門（__t.openX(true) 專用），正常入口唔會 bypass guard
+  var tournamentOpen = false; // P8：比賽頁開關
+  var tourneyMatch = null;     // P8：進行中嘅比賽場次 {level, oppId, idx, route, replay}；null＝非比賽戰
+
+  function $(id) { return document.getElementById(id); }
+
+  // 牌組有效判定（buildDeck 與 ensureDeck 共用）：格式啱＋每款唔超擁有數
+  function deckWithinOwned(d, owned) {
+    var cnt = {}, i, k;
+    for (i = 0; i < d.length; i++) cnt[d[i]] = (cnt[d[i]] || 0) + 1;
+    for (k in cnt) {
+      if (!Object.prototype.hasOwnProperty.call(cnt, k)) continue;
+      if (cnt[k] > clampOwned(owned ? owned[k] : 0)) return false;
+    }
+    return true;
+  }
+  function validDeck(d, owned) {
+    return Array.isArray(d) && d.length === DECK_SIZE &&
+      d.every(function (x) { return typeof x === "string" && !!CHIP_DEFS[x]; }) &&
+      deckWithinOwned(d, owned || {});
+  }
+
+  function buildDeck() {
+    var i, j, d = null, owned = null;
+    try {
+      var s = loadGame();
+      d = (s && s.collection) ? s.collection.deck : null;
+      owned = (s && s.collection) ? s.collection.owned : null;
+    } catch (e) { d = null; owned = null; }
+    // 有效判定：格式啱＋長度啱＋每張認得＋唔超過擁有數（手改超額視為無效）
+    if (validDeck(d, owned || {})) {
+      var valid = d.slice();
+      for (i = valid.length - 1; i > 0; i--) {
+        var k1 = Math.floor(Math.random() * (i + 1));
+        var t1 = valid[i]; valid[i] = valid[k1]; valid[k1] = t1;
+      }
+      return valid;
+    }
+    // fallback：舊邏輯生成 36 張（4×5＋4×4＝DECK_SIZE；壞檔／手改檔保底）
+    var f = [];
+    var oldTypes = ["cannon", "wide", "bomb", "recover"];
+    var newTypes = ["widesword", "spread", "homing", "barrier"];
+    for (i = 0; i < oldTypes.length; i++) for (j = 0; j < 5; j++) f.push(oldTypes[i]);
+    for (i = 0; i < newTypes.length; i++) for (j = 0; j < 4; j++) f.push(newTypes[i]);
+    for (i = f.length - 1; i > 0; i--) {
+      var k = Math.floor(Math.random() * (i + 1));
+      var t = f[i]; f[i] = f[k]; f[k] = t;
+    }
+    return f;
+  }
+
+  function drawToFull() {
+    var drew = 0, i;
+    for (i = 0; i < hand.length && deck.length > 0; i++) {
+      if (hand[i] === null) { hand[i] = deck.pop(); drew++; }
+    }
+    return drew;
+  }
+
+  function buildGrid() {
+    var grid = $("grid"), r, c;
+    grid.innerHTML = "";
+    cells = [];
+    for (r = 0; r < ROWS; r++) {
+      cells[r] = [];
+      for (c = 0; c < COLS; c++) {
+        var d = document.createElement("div");
+        d.className = "cell " + (c < 3 ? "side-p" : "side-e");
+        d.dataset.c = c;
+        d.dataset.r = r;
+        var n = document.createElement("div");
+        n.className = "navi";
+        d.appendChild(n);
+        grid.appendChild(d);
+        cells[r][c] = d;
+      }
+    }
+  }
+
+  function cellSize() {
+    var g = $("grid");
+    return { w: g.clientWidth / COLS, h: g.clientHeight / ROWS };
+  }
+
+  function spreadRows(pr) {
+    var rows = [], seen = {}, cand = [pr - 1, pr, pr + 1], i;
+    for (i = 0; i < cand.length; i++) {
+      if (cand[i] >= 0 && cand[i] <= 2 && !seen[cand[i]]) { seen[cand[i]] = 1; rows.push(cand[i]); }
+    }
+    return rows;
+  }
+
+  // 唯一真相：render 預覽同命中判定共用（金魚審查建議）
+  function chipCells(type) {
+    var pr = player.r, pc = player.c, out = [], rr, cc, btc, rows, i;
+    if (type === "recover" || type === "barrier") return [{ r: pr, c: pc }];
+    if (type === "widesword") {
+      for (rr = Math.max(0, pr - 1); rr <= Math.min(2, pr + 1); rr++)
+        for (cc = pc + 1; cc <= Math.min(5, pc + 2); cc++) out.push({ r: rr, c: cc });
+      return out;
+    }
+    if (type === "cannon") {
+      for (cc = pc + 1; cc <= 5; cc++) out.push({ r: pr, c: cc });
+      return out;
+    }
+    if (type === "homing") {
+      for (cc = pc + 1; cc <= 5; cc++) out.push({ r: enemy.r, c: cc });
+      return out;
+    }
+    if (type === "spread") {
+      rows = spreadRows(pr);
+      for (i = 0; i < rows.length; i++)
+        for (cc = pc + 1; cc <= 5; cc++) out.push({ r: rows[i], c: cc });
+      return out;
+    }
+    if (type === "bomb") {
+      btc = Math.min(Math.max(enemy.c, pc + 2), 5);
+      for (rr = Math.max(0, pr - 1); rr <= Math.min(2, pr + 1); rr++)
+        for (cc = Math.max(0, btc - 1); cc <= Math.min(5, btc + 1); cc++) out.push({ r: rr, c: cc });
+      return out;
+    }
+    // wide（預設）
+    for (rr = Math.max(0, pr - 1); rr <= Math.min(2, pr + 1); rr++)
+      for (cc = pc + 1; cc <= 5; cc++) out.push({ r: rr, c: cc });
+    return out;
+  }
+
+  function cellHit(type) {
+    var list = chipCells(type), i;
+    for (i = 0; i < list.length; i++)
+      if (list[i].r === enemy.r && list[i].c === enemy.c) return true;
+    return false;
+  }
+
+  function render() {
+    var r, c, i, rr, cc;
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
+        var n = cells[r][c].querySelector(".navi");
+        n.className = "navi";
+      }
+    }
+    cells[player.r][player.c].querySelector(".navi").className = "navi player" + (player.shield ? " shielded" : "");
+    cells[enemy.r][enemy.c].querySelector(".navi").className = "navi enemy";
+
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
+        cells[r][c].classList.remove("burning");
+      }
+    }
+    // charge／shielded 只跟玩家格走：記住上次格 index，變位先清舊格（唔再每幀 querySelectorAll）
+    var pIdx = player.r * COLS + player.c;
+    if (lastCC >= 0 && lastCC !== pIdx) cells[(lastCC / COLS) | 0][lastCC % COLS].classList.remove("charge");
+    if (lastSC >= 0 && lastSC !== pIdx) cells[(lastSC / COLS) | 0][lastSC % COLS].classList.remove("shielded");
+    lastCC = pIdx; lastSC = pIdx;
+    for (i = 0; i < burns.length; i++) {
+      cells[burns[i].r][burns[i].c].classList.add("burning");
+    }
+    for (rr = 0; rr < ROWS; rr++)
+      for (cc = 0; cc < COLS; cc++) cells[rr][cc].classList.remove("pv", "boom");
+    if (selected >= 0 && hand[selected] && !gameOver) {
+      var pvList = chipCells(hand[selected]), pi;
+      for (pi = 0; pi < pvList.length; pi++) cells[pvList[pi].r][pvList[pi].c].classList.add("pv");
+    }
+    for (i = 0; i < booms.length; i++)
+      for (rr = 0; rr < booms[i].cells.length; rr++)
+        cells[booms[i].cells[rr].r][booms[i].cells[rr].c].classList.add("boom");
+    var pcell = cells[player.r][player.c];
+    pcell.classList.toggle("charge", Date.now() - chargeStart < CHARGE_MS);
+    pcell.classList.toggle("shielded", !!player.shield);
+
+    $("p-hp-text").textContent = player.hp + " / " + curMaxHp;
+    $("e-hp-text").textContent = enemy.hp + " / " + enemy.maxHp;
+    $("p-hp-fill").style.width = (player.hp / curMaxHp * 100) + "%";
+    $("e-hp-fill").style.width = (enemy.hp / enemy.maxHp * 100) + "%";
+    $("hp-bottom").textContent = "HP：玩家 " + player.hp + " / " + curMaxHp +
+      "｜敵方 " + enemy.hp + " / " + enemy.maxHp;
+
+    $("gauge-fill").style.width = gauge + "%";
+    $("gauge-text").textContent = gauge + "%";
+
+    renderHand();
+    renderStatus();
+  }
+
+  function renderHand() {
+    var h = $("hand"), i;
+    h.innerHTML = "";
+    for (i = 0; i < 5; i++) {
+      var d = document.createElement("div");
+      var type = hand[i];
+      d.className = "chip" + (type ? "" : " empty") + (selected === i && type ? " sel" : "");
+        var html = '<div class="key">[' + (i + 1) + ']</div>';
+      if (type) {
+        var def = CHIP_DEFS[type];
+        html += '<div class="nm">' + def.name + "</div>";
+        html += '<div class="dmg">' + def.info + "</div>";
+        if (selected === i) html += '<div class="sel-tag">已選</div>';
+      } else {
+        html += '<div class="nm">（空）</div>';
+      }
+      d.innerHTML = html;
+      h.appendChild(d);
+    }
+  }
+
+  function renderStatus() {
+    var now = Date.now();
+    var b = Math.max(0, busterUntil - now);
+    var c = Math.max(0, chipUntil - now);
+    var be = $("cd-buster"), ce = $("cd-chip");
+    if (busterUntil < now) { be.textContent = "Buster 就緒"; be.className = "ok"; }
+    else { be.textContent = "Buster 冷卻中"; be.className = "busy"; }
+    if (c > 0) { ce.textContent = "Chip 冷卻 " + (c / 1000).toFixed(1) + "s"; ce.className = "busy"; }
+    else { ce.textContent = "Chip 就緒"; ce.className = "ok"; }
+
+    var si = $("sel-info");
+    if (selected >= 0 && hand[selected]) {
+      var def = CHIP_DEFS[hand[selected]];
+      si.textContent = "已選：" + def.name + "（" + def.info + "）";
+    } else {
+      si.textContent = "未選 chip";
+    }
+
+    var tip = $("charge-tip");
+    if (tip) {
+      if (Date.now() - chargeStart >= CHARGE_MS) {
+        tip.textContent = (busterUntil > now) ? "⚡集氣完成·冷卻中" : "⚡集氣完成（Z=40 傷）";
+      } else tip.textContent = "⚡充能中…";
+    }
+  }
+
+  function spawnProj(o) {
+    var el = document.createElement("div");
+    el.className = "proj " + o.cls;
+    $("grid-wrap").appendChild(el);
+    o.el = el;
+    o.prev = o.c;
+    projs.push(o);
+    placeProj(o);
+  }
+
+  function placeProj(o) {
+    var s = cellSize();
+    o.el.style.left = (o.c * s.w + s.w / 2) + "px";
+    o.el.style.top = (o.r * s.h + s.h / 2) + "px";
+  }
+
+  function removeProj(i) {
+    if (projs[i].el && projs[i].el.parentNode) projs[i].el.parentNode.removeChild(projs[i].el);
+    projs.splice(i, 1);
+  }
+
+  function fx(text, c, r, color) {
+    var el = document.createElement("div");
+    el.className = "fx";
+    el.textContent = text;
+    if (color) el.style.color = color;
+    var s = cellSize();
+    el.style.left = (c * s.w + s.w / 2) + "px";
+    el.style.top = (r * s.h + s.h / 2) + "px";
+    $("grid-wrap").appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+  }
+
+  var glog = [];
+  try { glog = JSON.parse(localStorage.getItem("rm45log") || "[]"); } catch (e) { glog = []; }
+  function glogEv(type, o) {
+    o = o || {};
+    o.t = Math.round(performance.now());
+    o.type = type;
+    glog.push(o);
+    if (glog.length > 3000) glog.shift();
+    try { localStorage.setItem("rm45log", JSON.stringify(glog)); } catch (e2) {}
+  }
+
+  function hurtEnemy(dmg) {
+    if (gameOver) return;
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    fx("-" + dmg, enemy.c, enemy.r, "#ffda7a");
+    glogEv("hurtE", { dmg: dmg, hp: enemy.hp, pRow: player.r, eRow: enemy.r, pC: player.c, eC: enemy.c });
+    checkEnd();
+  }
+
+  function hurtPlayer(dmg) {
+    if (gameOver) return;
+    if (player.shield) {
+      player.shield = false;
+      fx("BARRIER!", player.c, player.r, "#6ec1ff");
+      glogEv("hurtP", { dmg: 0, absorbed: dmg, hp: player.hp, blocked: true, pRow: player.r, eRow: enemy.r, pC: player.c, eC: enemy.c });
+      render();
+      return;
+    }
+    player.hp = Math.max(0, player.hp - dmg);
+    fx("-" + dmg, player.c, player.r, "#ffda7a");
+    glogEv("hurtP", { dmg: dmg, hp: player.hp, pRow: player.r, eRow: enemy.r, pC: player.c, eC: enemy.c });
+    checkEnd();
+  }
+
+  function checkEnd() {
+    if (enemy.hp <= 0) endGame("win");
+    else if (player.hp <= 0) endGame("lose");
+  }
+
+  function endGame(result) {
+    gameOver = result;
+    var t = $("overlay-text");
+    t.textContent = result === "win" ? "YOU WIN" : "YOU LOSE";
+    t.className = result === "win" ? "win" : "lose";
+
+    // 結算即時讀寫存檔（唔靠舊物件，防蓋檔）
+    var s = loadGame();
+    if (!s.progress || typeof s.progress !== "object") s.progress = defaultSave().progress;
+    var opp = s.progress.opponents || (s.progress.opponents = { current: "met", cleared: [] });
+    var cleared = Array.isArray(opp.cleared) ? opp.cleared : (opp.cleared = []);
+    var tm = tourneyMatch; // P8：是否比賽戰（勝利派獎、隱藏一般「下一個對手」）
+    if (result === "win" && !tm && cleared.indexOf(enemy.def.id) < 0) {
+      cleared.push(enemy.def.id);
+      saveGame(s);
+    }
+    if (result === "win") { // P6 任務：勝場計數（喺 advanceMapAfterWin 之前寫）
+      countsOf(s).wins += 1;
+      saveGame(s);
+    }
+    if (result === "win" && !tm) advanceMapAfterWin(); // P4：battle/boss 勝利推進地圖
+    if (result === "lose") { mapBattleNode = null; s.progress.hp = maxHpOf(s); saveGame(s); } // 輸咗滿血重試（防 1HP 無限循環）
+
+    var curId = opp.current, idx = -1, i;
+    for (i = 0; i < OPPONENTS.length; i++) if (OPPONENTS[i].id === curId) idx = i;
+    $("ov-next").style.display = (result === "win" && !tm && idx >= 0 && OPPONENTS[idx + 1]) ? "inline-block" : "none";
+    $("ov-again").style.display = "inline-block";
+    var tbEl = $("touchbar");
+    if (tbEl) tbEl.style.pointerEvents = "none"; // touchbar z99 喺 overlay 上，結算期間停用
+    syncTouchbar(); // P8：結算非戰鬥，hide touchbar
+    // P8：比賽結算——勝派獎＋顯示獎勵；敗保留 active 可再戰；ov-tourney 只喺比賽顯示
+    var ovT = $("ov-tourney"), ovR = $("ov-reward");
+    if (ovR) ovR.textContent = "";
+    if (tm && result === "win") {
+      var res = tournWin(tm);
+      if (ovR && res) {
+        if (res.replay) ovR.textContent = "重打：本屆已贏，無獎勵";
+        else {
+          var rt = "獎勵：+" + res.total.z + " Z";
+          if (res.total.sh) rt += "、+" + res.total.sh + " 💎";
+          if (res.total.c) rt += "、隨機卡 x" + res.total.c;
+          if (res.big) rt += "（完成路線大獎！）";
+          ovR.textContent = rt;
+        }
+      }
+      $("ov-again").style.display = "none"; // 勝利用返回比賽，不設再戰
+      if (ovT) ovT.style.display = "inline-block";
+    } else {
+      if (ovT) ovT.style.display = "none";
+    }
+    $("overlay").classList.add("show");
+    render();
+  }
+
+  // ===== P8 比賽：報名／路線／開戰／棄賽／獎勵 =====
+  function tournOf(s) {
+    if (!s.tournament || typeof s.tournament !== "object") s.tournament = { active: null, history: [] };
+    if (!Array.isArray(s.tournament.history)) s.tournament.history = [];
+    if (s.tournament.active !== null && typeof s.tournament.active !== "object") s.tournament.active = null;
+    return s.tournament;
+  }
+  function tournLevelDone(t, level) {
+    for (var i = 0; i < t.history.length; i++) if (t.history[i] && t.history[i].level === level) return true;
+    return false;
+  }
+  function tournUnlocked(t, level) {
+    if (level === "bronze") return true;
+    if (level === "silver") return tournLevelDone(t, "bronze");
+    if (level === "gold") return tournLevelDone(t, "silver");
+    return false;
+  }
+  function oppName(id) {
+    for (var i = 0; i < OPPONENTS.length; i++) if (OPPONENTS[i].id === id) return OPPONENTS[i].name;
+    return id;
+  }
+  function joinTournament(level) {
+    var s = loadGame(), t = tournOf(s);
+    if (TOURNEY_ROUTES[level] === undefined) return false;
+    var route = TOURNEY_ROUTES[level];
+    if (t.active) return false;                 // 有比賽進行中，先棄賽
+    if (!tournUnlocked(t, level)) return false;  // 未解鎖
+    t.active = { level: level, route: route.slice(), idx: 0, won: [] }; // B.2：route 存落 active
+    saveGame(s);
+    if (tournamentOpen) renderTournament();
+    return true;
+  }
+  function abandonTournament() {
+    var s = loadGame(), t = tournOf(s);
+    if (!t.active) return false;
+    t.active = null;
+    saveGame(s);
+    tourneyMatch = null;
+    if (tournamentOpen) renderTournament();
+    return true;
+  }
+  function launchTourneyMatch() {
+    var s = loadGame(), t = tournOf(s), a = t.active;
+    if (!a) return false;
+    var route = (Array.isArray(a.route) && a.route.length) ? a.route : (TOURNEY_ROUTES[a.level] || []);
+    if (a.idx >= route.length) return false;     // 路線已完成
+    var oppId = route[a.idx];
+    tourneyMatch = { level: a.level, oppId: oppId, idx: a.idx, route: route, replay: (a.won || []).indexOf(oppId) >= 0 };
+    closeTournament();
+    hideHome();
+    restart();
+    return true;
+  }
+  // 派隨機卡：池＝全部 CHIP_DEFS；全擁有 → +500 Z 補償
+  function giveRandomCard(s) {
+    var ids = Object.keys(CHIP_DEFS);
+    var owned = (s.collection && s.collection.owned) ? s.collection.owned : {};
+    var allOwned = ids.length > 0;
+    for (var i = 0; i < ids.length; i++) { if (clampOwned(owned[ids[i]]) <= 0) { allOwned = false; break; } }
+    if (allOwned) return { card: null, bonus: 500 };
+    var pick = ids[Math.floor(Math.random() * ids.length)];
+    return { card: pick, bonus: 0 };
+  }
+  function tournWin(tm) {
+    var s = loadGame(), t = tournOf(s), a = t.active;
+    if (!a || !tm || a.level !== tm.level) return null;
+    var meta = TOURNEY_META[a.level];
+    if (!meta) return null;
+    var oppId = tm.oppId;
+    if (!Array.isArray(a.won)) a.won = [];
+    var replay = a.won.indexOf(oppId) >= 0; // B.4：靠 won 判重
+    if (!replay) { a.won.push(oppId); a.idx = (a.idx || 0) + 1; }
+    var total = { z: 0, sh: 0, s: 0, c: 0 };
+    if (!s.economy || typeof s.economy !== "object") s.economy = { zenny: 0, shards: 0 };
+    var cards = [], ci;
+    // 場勝獎（每屆每場一次；重打已贏場唔再派 —— won 判重）
+    if (!replay) {
+      s.economy.zenny = ecoVal(s.economy.zenny) + meta.win.z;
+      s.economy.shards = ecoVal(s.economy.shards) + meta.win.sh;
+      total.z += meta.win.z; total.sh += meta.win.sh;
+      for (ci = 0; ci < meta.win.c; ci++) {
+        var g = giveRandomCard(s);
+        if (g.card) cards.push(g.card); else { total.z += g.bonus; s.economy.zenny += g.bonus; }
+      }
+    }
+    // 完成整條路線 → 大獎（每 level 一次）
+    var route = (Array.isArray(a.route) && a.route.length) ? a.route : (TOURNEY_ROUTES[a.level] || []);
+    var completed = (a.idx || 0) >= route.length;
+    var bigFlag = false;
+    if (completed && !tournLevelDone(t, a.level)) {
+      bigFlag = true;
+      s.economy.zenny += meta.big.z;
+      s.economy.shards += meta.big.sh;
+      total.z += meta.big.z; total.sh += meta.big.sh;
+      for (ci = 0; ci < meta.big.c; ci++) {
+        var g2 = giveRandomCard(s);
+        if (g2.card) cards.push(g2.card); else { total.z += g2.bonus; s.economy.zenny += g2.bonus; }
+      }
+      t.history.push({ level: a.level, rewards: { z: meta.big.z, sh: meta.big.sh, s: route.length, c: meta.big.c }, ts: Date.now() });
+      t.active = null;
+    }
+    total.c = cards.length;
+    total.s = a.won.length;
+    saveGame(s);
+    for (ci = 0; ci < cards.length; ci++) addCard(cards[ci], 1); // 用派卡函式獨立存檔，免蓋檔
+    tourneyMatch = null;
+    return { completed: completed, big: bigFlag, total: total, cards: cards, replay: replay };
+  }
+
+  function renderTournament() {
+    var body = $("tv-body"); if (!body) return;
+    var s = loadGame(), t = tournOf(s), a = t.active, html = "";
+    for (var li = 0; li < TOURNEY_LEVELS.length; li++) {
+      var lv = TOURNEY_LEVELS[li], meta = TOURNEY_META[lv], route = TOURNEY_ROUTES[lv];
+      var unlocked = tournUnlocked(t, lv), done = tournLevelDone(t, lv);
+      var isActive = a && a.level === lv, won = isActive ? (a.won || []) : [];
+      var cls = "tv-lv" + (unlocked ? "" : " locked") + (done ? " done" : "");
+      html += '<div class="' + cls + '"><div class="tv-nm">' + meta.name + (done ? " ✔ 已完成" : "") + '</div>';
+      html += '<div class="tv-route">路線：';
+      for (var ri = 0; ri < route.length; ri++) {
+        var oid = route[ri];
+        var mark = won.indexOf(oid) >= 0 ? "✔ " : (isActive && ri === a.idx ? "▶ " : "・");
+        html += '<span>' + mark + oppName(oid) + '</span>';
+      }
+      html += '</div>';
+      if (!unlocked) {
+        html += '<div class="tv-route">🔒 需先完成 ' + TOURNEY_META[lv === "silver" ? "bronze" : "silver"].name + '</div>';
+      } else if (isActive) {
+        var nextId = route[a.idx];
+        html += '<div class="tv-act">';
+        if (nextId !== undefined) html += '<button class="primary" data-tv="fight">開戰（' + oppName(nextId) + '）</button>';
+        else html += '<span class="tv-route">🎉 路線已完成</span>';
+        html += '<button class="danger" data-tv="abandon">棄賽</button></div>';
+      } else if (a) {
+        html += '<div class="tv-route">（有其他比賽進行中，請先棄賽）</div>';
+      } else {
+        html += '<div class="tv-act"><button class="primary" data-tv="join" data-lv="' + lv + '">報名</button></div>';
+      }
+      html += '</div>';
+    }
+    body.innerHTML = html;
+  }
+  function openTournament() {
+    if (battleActive) return; // A.4 精神：戰鬥中唔開比賽頁
+    tournamentOpen = true;
+    var el = $("tournamentview"); if (el) el.classList.add("open");
+    renderTournament();
+  }
+  function closeTournament() {
+    tournamentOpen = false;
+    var el = $("tournamentview"); if (el) el.classList.remove("open");
+  }
+
+  function clearTimers() {
+    var i;
+    for (i = 0; i < timers.length; i++) clearInterval(timers[i]);
+    timers = [];
+  }
+
+  function freeCellsHalf(half) {
+    var list = [], r, c0 = half === "p" ? 0 : 3, c;
+    for (r = 0; r < ROWS; r++) {
+      for (c = c0; c < c0 + 3; c++) list.push({ c: c, r: r });
+    }
+    return list;
+  }
+
+  function playerAI() {
+    if (gameOver) return;
+    var dirs = [], cand;
+    if (player.r === enemy.r) {
+      if (player.r > 0) dirs.push({ c: player.c, r: player.r - 1 });
+      if (player.r < ROWS - 1) dirs.push({ c: player.c, r: player.r + 1 });
+      if (dirs.length) {
+        cand = dirs[Math.floor(Math.random() * dirs.length)];
+        if (!(cand.c === enemy.c && cand.r === enemy.r)) {
+          player.c = cand.c; player.r = cand.r;
+        }
+      }
+    } else if (Math.random() < Math.min(0.9, 0.3 * spdMul(loadGame()))) { // P6 G5：spd 影響行動率（唔動 interval）
+      dirs = [];
+      if (player.c > 0) dirs.push({ c: player.c - 1, r: player.r });
+      if (player.c < 2) dirs.push({ c: player.c + 1, r: player.r });
+      if (player.r > 0) dirs.push({ c: player.c, r: player.r - 1 });
+      if (player.r < ROWS - 1) dirs.push({ c: player.c, r: player.r + 1 });
+      if (dirs.length) {
+        cand = dirs[Math.floor(Math.random() * dirs.length)];
+        if (!(cand.c === enemy.c && cand.r === enemy.r)) {
+          player.c = cand.c; player.r = cand.r;
+        }
+      }
+    }
+    render();
+  }
+
+  function enemyAI() {
+    if (gameOver) return;
+    var dirs = [], cand;
+    if (enemy.r > 0) dirs.push(enemy.r - 1);
+    if (enemy.r < ROWS - 1) dirs.push(enemy.r + 1);
+    if (dirs.length) {
+      cand = dirs[Math.floor(Math.random() * dirs.length)];
+      enemy.r = cand;
+    }
+    // 前壓（近戰卡先有得中；min c=3，30%/次）
+    if (enemy.c > 3 && Math.random() < enemy.def.pushRate) enemy.c--;
+    render();
+  }
+
+  function enemyFire() {
+    if (gameOver) return;
+    var r = enemy.def.aim === "playerRow" ? player.r : Math.floor(Math.random() * ROWS);
+    spawnProj({ cls: "enemy", c: enemy.c + 0.5, r: r, dir: -1, side: "e", dmg: enemy.def.dmg });
+  }
+
+  function fireBuster() {
+    if (deckOpen || oppOpen || shopOpen || mapOpen) return; // L1：組牌／揀對手／商店／地圖頁期間唔准射（鍵盤、觸控、__t 一律攔）
+    if (gameOver) return;
+    if (Date.now() < busterUntil) return;
+    var ready = (Date.now() - chargeStart >= CHARGE_MS);
+    var dmg = Math.max(1, Math.round((ready ? 40 : 10) * atkMul(loadGame()))); // P6 M10
+    spawnProj({ cls: ready ? "buster charged" : "buster", c: player.c + 0.3, r: player.r, dir: 1, side: "p", dmg: dmg });
+    if (ready) fx("集氣!", player.c + 0.7, player.r, "#ffd94a");
+    else fx("射擊", player.c + 0.7, player.r, "#ffe27a");
+    glogEv("buster", { row: player.r, eRow: enemy.r, eC: enemy.c, dmg: dmg, kind: ready ? "charged" : "normal" });
+    busterUntil = Date.now() + BUSTER_CD;
+    chargeStart = Date.now();
+    renderStatus();
+  }
+
+  function fireSelected() {
+    if (deckOpen || oppOpen || shopOpen || mapOpen) return; // L1：四 view 期間唔准出招（同 fireBuster 一致）
+    if (gameOver) return;
+    if (Date.now() < chipUntil) return;
+    if (selected < 0 || !hand[selected]) return;
+    var type = hand[selected];
+    var def = CHIP_DEFS[type];
+    var mul = atkMul(loadGame()); // P6 M9：呼叫側乘（p.dmg 位唔再乘）
+    hand[selected] = null;
+    chipUntil = Date.now() + CHIP_CD;
+    glogEv("card", { type: type, row: player.r, eRow: enemy.r, eC: enemy.c, eHp: enemy.hp });
+
+    if (def.kind === "heal") {
+      player.hp = Math.min(curMaxHp, player.hp + def.heal);
+      fx("+" + def.heal, player.c, player.r, "#6dff9b");
+    } else if (def.kind === "bomb") {
+      var tc = Math.min(Math.max(enemy.c, player.c + 2), COLS - 1);
+      spawnProj({ cls: "bomb", c: player.c + 0.3, r: player.r, dir: 1,
+        side: "p", dmg: Math.max(1, Math.round(def.dmg * mul)), targetC: tc, targetR: player.r, kind: "bomb" });
+    } else if (def.kind === "melee") {
+      var swordHit = cellHit("widesword");
+      booms.push({ cells: chipCells("widesword"), until: Date.now() + 350 });
+      glogEv("sword", { pC: player.c, eC: enemy.c, pRow: player.r, eRow: enemy.r, hit: swordHit });
+      if (swordHit) hurtEnemy(Math.max(1, Math.round(def.dmg * mul)));
+      else fx("MISS", enemy.c, enemy.r, "#9aa4b8");
+    } else if (def.kind === "spread") {
+      var srows = spreadRows(player.r), si;
+      for (si = 0; si < srows.length; si++)
+        spawnProj({ cls: "spread", c: player.c + 0.3, r: srows[si], dir: 1, side: "p", dmg: Math.max(1, Math.round(def.dmg * mul)), kind: "shot" });
+      glogEv("spread", { rows: srows });
+    } else if (def.kind === "homing") {
+      spawnProj({ cls: "homing", c: player.c + 0.3, r: player.r, dir: 1, side: "p", dmg: Math.max(1, Math.round(def.dmg * mul)), kind: "homing" });
+    } else if (def.kind === "shield") {
+      if (player.shield) { hand[selected] = type; chipUntil = 0; fx("Shield up!", player.c, player.r, "#6ec1ff"); }
+      else { player.shield = true; fx("BARRIER", player.c, player.r, "#6ec1ff"); glogEv("shieldOn", {}); }
+    } else {
+      spawnProj({ cls: type === "cannon" ? "cannon" : "wide", c: player.c + 0.3,
+        r: player.r, dir: 1, side: "p", dmg: Math.max(1, Math.round(def.dmg * mul)), kind: type });
+    }
+    render();
+  }
+
+  function doCustom() {
+    if (gameOver) return;
+    if (gauge < 100) return;
+    if (deck.length === 0) { renderStatus(); return; }
+    drawToFull();
+    gauge = 0;
+    render();
+  }
+
+  function bombLand(p) {
+    var i;
+    for (i = 0; i < burns.length; i++) {
+      if (burns[i].c === p.targetC && burns[i].r === p.targetR) {
+        burns.splice(i, 1); break;
+      }
+    }
+    burns.push({ c: p.targetC, r: p.targetR, until: Date.now() + 1000 });
+    var bc = [], rr2, cc2;
+    for (rr2 = Math.max(0, p.targetR - 1); rr2 <= Math.min(2, p.targetR + 1); rr2++)
+      for (cc2 = Math.max(0, p.targetC - 1); cc2 <= Math.min(5, p.targetC + 1); cc2++)
+        bc.push({ r: rr2, c: cc2 });
+    booms.push({ cells: bc, until: Date.now() + 900 });
+    fx("BOOM", p.targetC, p.targetR, "#ffae42");
+    glogEv("bombLand", { tC: p.targetC, tR: p.targetR, eC: enemy.c, eRow: enemy.r });
+    if (Math.abs(enemy.c - p.targetC) <= 1 && Math.abs(enemy.r - p.targetR) <= 1) hurtEnemy(p.dmg);
+    render();
+  }
+
+  function stepProjs(dt) {
+    var i, p, prev;
+    for (i = projs.length - 1; i >= 0; i--) {
+      if (gameOver) break;
+      p = projs[i];
+      prev = p.c;
+      p.prev = prev;
+      p.c += p.dir * PROJ_SPEED * dt;
+      placeProj(p);
+
+      if (p.side === "p") {
+        if (p.kind === "wide") {
+          if (p.c + 0.22 >= enemy.c - 0.35 && p.c - 0.22 <= enemy.c + 0.35) {
+            if (Math.abs(enemy.r - p.r) <= 1) {
+              hurtEnemy(p.dmg);
+              var fw = [];
+              for (var wr = 0; wr < ROWS; wr++) fw.push({ r: wr, c: enemy.c });
+              booms.push({ cells: fw, until: Date.now() + 450 });
+            } else { glogEv("wideMissRow", { row: p.r, eRow: enemy.r }); fx("MISS", enemy.c, p.r, "#9aa4b8"); }
+            removeProj(i); continue;
+          }
+        } else if (p.kind === "bomb") {
+          if (p.c >= p.targetC) {
+            bombLand(p); removeProj(i); continue;
+          }
+        } else if (p.kind === "homing") {
+          if (p.r < enemy.r) p.r = Math.min(enemy.r, p.r + 2.2 * dt);
+          else if (p.r > enemy.r) p.r = Math.max(enemy.r, p.r - 2.2 * dt);
+          if (p.c >= enemy.c - 0.35 && p.c <= enemy.c + 0.35) {
+            if (Math.abs(enemy.r - p.r) <= 0.75) { hurtEnemy(p.dmg); removeProj(i); continue; }
+            if (p.c > COLS + 1) {
+              glogEv("shotMiss", { row: Math.round(p.r * 100) / 100, eRow: enemy.r, c: Math.round(p.c * 100) / 100, kind: "homing" });
+              removeProj(i); continue;
+            }
+          }
+        } else {
+          if (p.c + 0.15 >= enemy.c - 0.35 && p.c - 0.15 <= enemy.c + 0.5) {
+            if (enemy.r === p.r) hurtEnemy(p.dmg);
+            else glogEv("shotMissRow", { row: p.r, eRow: enemy.r, c: Math.round(p.c * 100) / 100, kind: p.kind });
+            removeProj(i); continue;
+          }
+        }
+        if (p.c > COLS + 0.5) { glogEv("tail", { cls: p.cls, row: p.r, eRow: enemy.r, eC: enemy.c }); removeProj(i); continue; }
+      } else {
+        if (p.c + 0.12 >= player.c - 0.35 && p.c - 0.12 <= player.c + 0.5) {
+          if (player.r === p.r) hurtPlayer(p.dmg);
+          removeProj(i); continue;
+        }
+        if (p.c < -1) { removeProj(i); continue; }
+      }
+    }
+  }
+
+  function frame(ts) {
+    var dt = rafLast ? Math.min(0.05, (ts - rafLast) / 1000) : 0;
+    rafLast = ts;
+    if (!battleActive) { requestAnimationFrame(frame); return; } // P7a：主頁期間唔推進、唔 render（player／enemy 未建立）
+    if (!gameOver) {
+      if (!deckOpen && !oppOpen && !mapOpen && !shopOpen) stepProjs(dt); // 組牌／揀對手／地圖／商店頁期間零推進
+      var now = Date.now(), i;
+      for (i = burns.length - 1; i >= 0; i--) {
+        if (burns[i].until <= now) burns.splice(i, 1);
+      }
+      for (i = booms.length - 1; i >= 0; i--) {
+        if (booms[i].until <= now) booms.splice(i, 1);
+      }
+      render();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function restart() {
+    var keepMapNode = mapBattleNode; // M1：地圖開嘅仗要保留標記，勝利先推進 map（非地圖戰鬥本身為 null）
+    homeOpen = false;
+    var hvEl = $("homeview"); if (hvEl) hvEl.classList.remove("open");
+    battleActive = true; // P7a：restart ＝正式開戰
+    oppOpen = false; deckOpen = false; mapOpen = false; mapFromOpp = false;
+    shopOpen = false;
+    var svEl = $("shopview"); if (svEl) svEl.classList.remove("open");
+    mapResult = "";
+    pauseAt = 0;
+    clearTimers();
+    var i;
+    for (i = 0; i < projs.length; i++) {
+      if (projs[i].el && projs[i].el.parentNode) projs[i].el.parentNode.removeChild(projs[i].el);
+    }
+    projs = [];
+    booms.length = 0;
+    mapFixCurrent(); // P4：舊／手改檔 current 唔對 id → n1（"done" 除外）
+    var sv = loadGame();
+    var oppCur = (sv && sv.progress && sv.progress.opponents) ? sv.progress.opponents.current : "met";
+    var svCleared = (sv && sv.progress && sv.progress.opponents && Array.isArray(sv.progress.opponents.cleared)) ? sv.progress.opponents.cleared : [];
+    var oppDef = OPPONENTS.filter(function (o) { return o.id === oppCur; })[0];
+    var oppIdx = oppDef ? OPPONENTS.indexOf(oppDef) : -1;
+    // P8：比賽場次強制用路線對手，繞過 cleared 順序解鎖校驗
+    if (tourneyMatch) { oppCur = tourneyMatch.oppId; oppDef = OPPONENTS.filter(function (o) { return o.id === oppCur; })[0]; oppIdx = oppDef ? OPPONENTS.indexOf(oppDef) : -1; }
+    // 校驗：手改檔 id 錯／缺欄／未解鎖 → 第一個未通關對手 → 再唔得 → OPPONENTS[0]
+    if (!tourneyMatch && (oppIdx < 0 || !oppUnlocked(oppIdx, svCleared))) {
+      oppDef = null;
+      for (i = 0; i < OPPONENTS.length; i++) {
+        if (svCleared.indexOf(OPPONENTS[i].id) < 0) { oppDef = OPPONENTS[i]; break; }
+      }
+      if (!oppDef) oppDef = OPPONENTS[0];
+    }
+    curMaxHp = maxHpOf(sv); // P6 M14：出戰時更新上限快取（render 唔再 loadGame）
+    player = { c: 0, r: 1, hp: hpVal(sv && sv.progress ? sv.progress.hp : curMaxHp, curMaxHp), shield: false };
+    enemy = { c: 5, r: 1, hp: oppDef.hp, maxHp: oppDef.hp, def: oppDef };
+    document.documentElement.style.setProperty("--e", oppDef.color);
+    document.documentElement.style.setProperty("--e2", oppDef.color);
+    var eLbl = $("e-hp-label");
+    if (eLbl) eLbl.textContent = oppDef.name;
+    deck = buildDeck();
+    hand = [null, null, null, null, null];
+    drawToFull();
+    gauge = 0;
+    selected = -1;
+    busterUntil = 0;
+    chipUntil = 0;
+    chargeStart = Date.now(); // 開局開始充能（第一撳 = 10 傷）
+    gameOver = null;
+    burns = [];
+    $("overlay").classList.remove("show");
+    var mvEl = $("mapview");
+    if (mvEl) mvEl.classList.remove("open");
+    render();
+
+    startTimers(oppDef);
+
+    var tbEl = $("touchbar");
+    if (tbEl) tbEl.style.pointerEvents = ""; // 結算畫面收起，touchbar 恢復可撳
+    updateHud(); // P4：HUD 顯示 zenny／shards
+    syncTouchbar(); // P8：入戰即顯示 touchbar（3 粒）並校正高度
+    mapBattleNode = keepMapNode; // M1：保留地圖仗標記（R／closeDeck 重開後勝利仍可推進 map；非地圖仗本身 null，等同清）
+    syncViewHomes(); // M4：入戰即收四 view 嘅 🏠
+  }
+
+  function startTimers(oppDef) {
+    timers.push(setInterval(playerAI, 500));
+    timers.push(setInterval(enemyAI, oppDef.moveMs));
+    timers.push(setInterval(enemyFire, oppDef.fireMs));
+    timers.push(setInterval(function () {
+      if (gameOver) return;
+      if (gauge < 100) gauge = Math.min(100, gauge + 10);
+      render();
+    }, 1000));
+  }
+
+  // 由揀對手頁返回：保留當前戰局（HP／位置／手牌），只重上 interval
+  // 暫停補償：扣返開頁期間（充能／冷卻凍結，唔會白送充能）
+  // 每次開 modal 前先補上一段凍結（防 pauseAt 被覆寫漏補）
+  function markPause() {
+    if (pauseAt) shiftCharge();
+    pauseAt = Date.now();
+  }
+
+  function shiftCharge() {
+    if (!pauseAt) return;
+    var d = Date.now() - pauseAt;
+    if (chargeStart) chargeStart += d;
+    if (busterUntil) busterUntil += d;
+    pauseAt = 0;
+  }
+
+  function resumeBattle() {
+    shiftCharge();
+    clearTimers();
+    startTimers(enemy.def || OPPONENTS[0]);
+    var tbEl = $("touchbar");
+    if (tbEl) tbEl.style.pointerEvents = "";
+    render();
+  }
+
+  window.addEventListener("keydown", function (e) {
+    if (homeOpen || deckOpen || oppOpen || mapOpen || shopOpen) return; // 主頁／組牌／揀對手／地圖／商店頁期間鍵盤全隔離（R/1-5/X/Z/C 忽略）
+    if (e.key >= "1" && e.key <= "5") {
+      selected = parseInt(e.key, 10) - 1;
+      render();
+      return;
+    }
+    var k = e.key.toLowerCase();
+    if (k === "x" || e.key === "Enter") {
+      if (gameOver) { /* 結算中：Enter 放行畀 overlay 按鈕 */ }
+      else { e.preventDefault(); fireSelected(); }
+    }
+    else if (k === "z") { e.preventDefault(); if (e.repeat) return; fireBuster(); }
+    else if (k === "c") { e.preventDefault(); doCustom(); }
+    else if (k === "r") { e.preventDefault(); restart(); }
+  });
+
+  // ===== 觸控/點擊 UI（手機同滑鼠都玩到）=====
+  var tbar = document.createElement("div");
+  tbar.id = "touchbar";
+  tbar.style.cssText = "position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 10px;background:rgba(22,26,34,.96);border-top:1px solid #3a4152;z-index:99";
+  function mkBtn(label, fn, color) {
+    var b = document.createElement("button");
+    b.textContent = label;
+    b.style.cssText = "flex:1;min-width:0;min-height:48px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #4a5165;border-radius:8px;background:" + (color || "#232a38") + ";color:#e8ecf4;cursor:pointer;-webkit-tap-highlight-color:transparent";
+    b.addEventListener("click", function (e) { e.preventDefault(); fn(); });
+    return b;
+  }
+  tbar.appendChild(mkBtn("⚡ 出招", function () { fireSelected(); }, "#1f4b8f"));
+  tbar.appendChild(mkBtn("Buster", function () { fireBuster(); }, "#232a38"));
+  tbar.appendChild(mkBtn("♻ Custom", function () { doCustom(); }, "#6b4d1f"));
+  document.body.appendChild(tbar);
+  // P8 A.2：touchbar 只喺戰鬥中出現（battleActive=true），平時成條 hide
+  function syncTouchbar() {
+    var tb = $("touchbar");
+    if (tb) tb.style.display = battleActive ? "flex" : "none";
+    syncTbarPad();
+  }
+  // L16：paddingBottom 按 touchbar 實際高度計（取代寫死 76px）；P8：隱藏時唔留白
+  function syncTbarPad() {
+    var tb = $("touchbar");
+    var h = (tb && tb.style.display !== "none") ? tb.offsetHeight : 0;
+    document.body.style.paddingBottom = (h > 0 ? h + 8 : 0) + "px";
+  }
+  syncTouchbar();
+  setTimeout(syncTouchbar, 0);
+  window.addEventListener("resize", syncTbarPad);
+  // chip 卡點擊：點一下=選、已選再點=出招
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    while (t && t.parentNode && t.parentNode.id !== "hand") t = t.parentNode;
+    if (!t || !t.parentNode || t.parentNode.id !== "hand") return;
+    var idx = Array.prototype.indexOf.call(t.parentNode.children, t);
+    if (idx < 0 || !hand[idx] || typeof hand[idx] === "undefined") return;
+    if (selected === idx) fireSelected();
+    else { selected = idx; render(); }
+  });
+
+  /* ===== 揀對手頁（P3）：揀完上場 ===== */
+  /* ===== 揀對手頁（P3）===== */
+  var oppOpen = false, oppPicked = null;
+
+  function oppCleared() {
+    var s = loadGame();
+    var o = (s && s.progress && s.progress.opponents) ? s.progress.opponents : null;
+    return (o && Array.isArray(o.cleared)) ? o.cleared : [];
+  }
+
+  // 統一補欄＋取寫入用的 opponents 物件（防手改檔缺欄）
+  function oppState(s) {
+    if (!s.progress) s.progress = {};
+    if (!s.progress.opponents) s.progress.opponents = { current: "met", cleared: [] };
+    return s.progress.opponents;
+  }
+
+  function oppUnlocked(i, cleared) {
+    if (i === 0) return true; // 第一個永遠解鎖
+    for (var j = 0; j < i; j++) if (cleared.indexOf(OPPONENTS[j].id) < 0) return false;
+    return true;
+  }
+
+  function renderOpp() {
+    var cleared = oppCleared();
+    var s = loadGame();
+    var cur = (s && s.progress && s.progress.opponents) ? s.progress.opponents.current : "met";
+    if (oppPicked === null) oppPicked = cur;
+    var list = $("ov-list"), i, o, unlocked, el, picked = -1;
+    list.innerHTML = "";
+    for (i = 0; i < OPPONENTS.length; i++) {
+      o = OPPONENTS[i];
+      unlocked = oppUnlocked(i, cleared);
+      if (o.id === oppPicked) picked = i;
+      el = document.createElement("div");
+      el.className = "ov-card" + (unlocked ? "" : " locked") + (o.id === oppPicked ? " sel" : "");
+      el.dataset.id = o.id;
+      el.innerHTML = '<span class="ov-dot" style="background:' + o.color + '"></span>' +
+        '<span class="ov-nm">' + o.name + '</span>' +
+        '<span class="ov-info">HP ' + o.hp + '｜移動 ' + o.moveMs + 'ms｜開火 ' + o.fireMs + 'ms' +
+        (o.skill ? '｜' + o.skill : '') + '</span>' +
+        '<span class="ov-tag">' + (cleared.indexOf(o.id) >= 0 ? "✓ 通關" : (unlocked ? "" : "🔒")) + '</span>';
+      list.appendChild(el);
+    }
+    $("ov-go").disabled = !(picked >= 0 && oppUnlocked(picked, cleared));
+  }
+
+  function openOpp() {
+    if (battleActive && !testForceView) return; // P8 A.4：戰鬥中一律唔開 view
+    if (oppOpen) return; // 重入防護
+    if (deckOpen || mapOpen || shopOpen) return; // 四 view 互斥
+    hideHome(); // P7a：由主頁開頁即收主頁
+    oppOpen = true;
+    oppPicked = null;
+    markPause();
+    clearTimers(); // pause：同組牌頁一樣清四個 interval
+    renderOpp();
+    $("oppview").classList.add("open");
+  }
+
+  function closeOpp() {
+    oppOpen = false;
+    oppPicked = null;
+    $("oppview").classList.remove("open");
+    if (!battleActive) { showHome(); return; } // P7a：由主頁開嘅頁，返回＝返主頁
+    if (gameOver) restart();   // 結算畫面：照舊重開
+    else resumeBattle();       // 對戰中：保留戰局返回
+  }
+
+  $("ov-list").addEventListener("click", function (e) {
+    var t = e.target;
+    while (t && t.parentNode && t.parentNode.id !== "ov-list") t = t.parentNode;
+    if (!t || !t.parentNode || t.parentNode.id !== "ov-list") return;
+    var id = t.dataset ? t.dataset.id : null;
+    if (!id) return;
+    var i = -1, k;
+    for (k = 0; k < OPPONENTS.length; k++) if (OPPONENTS[k].id === id) i = k;
+    if (i < 0 || !oppUnlocked(i, oppCleared())) return; // 鎖卡 click 無效
+    oppPicked = id;
+    renderOpp();
+  });
+
+  $("ov-go").addEventListener("click", function (e) {
+    e.preventDefault();
+    if ($("ov-go").disabled || !oppPicked) return;
+    var s = loadGame();
+    var opp = oppState(s);
+    opp.current = oppPicked; // saveGame 先，restart 才讀到新值
+    if (!saveGame(s)) {
+      var m = $("ov-msg");
+      if (m) { m.textContent = "⚠儲存失敗（當前對手未保存）"; m.style.color = "#ff6b7a"; }
+      return;
+    }
+    var m2 = $("ov-msg");
+    if (m2) { m2.textContent = ""; m2.style.color = ""; }
+    // 上場：直接收 overlay＋restart 換對手（唔經 closeOpp 免得 resume 舊局）
+    var keepBattleNode = mapBattleNode; // 地圖開嘅仗：restart 會清，補返
+    oppOpen = false; oppPicked = null;
+    $("oppview").classList.remove("open");
+    restart();
+    mapBattleNode = keepBattleNode;
+  });
+
+  $("ov-back").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (mapFromOpp) {
+      // P4：由地圖入嚟揀對手 → 返地圖（唔 resume 舊局）
+      mapFromOpp = false;
+      mapBattleNode = null; // 退出揀對手 = 唔係地圖開嘅仗
+      oppOpen = false;
+      oppPicked = null;
+      $("oppview").classList.remove("open");
+      openMap();
+      return;
+    }
+    closeOpp(); // 唔改 current，重開返舊對手
+  });
+
+  $("ov-again").addEventListener("click", function (e) {
+    e.preventDefault();
+    restart();
+  });
+
+  $("ov-next").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (gameOver !== "win") return; // 連擊防護：只喺勝利結算可用
+    this.style.display = "none";    // 撳完即收，防連按推多級（restart 會按需要用返）
+    var s = loadGame();
+    var opp = oppState(s);
+    var curId = opp.current;
+    var idx = -1, i;
+    for (i = 0; i < OPPONENTS.length; i++) if (OPPONENTS[i].id === curId) idx = i;
+    if (idx < 0 || !OPPONENTS[idx + 1]) return;
+    opp.current = OPPONENTS[idx + 1].id;
+    saveGame(s);
+    restart();
+  });
+
+  /* ===== 世界地圖＋事件＋獎勵（P4）===== */
+  function mapNode(id) {
+    for (var i = 0; i < MAP_NODES.length; i++) if (MAP_NODES[i].id === id) return MAP_NODES[i];
+    return null;
+  }
+
+  // 補欄＋取地圖物件（防手改檔缺欄）；cleared 只保留已知節點，未知 id 忽略
+  function mapState(s) {
+    if (!s.progress || typeof s.progress !== "object") s.progress = {};
+    if (!s.progress.map || typeof s.progress.map !== "object") s.progress.map = { current: "start", cleared: [] };
+    var m = s.progress.map;
+    if (!Array.isArray(m.cleared)) m.cleared = [];
+    var clean = [], i, j;
+    for (i = 0; i < m.cleared.length; i++) {
+      for (j = 0; j < MAP_NODES.length; j++) if (MAP_NODES[j].id === m.cleared[i]) { clean.push(m.cleared[i]); break; }
+    }
+    m.cleared = clean;
+    return m;
+  }
+
+  // current 校驗：有效 id 或 "done" 才放行；否則設返 n1，回傳原本有冇效
+  function mapValidCurrent(s) {
+    var m = mapState(s), cur = m.current, i;
+    if (cur === "done") return true;
+    for (i = 0; i < MAP_NODES.length; i++) if (MAP_NODES[i].id === cur) return true;
+    m.current = "n1";
+    return false;
+  }
+
+  // 落盤版校驗：corrupt／無檔唔寫（沿用 ensureDeck 慣例）
+  function mapFixCurrent() {
+    var raw;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return; }
+    if (raw === null || raw === undefined) return;
+    try { JSON.parse(raw); } catch (e2) { return; }
+    var s = loadGame();
+    if (!mapValidCurrent(s)) saveGame(s);
+  }
+
+  // P6：純函式（絕對唔 loadGame）；max 冇傳就用 PLAYER_MAX
+  function hpVal(v, max) {
+    var cap = (typeof max === "number" && isFinite(max) && max > 0) ? max : PLAYER_MAX;
+    v = Number(v);
+    if (!isFinite(v)) return cap;
+    return Math.max(1, Math.min(cap, Math.round(v)));
+  }
+
+  // P6 強化純函式：s 傳入（唔 loadGame）
+  function statLv(s, k, cap) {
+    var st = (s && s.navi && s.navi.roster && s.navi.roster.rockman && s.navi.roster.rockman.stats) || {};
+    var v = Math.floor(Number(st[k]));
+    if (!isFinite(v) || v < 0) v = 0;
+    return Math.min(cap, v);
+  }
+  function maxHpOf(s) { return PLAYER_MAX + statLv(s, "hp", 5) * 100; }
+  function atkMul(s) { return 1 + statLv(s, "atk", 5) * 0.10; }
+  function spdMul(s) { return 1 + statLv(s, "spd", 3) * 0.08; }
+
+  function ecoVal(v) {
+    v = Number(v);
+    return isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+  }
+
+  function mapTypeLabel(t) {
+    return t === "event" ? "事件" : t === "rest" ? "休息" : t === "battle" ? "戰鬥" : "BOSS";
+  }
+
+  function updateHud() {
+    var s = loadGame();
+    var z = ecoVal(s.economy ? s.economy.zenny : 0);
+    var sh = ecoVal(s.economy ? s.economy.shards : 0);
+    var elZ = $("hud-zenny"), elS = $("hud-shards"), elE = $("mp-eco");
+    if (elZ) elZ.textContent = "💰 " + z + " Z";
+    if (elS) elS.textContent = "💎 " + sh;
+    if (elE) elE.textContent = "💰 " + z + " Z　💎 " + sh;
+  }
+
+  /* ===== Pet 主頁＋選單（P7a）===== */
+  function hideHome() {
+    homeOpen = false;
+    var hv = $("homeview");
+    if (hv) hv.classList.remove("open");
+  }
+
+  // M4：戰鬥中隱藏四 view 標題列嘅 🏠（防誤撳重開白打）；主頁模式照舊顯示
+  var VIEW_HOME_IDS = ["dv-home", "opp-home", "mp-home", "sh-home"];
+  function syncViewHomes() {
+    for (var i = 0; i < VIEW_HOME_IDS.length; i++) {
+      var b = $(VIEW_HOME_IDS[i]);
+      if (!b) continue;
+      if (battleActive) { b.style.display = "none"; b.disabled = true; }
+      else { b.style.display = ""; b.disabled = false; }
+    }
+  }
+
+  // 主頁顯示：四 view 全收、主頁出（戰鬥中唔准中途返，避免誤觸中斷）
+  function showHome() {
+    if (battleActive) return;
+    oppOpen = false; deckOpen = false; mapOpen = false; shopOpen = false;
+    mapFromOpp = false; oppPicked = null;
+    var ids = ["oppview", "deckview", "mapview", "shopview"], i;
+    for (i = 0; i < ids.length; i++) { var el = $(ids[i]); if (el) el.classList.remove("open"); }
+    var ov = $("overlay"); if (ov) ov.classList.remove("show");
+    clearTimers();
+    pauseAt = 0;
+    rafLast = 0;
+    homeOpen = true;
+    renderHome();
+    var hv = $("homeview"); if (hv) hv.classList.add("open");
+    syncViewHomes();
+    syncTouchbar(); // P8：非戰鬥 hide 整條 touchbar
+  }
+
+  // 主頁卡片：全部只讀 loadGame，唔新增存檔欄位；缺欄／壞檔顯示 0／預設
+  function renderHome() {
+    var nm = "Rockman", maxHp = PLAYER_MAX, zenny = 0, shards = 0;
+    var rs = { hp: 0, atk: 0, spd: 0 };
+    try {
+      var s = loadGame();
+      var r = s && s.navi && s.navi.roster && s.navi.roster.rockman;
+      if (r) {
+        if (typeof r.name === "string" && r.name) nm = r.name;
+        if (r.stats && typeof r.stats === "object") rs = r.stats;
+      }
+      maxHp = maxHpOf(s);
+      if (s && s.economy) { zenny = ecoVal(s.economy.zenny); shards = ecoVal(s.economy.shards); }
+    } catch (e) {}
+    function lv(v, cap) {
+      v = Math.floor(Number(v));
+      if (!isFinite(v) || v < 0) v = 0;
+      return Math.min(cap, v);
+    }
+    var eNm = $("hv-name"), eMax = $("hv-max"), eSt = $("hv-stats"),
+        eZ = $("hv-zenny"), eS = $("hv-shards");
+    if (eNm) eNm.textContent = nm;
+    if (eMax) eMax.textContent = String(maxHp);
+    if (eSt) eSt.textContent = "Lv" + lv(rs.hp, 5) + " / Lv" + lv(rs.atk, 5) + " / Lv" + lv(rs.spd, 3);
+    if (eZ) eZ.textContent = "💰 " + zenny + " Z";
+    if (eS) eS.textContent = "💎 " + shards;
+  }
+
+  // 出戰＝現 restart 語義（起新一仗）；主頁／選單入口先收主頁
+  function startBattle() {
+    hideHome();
+    restart();
+  }
+
+  // 四 view 嘅 🏠：一律行該 view 原有 close（做齊清理）；非戰鬥時 closeX 內建 showHome 分支
+  // M7：唔再繞過 closeX 直接 showHome，避免 deckDraft／ownedCache／deckCorrupt 等殘留
+  function homeOrClose(closeFn) {
+    closeFn();
+  }
+
+  $("hv-battle").addEventListener("click", function (e) { e.preventDefault(); startBattle(); });
+  $("hv-map").addEventListener("click", function (e) { e.preventDefault(); openMap(); });
+  $("hv-deck").addEventListener("click", function (e) { e.preventDefault(); openDeck(); });
+  $("hv-shop").addEventListener("click", function (e) { e.preventDefault(); openShop(); });
+  $("hv-quest").addEventListener("click", function (e) { e.preventDefault(); openShop(); }); // 任務卡喺商店頁
+  $("hv-tourney").addEventListener("click", function (e) { e.preventDefault(); openTournament(); });
+  (function () {
+    var tb = $("tv-body");
+    if (tb) tb.addEventListener("click", function (e) {
+      var b = (e.target && e.target.closest) ? e.target.closest("button[data-tv]") : null;
+      if (!b) return;
+      e.preventDefault();
+      var act = b.getAttribute("data-tv");
+      if (act === "join") joinTournament(b.getAttribute("data-lv"));
+      else if (act === "abandon") abandonTournament();
+      else if (act === "fight") launchTourneyMatch();
+    });
+  })();
+  var tvHomeBtn = $("tv-home");
+  if (tvHomeBtn) tvHomeBtn.addEventListener("click", function (e) { e.preventDefault(); closeTournament(); showHome(); });
+  $("ov-tourney").addEventListener("click", function (e) {
+    e.preventDefault();
+    battleActive = false; gameOver = null; mapBattleNode = null;
+    player = null; enemy = null; hand = []; gauge = 0; selected = -1;
+    chipUntil = 0; busterUntil = 0; chargeStart = 0;
+    for (var pi = 0; pi < projs.length; pi++) { if (projs[pi].el && projs[pi].el.parentNode) projs[pi].el.parentNode.removeChild(projs[pi].el); }
+    projs = []; burns.length = 0; booms.length = 0;
+    clearTimers();
+    var tbEl = $("touchbar"); if (tbEl) tbEl.style.pointerEvents = "";
+    $("overlay").classList.remove("show");
+    openTournament();
+  });
+  $("ov-home").addEventListener("click", function (e) {
+    e.preventDefault();
+    battleActive = false;
+    gameOver = null;
+    // M6：清乾淨戰局殘留，尤其 mapBattleNode（否則之後贏仗 advanceMapAfterWin 會誤推進地圖）
+    mapBattleNode = null;
+    player = null; enemy = null;
+    hand = [];
+    gauge = 0; selected = -1;
+    chipUntil = 0; busterUntil = 0; chargeStart = 0;
+    for (var pi = 0; pi < projs.length; pi++) {
+      if (projs[pi].el && projs[pi].el.parentNode) projs[pi].el.parentNode.removeChild(projs[pi].el);
+    }
+    projs = []; burns.length = 0; booms.length = 0;
+    clearTimers();
+    var tbEl = $("touchbar"); if (tbEl) tbEl.style.pointerEvents = ""; // M6：touchbar 復原
+    hideHome(); // 保險：先清再經 showHome 重新出
+    showHome();
+  });
+  $("dv-home").addEventListener("click", function (e) { e.preventDefault(); homeOrClose(closeDeck); });
+  $("opp-home").addEventListener("click", function (e) { e.preventDefault(); homeOrClose(closeOpp); });
+  $("mp-home").addEventListener("click", function (e) { e.preventDefault(); homeOrClose(closeMap); });
+  $("sh-home").addEventListener("click", function (e) { e.preventDefault(); homeOrClose(closeShop); });
+
+  /* ===== 商店／任務／對換（P6）===== */
+  function naviStatsOf(s) {
+    if (!s.navi || typeof s.navi !== "object") s.navi = defaultSave().navi;
+    if (!s.navi.roster || typeof s.navi.roster !== "object") s.navi.roster = {};
+    if (!s.navi.roster.rockman || typeof s.navi.roster.rockman !== "object")
+      s.navi.roster.rockman = { exp: 0, level: 1, stats: { atk: 0, hp: 0, spd: 0 }, forms: [] };
+    var r = s.navi.roster.rockman;
+    if (!r.stats || typeof r.stats !== "object") r.stats = { atk: 0, hp: 0, spd: 0 };
+    var st = r.stats;
+    st.hp = Math.max(0, Math.min(5, Math.floor(Number(st.hp) || 0)));
+    st.atk = Math.max(0, Math.min(5, Math.floor(Number(st.atk) || 0)));
+    st.spd = Math.max(0, Math.min(3, Math.floor(Number(st.spd) || 0)));
+    return st;
+  }
+
+  function questsOf(s) {
+    if (!s.progress || typeof s.progress !== "object") s.progress = {};
+    if (!s.progress.quests || typeof s.progress.quests !== "object") s.progress.quests = { active: [], done: [] };
+    var q = s.progress.quests;
+    if (!Array.isArray(q.active)) q.active = [];
+    if (!Array.isArray(q.done)) q.done = [];
+    // P6：接取快照基線（id → 接取時 counts）；舊存檔冇 base 一律由 0 起
+    if (!q.bases || typeof q.bases !== "object") q.bases = {};
+    return q;
+  }
+
+  function countsOf(s) {
+    if (!s.progress || typeof s.progress !== "object") s.progress = {};
+    if (!s.progress.counts || typeof s.progress.counts !== "object")
+      s.progress.counts = { wins: 0, events: 0, bosses: 0, mapcleared: 0 };
+    var c = s.progress.counts;
+    c.wins = ecoVal(c.wins); c.events = ecoVal(c.events);
+    c.bosses = ecoVal(c.bosses); c.mapcleared = ecoVal(c.mapcleared);
+    return c;
+  }
+
+  // M7：開局自動接 q1（只 q1；冪等，已接／已領就唔動）
+  function ensureQuests(s) {
+    var q = questsOf(s);
+    if (q.done.indexOf("q1") < 0 && q.active.indexOf("q1") < 0) { q.active.push("q1"); snapQuestBase(s, "q1"); return true; }
+    return false;
+  }
+
+  function questById(id) {
+    for (var i = 0; i < QUESTS.length; i++) if (QUESTS[i].id === id) return QUESTS[i];
+    return null;
+  }
+
+  function questProg(s, type) {
+    var c = (s && s.progress && s.progress.counts) ? s.progress.counts : {};
+    return ecoVal(c[type]);
+  }
+
+  // P6：有效進度 = 現時 counts − 接取時快照（未接／舊檔無 base → 由 0 起）
+  function questEff(s, q, quest) {
+    var cur = questProg(s, quest.type);
+    var base = (q && q.bases && q.bases[quest.id]) ? ecoVal(q.bases[quest.id][quest.type]) : 0;
+    var v = cur - base;
+    return v > 0 ? v : 0;
+  }
+  // 接取時快照（冪等：同一 id 只記第一次）
+  function snapQuestBase(s, id) {
+    var q = questsOf(s), c = countsOf(s);
+    if (!q.bases[id]) q.bases[id] = { wins: c.wins, events: c.events, bosses: c.bosses, mapcleared: c.mapcleared };
+    return q.bases[id];
+  }
+
+  // M11：唔用全域 zenny，即讀即寫存檔
+  function spendZenny(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    var s = loadGame();
+    if (!s.economy || typeof s.economy !== "object") s.economy = { zenny: 0, shards: 0 };
+    var z = ecoVal(s.economy.zenny);
+    if (z < n) return false;
+    s.economy.zenny = z - n;
+    saveGame(s);
+    return true;
+  }
+
+  function spendShards(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    var s = loadGame();
+    if (!s.economy || typeof s.economy !== "object") s.economy = { zenny: 0, shards: 0 };
+    var sh = ecoVal(s.economy.shards);
+    if (sh < n) return false;
+    s.economy.shards = sh - n;
+    saveGame(s);
+    return true;
+  }
+
+  // 加卡：clamp 99＋refresh cache＋saveGame
+  function addCard(id, n) {
+    if (!CHIP_DEFS[id]) return false;
+    n = Math.floor(Number(n));
+    if (!isFinite(n) || n <= 0) n = 1;
+    var s = loadGame();
+    if (!s.collection || typeof s.collection !== "object") s.collection = defaultSave().collection;
+    if (!s.collection.owned || typeof s.collection.owned !== "object") s.collection.owned = {};
+    s.collection.owned[id] = clampOwned(Number(s.collection.owned[id] || 0) + n);
+    var ok = saveGame(s);
+    refreshOwnedCache(); // M13：清殘留 cache
+    return ok;
+  }
+
+  function shopMsg(t, err) {
+    var m = $("sh-msg");
+    if (!m) return;
+    m.textContent = t || "";
+    m.className = "sh-msg" + (err ? " err" : "");
+  }
+
+  function renderShop() {
+    var s = loadGame();
+    var st = naviStatsOf(s);
+    var q = questsOf(s);
+    var ecoEl = $("sh-eco");
+    if (ecoEl) ecoEl.textContent = "💰 " + ecoVal(s.economy && s.economy.zenny) + " Z　💎 " + ecoVal(s.economy && s.economy.shards);
+    var i, id, row, nm, info, btn;
+
+    // 任務
+    var qBox = $("sh-quests");
+    if (qBox) {
+      qBox.innerHTML = '<div class="sh-h">📋 任務</div>';
+      for (i = 0; i < QUESTS.length; i++) {
+        var quest = QUESTS[i];
+        var isDone = q.done.indexOf(quest.id) >= 0;
+        var isAct = q.active.indexOf(quest.id) >= 0;
+        row = document.createElement("div");
+        row.className = "sh-row" + (isDone ? " done" : "");
+        nm = document.createElement("div");
+        nm.className = "sh-nm"; nm.textContent = quest.title;
+        info = document.createElement("div");
+        info.className = "sh-prog";
+        info.textContent = isDone ? "已領取" : (Math.min(isAct ? questEff(s, q, quest) : 0, quest.target) + " / " + quest.target);
+        row.appendChild(nm); row.appendChild(info);
+        if (!isDone) {
+          btn = document.createElement("button");
+          btn.className = "sh-act";
+          btn.dataset.q = quest.id;
+          if (!isAct) { btn.textContent = "接取"; btn.dataset.act = "accept"; }
+          else {
+            btn.textContent = "領獎";
+            btn.dataset.act = "claim";
+            btn.disabled = questEff(s, q, quest) < quest.target;
+          }
+          row.appendChild(btn);
+        }
+        qBox.appendChild(row);
+      }
+    }
+
+    // 強化
+    var uBox = $("sh-upgrade");
+    if (uBox) {
+      uBox.innerHTML = '<div class="sh-h">⬆️ 強化</div>';
+      var kinds = ["hp", "atk", "spd"];
+      for (i = 0; i < kinds.length; i++) {
+        var key = kinds[i], cfg = SHOP[key], lv = st[cfg.stat];
+        row = document.createElement("div");
+        row.className = "sh-row";
+        nm = document.createElement("div");
+        nm.className = "sh-nm"; nm.textContent = cfg.label + "　Lv." + lv + "/" + cfg.max;
+        info = document.createElement("div");
+        info.className = "sh-info";
+        info.textContent = lv >= cfg.max ? "已滿級" : "費用 " + (cfg.cost * (lv + 1)) + " Z";
+        btn = document.createElement("button");
+        btn.className = "sh-act"; btn.dataset.buy = key;
+        btn.textContent = lv >= cfg.max ? "滿級" : "購買";
+        btn.disabled = lv >= cfg.max;
+        row.appendChild(nm); row.appendChild(info); row.appendChild(btn);
+        uBox.appendChild(row);
+      }
+    }
+
+    // 對換（換卡／拆 spare）
+    var eBox = $("sh-exchange");
+    if (eBox) {
+      eBox.innerHTML = '<div class="sh-h">🔁 對換（2 💎 → 1 張；拆 spare → +1 💎）</div>';
+      var deckArr = (s.collection && Array.isArray(s.collection.deck)) ? s.collection.deck : [];
+      var use = {}, ownedNow = (s.collection && s.collection.owned) || {};
+      for (i = 0; i < deckArr.length; i++) use[deckArr[i]] = (use[deckArr[i]] || 0) + 1;
+      var deckOk = deckArr.length >= DECK_SIZE; // L5：deck 無效（缺/少於 36）→ used 不可靠，暫停拆卡
+      for (i = 0; i < EXCHANGE.length; i++) {
+        id = EXCHANGE[i];
+        var own = clampOwned(ownedNow[id]), used = use[id] || 0;
+        row = document.createElement("div");
+        row.className = "sh-row";
+        nm = document.createElement("div");
+        nm.className = "sh-nm"; nm.textContent = CHIP_DEFS[id].name;
+        info = document.createElement("div");
+        info.className = "sh-info"; info.textContent = "擁有 " + own + "（deck 用 " + used + "）";
+        var bx = document.createElement("button");
+        bx.className = "sh-act"; bx.dataset.ex = id; bx.textContent = "換（2💎）";
+        bx.disabled = ecoVal(s.economy && s.economy.shards) < 2 || own >= 99; // M2：碎片不足或已達 99 上限都停用
+        var bd = document.createElement("button");
+        bd.className = "sh-act"; bd.dataset.dismantle = id; bd.textContent = "拆（+1💎）";
+        bd.disabled = !deckOk || !(own > used); // G3：只拆 spare；L5：deck 無效一律停用
+        row.appendChild(nm); row.appendChild(info); row.appendChild(bx); row.appendChild(bd);
+        eBox.appendChild(row);
+      }
+    }
+  }
+
+  function shopBuy(kind) {
+    var cfg = SHOP[kind];
+    if (!cfg) return false;
+    var s = loadGame(), st = naviStatsOf(s), lv = st[cfg.stat];
+    if (lv >= cfg.max) { shopMsg("已達上限", true); renderShop(); return false; }
+    var cost = cfg.cost * (lv + 1);
+    if (!spendZenny(cost)) { shopMsg("Z 不足，需要 " + cost + " Z", true); renderShop(); return false; }
+    var s2 = loadGame(), st2 = naviStatsOf(s2);
+    st2[cfg.stat] = Math.min(cfg.max, lv + 1);
+    if (kind === "hp") s2.progress.hp = maxHpOf(s2); // L17：買 HP 即補到新上限
+    saveGame(s2);
+    curMaxHp = maxHpOf(s2);
+    if (player) {
+      if (kind === "hp") player.hp = curMaxHp; // L4：買 HP 即生效，同步戰局 HP 到新上限（免兩把尺）
+      else if (player.hp > curMaxHp) player.hp = curMaxHp;
+    }
+    updateHud(); renderShop(); render();
+    shopMsg("已購買：" + cfg.label + "（Lv." + st2[cfg.stat] + "）");
+    return true;
+  }
+
+  function shopAccept(id) {
+    if (!questById(id)) return false;
+    var s = loadGame(), q = questsOf(s);
+    if (q.done.indexOf(id) >= 0) return false;
+    if (q.active.indexOf(id) < 0) {
+      q.active.push(id);
+      snapQuestBase(s, id); // 接取快照：之前嘅 counts 唔計入進度
+    }
+    saveGame(s);
+    renderShop();
+    return true;
+  }
+
+  function shopClaim(id) {
+    var quest = questById(id);
+    if (!quest) return false;
+    var s = loadGame(), q = questsOf(s);
+    if (q.done.indexOf(id) >= 0) return false;
+    if (q.active.indexOf(id) < 0) return false;
+    if (questEff(s, q, quest) < quest.target) return false;
+    if (!s.economy || typeof s.economy !== "object") s.economy = { zenny: 0, shards: 0 };
+    var rw = quest.reward || {};
+    if (rw.card && rw.card.id && CHIP_DEFS[rw.card.id]) { // M2：卡已滿 99 → 先攔，免卡獎蒸發
+      var ownChk = (s.collection && s.collection.owned) ? s.collection.owned : {};
+      if (clampOwned(ownChk[rw.card.id]) >= 99) { shopMsg("卡已達 99 上限，暫唔領取", true); renderShop(); return false; }
+    }
+    if (rw.z) s.economy.zenny = ecoVal(s.economy.zenny) + rw.z;
+    if (rw.s) s.economy.shards = ecoVal(s.economy.shards) + rw.s;
+    if (rw.card && rw.card.id && CHIP_DEFS[rw.card.id]) {
+      if (!s.collection || typeof s.collection !== "object") s.collection = defaultSave().collection;
+      if (!s.collection.owned || typeof s.collection.owned !== "object") s.collection.owned = {};
+      s.collection.owned[rw.card.id] = clampOwned(Number(s.collection.owned[rw.card.id] || 0) + (Math.floor(Number(rw.card.n)) || 1));
+    }
+    q.active.splice(q.active.indexOf(id), 1);
+    q.done.push(id);
+    saveGame(s);
+    refreshOwnedCache(); // M13
+    updateHud(); renderShop();
+    shopMsg("已領取：" + quest.title);
+    return true;
+  }
+
+  function shopExchange(id) {
+    if (!CHIP_DEFS[id]) return false;
+    var chkS = loadGame(); // M2：扣費前先驗 99 上限，否則扣 2💎 得 0 張
+    var chkOwned = (chkS.collection && chkS.collection.owned) || {};
+    if (clampOwned(chkOwned[id]) >= 99) { shopMsg("該卡已達上限（99）", true); renderShop(); return false; }
+    if (!spendShards(2)) { shopMsg("碎片不足（要 2 💎）", true); renderShop(); return false; }
+    addCard(id, 1);
+    updateHud(); renderShop();
+    shopMsg("已換得：" + CHIP_DEFS[id].name);
+    return true;
+  }
+
+  function shopDismantle(id) {
+    if (!CHIP_DEFS[id]) return false;
+    var s = loadGame();
+    if (!s.economy || typeof s.economy !== "object") s.economy = { zenny: 0, shards: 0 };
+    var owned = (s.collection && s.collection.owned) || {};
+    var deckArr = (s.collection && Array.isArray(s.collection.deck)) ? s.collection.deck : [];
+    if (deckArr.length < DECK_SIZE) { // L5：deck 無效 → 唔靠 used=0 拆到 owned=0
+      shopMsg("deck 無效（唔夠 " + DECK_SIZE + " 張），暫停拆卡", true);
+      renderShop();
+      return false;
+    }
+    var used = 0, i;
+    for (i = 0; i < deckArr.length; i++) if (deckArr[i] === id) used++;
+    if (clampOwned(owned[id]) <= used) { // G3：只拆 spare
+      shopMsg("冇 spare 可拆（deck 用緊 " + used + "）", true);
+      renderShop();
+      return false;
+    }
+    owned[id] = clampOwned(owned[id]) - 1;
+    s.economy.shards = ecoVal(s.economy.shards) + 1;
+    saveGame(s);
+    refreshOwnedCache(); // M13
+    updateHud(); renderShop();
+    shopMsg("已拆 " + CHIP_DEFS[id].name + "，+1 💎");
+    return true;
+  }
+
+  function openShop() {
+    if (battleActive && !testForceView) return; // P8 A.4：戰鬥中一律唔開 view
+    if (shopOpen) return; // 重入防護
+    if (deckOpen || oppOpen || mapOpen) return; // 四 view 互斥
+    hideHome(); // P7a：由主頁開頁即收主頁
+    shopOpen = true;
+    markPause();
+    clearTimers(); // 同其他 overlay：pause 四個 interval
+    shopMsg("");
+    renderShop();
+    updateHud();
+    $("shopview").classList.add("open");
+  }
+
+  function closeShop() {
+    if (!shopOpen) return;
+    shopOpen = false;
+    $("shopview").classList.remove("open");
+    if (!battleActive) { showHome(); return; } // P7a：由主頁開嘅頁，返回＝返主頁
+    if (gameOver) restart();
+    else resumeBattle();
+  }
+
+  $("sh-back").addEventListener("click", function (e) { e.preventDefault(); closeShop(); });
+  $("shopview").addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.buy) shopBuy(t.dataset.buy);
+    else if (t.dataset.q && t.dataset.act === "claim") shopClaim(t.dataset.q);
+    else if (t.dataset.q && t.dataset.act === "accept") shopAccept(t.dataset.q);
+    else if (t.dataset.ex) shopExchange(t.dataset.ex);
+    else if (t.dataset.dismantle) shopDismantle(t.dataset.dismantle);
+  });
+
+  function renderMap() {
+    var s = loadGame();
+    mapValidCurrent(s); // 記憶體 fallback（start→n1；"done" 唔動）
+    var m = mapState(s), cur = m.current;
+    // 事件卡守衛：pendingEvent 對唔上當前節點或已非 event → 清（防殘留亂卡）
+    if (pendingEvent) {
+      var pn = mapNode(cur);
+      if (pendingEvent.node !== cur || !pn || pn.type !== "event") pendingEvent = null;
+    }
+    var list = $("mp-list"), evBox = $("mp-event"), msg = $("map-msg");
+    if (!list || !evBox || !msg) return;
+    list.innerHTML = "";
+    evBox.innerHTML = "";
+    var done = cur === "done", i;
+
+    if (done) {
+      var dl = document.createElement("div");
+      dl.className = "mp-done";
+      dl.textContent = "🏁 地圖完成！可重挑對手";
+      list.appendChild(dl);
+    }
+
+    for (i = 0; i < MAP_NODES.length; i++) {
+      var n = MAP_NODES[i];
+      var cleared = m.cleared.indexOf(n.id) >= 0;
+      var isCur = !done && n.id === cur;
+      var row = document.createElement("div");
+      row.className = "mp-node" + (isCur ? " cur" : "") + (cleared ? " cleared" : "") + (!isCur && !cleared ? " locked" : "");
+
+      var idx = document.createElement("span");
+      idx.className = "mp-idx"; idx.textContent = String(i + 1);
+      var nm = document.createElement("span");
+      nm.className = "mp-nm"; nm.textContent = n.name;
+      var ty = document.createElement("span");
+      ty.className = "mp-type"; ty.textContent = mapTypeLabel(n.type);
+      var tag = document.createElement("span");
+      tag.className = "mp-tag"; tag.textContent = cleared ? "✓" : (isCur ? "📍" : "🔒");
+      row.appendChild(idx); row.appendChild(nm); row.appendChild(ty); row.appendChild(tag);
+
+      if (isCur) {
+        var b = document.createElement("button");
+        b.className = "mp-go";
+        b.textContent = (n.type === "battle" || n.type === "boss") ? "前往（揀對手）" : "前進";
+        b.disabled = !!pendingEvent; // 事件未揀 → 唔准再前進
+        b.addEventListener("click", function () {
+          if (this.disabled) return; // 重入／連擊防護
+          this.disabled = true;
+          mapAdvance();
+        });
+        row.appendChild(b);
+      }
+      list.appendChild(row);
+    }
+
+    // 事件卡：pendingEvent 保持同一事件直到揀咗（close/reopen 唔重抽）
+    if (pendingEvent && !done && pendingEvent.node === cur && pendingEvent.def) {
+      var ev = pendingEvent.def;
+      var card = document.createElement("div");
+      card.className = "mp-event";
+      var txt = document.createElement("div");
+      txt.className = "mp-ev-text"; txt.textContent = ev.text;
+      card.appendChild(txt);
+      for (i = 0; i < ev.choices.length; i++) {
+        (function (ci) {
+          var ch = ev.choices[ci];
+          var cb = document.createElement("button");
+          cb.className = "mp-choice";
+          cb.textContent = ch.label;
+          cb.addEventListener("click", function () { mapChoose(ci); });
+          card.appendChild(cb);
+        })(i);
+      }
+      evBox.appendChild(card);
+    }
+
+    msg.textContent = mapResult || "";
+    msg.className = "mp-msg" + (mapResult && mapResult.indexOf("⚠") === 0 ? " err" : "");
+  }
+
+  function mapAdvance() {
+    var s = loadGame(), m = mapState(s);
+    mapValidCurrent(s);
+    var node = mapNode(m.current);
+    if (!node) { renderMap(); return; }
+
+    if (node.type === "event") {
+      if (!pendingEvent || pendingEvent.node !== node.id) {
+        pendingEvent = { node: node.id, def: EVENTS[Math.floor(Math.random() * EVENTS.length)] };
+      }
+      mapResult = "";
+      renderMap();
+      return;
+    }
+
+    if (node.type === "rest") {
+      if (m.cleared.indexOf(node.id) >= 0) { renderMap(); return; } // 已清唔再刷
+      s.progress.hp = maxHpOf(s);
+      if (m.cleared.indexOf(node.id) < 0) { m.cleared.push(node.id); countsOf(s).mapcleared += 1; }
+      m.current = node.next || "done";
+      pendingEvent = null;
+      saveGame(s);
+      mapResult = "休息完成：HP 已回滿！";
+      updateHud();
+      renderMap();
+      return;
+    }
+
+    // battle／boss：先閂地圖（免兩個 z100 疊住）再開揀對手
+    mapOpen = false;
+    mapFromOpp = true;
+    mapBattleNode = node.id; // 記錄由地圖開嘅仗（勝利先推進 map）
+    pendingEvent = null;
+    $("mapview").classList.remove("open");
+    openOpp();
+  }
+
+  function mapChoose(ci) {
+    if (!pendingEvent || !pendingEvent.def) return;
+    var ev = pendingEvent.def, ch = ev.choices[ci];
+    if (!ch) return;
+    var s = loadGame(), m = mapState(s);
+    var node = mapNode(m.current);
+    if (!node || node.type !== "event" || pendingEvent.node !== node.id) return;
+    if (m.cleared.indexOf(node.id) >= 0) return; // 已清唔再刷（防 setMap 鉤回頭刷）
+
+    var eff = ch.eff || {};
+    var dz = Number(eff.z||0) || 0, ds = Number(eff.s||0) || 0, dh = Number(eff.hp||0) || 0;
+    if (!s.economy || typeof s.economy !== "object") s.economy = { zenny: 0, shards: 0 };
+    s.economy.zenny = Math.max(0, ecoVal(s.economy.zenny) + dz);
+    s.economy.shards = Math.max(0, ecoVal(s.economy.shards) + ds);
+    s.progress.hp = Math.max(1, Math.min(maxHpOf(s), hpVal(s.progress.hp, maxHpOf(s)) + dh)); // H1：補傳 maxHpOf 做 hpVal 回落，免漏 max 用 PLAYER_MAX
+    if (!Array.isArray(s.progress.rewards)) s.progress.rewards = [];
+    s.progress.rewards.push({ id: ev.id, node: node.id, label: ch.label, t: Date.now() });
+    while (s.progress.rewards.length > 50) s.progress.rewards.shift(); // 上限 50（while）
+
+    if (m.cleared.indexOf(node.id) < 0) { m.cleared.push(node.id); countsOf(s).mapcleared += 1; }
+    countsOf(s).events += 1; // P6 任務：完成事件計數
+    m.current = node.next || "done";
+    pendingEvent = null;
+    saveGame(s); // 一次寫齊 eff＋rewards＋cleared＋current
+    updateHud();
+    mapResult = "✓ " + (ch.result || "完成。");
+    renderMap();
+  }
+
+  function openMap() {
+    if (battleActive && !testForceView) return; // P8 A.4：戰鬥中一律唔開 view
+    if (mapOpen) return; // 重入防護
+    if (oppOpen || deckOpen || shopOpen) return; // 對戰中嘅揀對手／組牌／商店頁唔准開地圖
+    hideHome(); // P7a：由主頁開頁即收主頁
+    mapOpen = true;
+    mapFromOpp = false;
+    markPause();
+    clearTimers(); // 同組牌／揀對手頁：pause 四個 interval
+    mapFixCurrent();
+    mapResult = "";
+    renderMap();
+    updateHud();
+    $("mapview").classList.add("open");
+  }
+
+  function closeMap() {
+    if (!mapOpen) return;
+    mapOpen = false;
+    // 保留 pendingEvent：close/reopen 同一事件唔重抽（解決後 mapChoose 先清）
+    $("mapview").classList.remove("open");
+    if (!battleActive) { showHome(); return; } // P7a：由主頁開嘅頁，返回＝返主頁
+    if (gameOver) restart();
+    else resumeBattle();
+  }
+
+  // 戰鬥勝利回寫：current 係 battle／boss 且未清 → cleared＋推進（n6→"done"）
+  function advanceMapAfterWin() {
+    if (!mapBattleNode) return; // 只有由地圖開嘅仗先推進 map
+    var s = loadGame(), m = mapState(s);
+    if (!mapValidCurrent(s)) return;
+    var node = mapNode(m.current);
+    if (!node || (node.type !== "battle" && node.type !== "boss")) return;
+    if (m.cleared.indexOf(node.id) >= 0) return;
+    if (node.type === "boss") countsOf(s).bosses += 1; // P6 M6：Boss 計數（推進前）
+    m.cleared.push(node.id);
+    countsOf(s).mapcleared += 1;
+    m.current = node.next || "done";
+    saveGame(s);
+    updateHud();
+    mapBattleNode = null; // 推進一次即清
+  }
+
+  $("mp-back").addEventListener("click", function (e) {
+    e.preventDefault();
+    closeMap();
+  });
+
+  /* ===== 組牌頁（P2）===== */
+  function clampOwned(v) {
+    v = Math.floor(Number(v));
+    if (!isFinite(v) || v < 0) v = 0;
+    if (v > 99) v = 99;
+    return v;
+  }
+
+  function ownedMap() {
+    var ids = Object.keys(CHIP_DEFS), out = {}, i;
+    if (ownedCache) {
+      for (i = 0; i < ids.length; i++) out[ids[i]] = ownedCache[ids[i]];
+      return out;
+    }
+    var s = loadGame();
+    var owned = (s && s.collection && s.collection.owned) || {};
+    for (i = 0; i < ids.length; i++) out[ids[i]] = clampOwned(owned[ids[i]]);
+    return out;
+  }
+
+  function refreshOwnedCache() {
+    var ids = Object.keys(CHIP_DEFS), m = {}, i;
+    var s = loadGame();
+    var owned = (s && s.collection && s.collection.owned) || {};
+    for (i = 0; i < ids.length; i++) m[ids[i]] = clampOwned(owned[ids[i]]);
+    ownedCache = m;
+  }
+
+  function ownedTotal(map) {
+    var total = 0, k;
+    for (k in map) if (Object.prototype.hasOwnProperty.call(map, k)) total += map[k];
+    return total;
+  }
+
+  function draftFromSave() {
+    var s = loadGame(), d = (s && s.collection) ? s.collection.deck : null;
+    var ids = Object.keys(CHIP_DEFS), out = {}, i;
+    for (i = 0; i < ids.length; i++) out[ids[i]] = 0;
+    if (Array.isArray(d)) {
+      for (i = 0; i < d.length; i++) {
+        if (typeof d[i] === "string" && Object.prototype.hasOwnProperty.call(out, d[i])) out[d[i]]++;
+      }
+    }
+    // 讀入時逐款 clamp 到擁有數（超額草稿截斷）
+    var owned = ownedMap();
+    for (i = 0; i < ids.length; i++) {
+      if (out[ids[i]] > owned[ids[i]]) out[ids[i]] = owned[ids[i]];
+    }
+    return out;
+  }
+
+  function draftTotal(draft) {
+    var total = 0, k;
+    for (k in draft) if (Object.prototype.hasOwnProperty.call(draft, k)) total += draft[k];
+    return total;
+  }
+
+  function draftToDeck(draft) {
+    var ids = Object.keys(CHIP_DEFS), d = [], i, k;
+    for (i = 0; i < ids.length; i++)
+      for (k = 0; k < (draft[ids[i]] || 0); k++) d.push(ids[i]);
+    return d;
+  }
+
+  function renderDeck() {
+    if (!deckDraft) return;
+    var msgEl = $("dv-msg");
+    if (msgEl) msgEl.textContent = ""; // 改動令舊已儲存提示過期
+    var owned = ownedMap(), ids = Object.keys(CHIP_DEFS), i, id, def, cnt;
+    var list = $("dv-list");
+    list.innerHTML = "";
+    for (i = 0; i < ids.length; i++) {
+      id = ids[i]; def = CHIP_DEFS[id]; cnt = deckDraft[id] || 0;
+      var row = document.createElement("div");
+      row.className = "dv-row";
+      row.innerHTML = '<div class="dv-nm">' + def.name + '</div>' +
+        '<div class="dv-info">' + def.info + '</div>' +
+        '<div class="dv-owned">擁有 ' + owned[id] + '</div>';
+      var ctrl = document.createElement("div");
+      ctrl.className = "dv-ctrl";
+      var minus = document.createElement("button");
+      minus.className = "dv-step"; minus.textContent = "－";
+      minus.disabled = cnt <= 0;
+      minus.dataset.id = id; minus.dataset.d = "-1";
+      var num = document.createElement("span");
+      num.className = "dv-num"; num.textContent = cnt;
+      var plus = document.createElement("button");
+      plus.className = "dv-step"; plus.textContent = "＋";
+      plus.disabled = cnt >= owned[id];
+      plus.dataset.id = id; plus.dataset.d = "1";
+      ctrl.appendChild(minus); ctrl.appendChild(num); ctrl.appendChild(plus);
+      row.appendChild(ctrl);
+      list.appendChild(row);
+    }
+    var total = draftTotal(deckDraft), ownedAll = ownedTotal(owned);
+    var totEl = $("dv-total");
+    totEl.textContent = total + "/" + DECK_SIZE;
+    totEl.className = "dv-total" + (total === DECK_SIZE ? "" : " bad");
+    var warnEl = $("dv-warn");
+    if (deckCorrupt) {
+      warnEl.textContent = "存檔損壞——請加滿 36 張後儲存以重建";
+      warnEl.style.color = "#ff6b7a";
+    } else {
+      warnEl.textContent = ownedAll < DECK_SIZE ? "⚠擁有數不足 36" : "";
+      warnEl.style.color = "";
+    }
+    $("dv-req").textContent = total === DECK_SIZE ? "" : "需 36 張（現 " + total + "）";
+    $("dv-save").disabled = (total !== DECK_SIZE || ownedAll < DECK_SIZE);
+  }
+
+  // 加減：只改頁內草稿，唔郁對戰變量
+  $("dv-list").addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.className || t.className.indexOf("dv-step") < 0) return;
+    var id = t.dataset.id, step = parseInt(t.dataset.d, 10);
+    if (!deckDraft || !id || !CHIP_DEFS[id] || !step) return;
+    var owned = ownedMap();
+    var next = (deckDraft[id] || 0) + step;
+    if (next < 0) next = 0;
+    if (next > owned[id]) next = owned[id];
+    deckDraft[id] = next;
+    renderDeck();
+  });
+
+  // 儲存：只喺 36 張且 enabled 時入得嚟
+  $("dv-save").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (!deckDraft) return;
+    if ($("dv-save").disabled) return;
+    // 第二層防：逐款驗草稿唔超擁有數（全部款先 enabled）
+    var owned = ownedMap(), ids = Object.keys(CHIP_DEFS), i, ok = true;
+    for (i = 0; i < ids.length; i++) {
+      if ((deckDraft[ids[i]] || 0) > owned[ids[i]]) { ok = false; break; }
+    }
+    if (!ok) return;
+    var s = loadGame();
+    if (!s || typeof s !== "object" || Array.isArray(s)) return;
+    if (!s.collection || typeof s.collection !== "object") s.collection = defaultSave().collection;
+    s.collection.deck = draftToDeck(deckDraft);
+    var msg = $("dv-msg");
+    if (!saveGame(s)) {
+      msg.textContent = "⚠儲存失敗（storage 滿/被擋）（未儲存變更，返回會丟失）";
+      msg.style.color = "#ff6b7a";
+    } else {
+      msg.textContent = "已儲存";
+      msg.style.color = "#6dff9b";
+      refreshOwnedCache();
+      deckCorrupt = false; // 已重建正常檔
+    }
+  });
+
+  $("dv-back").addEventListener("click", function (e) {
+    e.preventDefault();
+    closeDeck();
+  });
+
+  function openDeck() {
+    if (battleActive && !testForceView) return; // P8 A.4：戰鬥中一律唔開 view
+    if (deckOpen) return; // 重入防護
+    if (oppOpen || mapOpen || shopOpen) return; // 四 view 互斥
+    hideHome(); // P7a：由主頁開頁即收主頁
+    deckOpen = true;
+    deckCorrupt = detectCorrupt();
+    refreshOwnedCache(); // 開頁時 parse 一次，加減用 cache
+    deckDraft = draftFromSave();
+    markPause();
+    clearTimers(); // pause：清 playerAI/enemyAI/enemyFire/gauge 四個 interval
+    $("dv-msg").textContent = "";
+    $("deckview").classList.add("open");
+    renderDeck();
+  }
+
+  function detectCorrupt() {
+    var raw;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+    if (raw === null || raw === undefined) return false;
+    try { JSON.parse(raw); return false; } catch (e) { return true; }
+  }
+
+  function closeDeck() {
+    deckOpen = false;
+    deckDraft = null; // 未儲存草稿直接丟棄
+    ownedCache = null; // 清 cache
+    deckCorrupt = false;
+    shiftCharge(); // 回戰局路徑（restart 亦會清 pauseAt）
+    $("deckview").classList.remove("open");
+    if (!battleActive) { showHome(); return; } // P7a：由主頁開嘅頁，返回＝返主頁（唔起戰）
+    restart(); // 返回＝新局＋新 deck 生效
+  }
+
+  // migration 三段：(a) 無檔→生成 36 寫入；(b) 有檔但 deck 無效→補 36 寫入；(c) corrupt→唔寫
+  function ensureDeck() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      var ids = Object.keys(CHIP_DEFS), d, i, k, n;
+
+      // (a) 真新玩家：getItem===null，生成 36 張預設 deck 並寫入
+      if (raw === null || raw === undefined) {
+        var s0 = loadGame();
+        var owned0 = (s0 && s0.collection && s0.collection.owned) || {};
+        d = [];
+        for (i = 0; i < ids.length; i++) {
+          n = clampOwned(owned0[ids[i]]);
+          for (k = 0; k < n && d.length < DECK_SIZE; k++) d.push(ids[i]);
+        }
+        s0.collection.deck = d;
+        if (d.length === DECK_SIZE) saveGame(s0);
+        else console.warn("rm45save: ensureDeck(a) 生成不足 36（" + d.length + "），唔寫");
+        return;
+      }
+
+      // (c) raw 存在但 JSON.parse 失敗（corrupt）：唔寫，留畀 #8 提示
+      var obj;
+      try { obj = JSON.parse(raw); } catch (e2) { return; }
+      if (typeof obj !== "object" || obj === null || Array.isArray(obj)) return;
+
+      // (b) raw 有效 JSON 但 deck 無效：補生成 36 寫入呢份檔
+      var s = loadGame();
+      if (!s.collection || typeof s.collection !== "object") s.collection = defaultSave().collection;
+      var owned = s.collection.owned || {};
+      var cur = s.collection.deck;
+      if (!validDeck(cur, owned)) {
+        d = [];
+        for (i = 0; i < ids.length; i++) {
+          n = clampOwned(owned[ids[i]]);
+          for (k = 0; k < n && d.length < DECK_SIZE; k++) d.push(ids[i]);
+        }
+        s.collection.deck = d;
+        if (d.length === DECK_SIZE) saveGame(s);
+        else console.warn("rm45save: ensureDeck(b) 補生成不足 36（" + d.length + "），唔寫");
+      }
+    } catch (e) {}
+  }
+
+  /* ===== 存檔基建（localStorage key rm45save，零掛 boot、零 UI）===== */
+  const SAVE_V = 1;
+  const SAVE_KEY = "rm45save";
+
+  function defaultSave() {
+    return {
+      v: SAVE_V,
+      created: Date.now(),
+      updated: Date.now(),
+      profile: { name: "Rock" },
+      collection: {
+        owned: { cannon: 5, wide: 5, bomb: 5, recover: 5,
+                 widesword: 4, spread: 4, homing: 4, barrier: 4 },
+        deck: []
+      },
+      navi: {
+        active: "rockman",
+        roster: { rockman: { exp: 0, level: 1, stats: { atk: 0, hp: 0, spd: 0 }, forms: [] } }
+      },
+      progress: {
+        hp: PLAYER_MAX,
+        map: { current: "start", cleared: [] },
+        quests: { active: [], done: [] },
+        counts: { wins: 0, events: 0, bosses: 0, mapcleared: 0 },
+        rewards: [],
+        opponents: { current: "met", cleared: [] }
+      },
+      tournament: { active: null, history: [] },
+      economy: { zenny: 0, shards: 0 }
+    };
+  }
+
+  function isSaveDict(x) {
+    return !!x && typeof x === "object" && !Array.isArray(x);
+  }
+
+  // deep merge：def 做骨架、obj 嘅欄優先、缺欄用 def 補；array／標量直接用 obj（型別唔夾先 fallback def）
+  var BAD_KEYS = { "__proto__": 1, "constructor": 1, "prototype": 1 };
+
+  function mergeSave(def, obj, path) {
+    path = path || "";
+    var out = {};
+    var k;
+    for (k in obj) {
+      if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+      if (BAD_KEYS[k]) continue; // 原型污染防護
+      out[k] = obj[k];
+    }
+    for (k in def) {
+      if (!Object.prototype.hasOwnProperty.call(def, k)) continue;
+      if (BAD_KEYS[k]) continue; // 原型污染防護
+      var dv = def[k], ov = obj[k];
+      if (!Object.prototype.hasOwnProperty.call(obj, k) || ov === undefined) { out[k] = dv; continue; }
+      if (isSaveDict(dv)) { out[k] = isSaveDict(ov) ? mergeSave(dv, ov, path + k + ".") : dv; continue; } // def 係 dict：obj 唔係就用 def
+      if (Array.isArray(dv)) { out[k] = Array.isArray(ov) ? ov.slice() : dv; continue; }
+      if (path === "progress." && k === "hp") { out[k] = (ov === null || ov === undefined) ? dv : hpVal(ov, 1e9); continue; } // 寬鬆轉換（上限由 finishLoad 用 maxHpOf 收，唔喺呢度 loadGame） // hp 寬鬆轉換（字串"300"/null 都安全；null 用預設滿血）
+      out[k] = (ov !== null && typeof ov === typeof dv) ? ov : dv; // 標量：型別夾先用 obj
+    }
+    return out;
+  }
+
+  // 純讀、唔回寫 localStorage
+  function loadGame() {
+    var def = defaultSave();
+    var raw;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return finishLoad(def); }
+    if (raw === null || raw === undefined) return finishLoad(def);
+    var obj;
+    try { obj = JSON.parse(raw); } catch (e) { return finishLoad(def); }
+    if (typeof obj !== "object" || obj === null || Array.isArray(obj)) return finishLoad(def); // L2：非 dict 都經共用收尾（ensureQuests＋maxHpOf）
+    if (typeof obj.v !== "number" || obj.v < SAVE_V) {
+      var m = mergeSave(def, obj);
+      m.v = SAVE_V; // 舊／缺／字串 v 一律 stamp 做現行版本
+      return finishLoad(m);
+    }
+    if (obj.v > SAVE_V) {
+      try { console.warn("rm45save: 存檔版本 v" + obj.v + " 高於 SAVE_V " + SAVE_V + "，原樣照讀、唔 merge（免舊骨架覆蓋未來 schema）"); } catch (e2) {}
+      return finishLoad(obj); // L2：未來版本都經共用收尾（ensureQuests＋maxHpOf 收 HP）
+    }
+    return finishLoad(mergeSave(def, obj));
+  }
+
+  // P6：load 尾統一補 q1＋用 maxHpOf 收 HP 上限（純計，唔再 loadGame）
+  // P8 B.9：tournament migration —— boot 讀檔後恆為合法型別
+  function migrateTournament(s) {
+    if (!s || typeof s !== "object") return false;
+    var t = s.tournament, changed = false;
+    if (!t || typeof t !== "object" || Array.isArray(t)) { s.tournament = { active: null, history: [] }; return true; }
+    if (!Array.isArray(t.history)) { t.history = []; changed = true; }
+    if (t.active !== null && t.active !== undefined) {
+      if (typeof t.active !== "object" || Array.isArray(t.active) || !Array.isArray(t.active.route)) {
+        t.active = null; changed = true; // route 非 array／壞結構 → 作廢
+      } else {
+        if (!Array.isArray(t.active.won)) { t.active.won = []; changed = true; }
+        if (typeof t.active.idx !== "number" || !isFinite(t.active.idx) || t.active.idx < 0) {
+          t.active.idx = t.active.won.length; changed = true;
+        }
+      }
+    } else if (t.active === undefined) { t.active = null; changed = true; }
+    return changed;
+  }
+
+  function finishLoad(s) {
+    try {
+      // L3：先收 HP 上限，再 ensureQuests（免缺 hp 舊檔被先 saveGame 寫成 def 嘅 1000）
+      if (s && s.progress && typeof s.progress === "object") s.progress.hp = hpVal(s.progress.hp, maxHpOf(s));
+      var migT = migrateTournament(s);
+      if (ensureQuests(s) || migT) saveGame(s);
+    } catch (e) {}
+    return s;
+  }
+
+  function saveGame(obj) {
+    if (!isSaveDict(obj)) {
+      try { console.error("rm45save: saveGame 收到非物件（" + (obj === null ? "null" : typeof obj) + "），拒絕寫入"); } catch (e0) {}
+      return false;
+    }
+    try {
+      var clone = {}, k;
+      for (k in obj) {
+        if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+        if (BAD_KEYS[k]) continue; // 原型污染防護
+        clone[k] = obj[k];
+      }
+      clone.updated = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(clone));
+      return true;
+    } catch (e) {
+      try { console.error("rm45save: 寫入失敗", e); } catch (e2) {}
+      return false;
+    }
+  }
+
+  function resetSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  window.__t = {
+    state: function () {
+      if (!battleActive || !player || !enemy) { // P7a：主頁／未開戰：報 idle，唔炸
+        return { battle: false, home: !!homeOpen, p: null, e: null,
+          gauge: 0, hand: [], deck: 0, gameOver: gameOver || null,
+          projs: 0, burns: 0, shield: false, chargeReady: false };
+      }
+      return { battle: true, home: false,
+        p: { c: player.c, r: player.r, hp: player.hp },
+        e: { c: enemy.c, r: enemy.r, hp: enemy.hp, maxHp: enemy.maxHp, defId: enemy.def.id },
+        gauge: gauge, hand: hand.slice(), deck: deck.length,
+        gameOver: gameOver, projs: projs.length, burns: burns.length,
+        shield: !!player.shield,
+        chargeReady: (Date.now() - chargeStart >= CHARGE_MS) && (Date.now() >= busterUntil) && chargeStart > 0 };
+    },
+    startBattle: function () {
+      // P7a：測試入口＝restart 語義（M1：唔再寫任何 storage 標記）
+      startBattle();
+      return !homeOpen;
+    }, // P7a：測試入口＝restart 語義
+    homeOpen: function () { return homeOpen; },
+    log: function () { return glog; },
+    clearLog: function () { glog = []; try { localStorage.removeItem("rm45log"); } catch (e) {} },
+    killEnemy: function () { hurtEnemy(99999); },
+    fireBuster: function () { fireBuster(); },
+    killPlayer: function () { player.shield = false; hurtPlayer(99999); },
+    setHand: function (arr) {
+      hand = [null, null, null, null, null];
+      for (var i = 0; i < arr.length && i < 5; i++) if (CHIP_DEFS[arr[i]]) hand[i] = arr[i];
+      chipUntil = 0; selected = -1; render();
+    },
+    setPos: function (p, e) {
+      if (p) { player.c = Math.max(0, Math.min(COLS - 1, p.c | 0)); player.r = Math.max(0, Math.min(ROWS - 1, p.r | 0)); }
+      if (e) { enemy.c = Math.max(0, Math.min(COLS - 1, e.c | 0)); enemy.r = Math.max(0, Math.min(ROWS - 1, e.r | 0)); }
+      render();
+    },
+    shield: function () { return !!player.shield; },
+    save: function (obj) { return saveGame(obj === undefined ? loadGame() : obj); },
+    load: function () { return loadGame(); },
+    reset: function () { return resetSave(); },
+    deckOpen: function () { return deckOpen; },
+    deckDraft: function () { return deckDraft ? draftToDeck(deckDraft) : null; },
+    oppCurrent: function () {
+      var s = loadGame();
+      return (s && s.progress && s.progress.opponents) ? s.progress.opponents.current : "met";
+    },
+    setOpp: function (id) {
+      var s = loadGame();
+      oppState(s).current = id; // 測試鉤：唔校驗，錯 id 由 restart fallback
+      saveGame(s);
+      restart();
+    },
+    forceFire: function (row) {
+      var r = (typeof row === "number" && row >= 0 && row < ROWS) ? row : enemy.r;
+      spawnProj({ cls: "enemy", c: enemy.c + 0.5, r: r, dir: -1, side: "e", dmg: enemy.def.dmg });
+      return projs.length;
+    },
+    mapCurrent: function () {
+      var s = loadGame(), m = mapState(s);
+      mapValidCurrent(s); // 記憶體 fallback 後再報
+      return { current: m.current, cleared: m.cleared.slice(),
+        zenny: ecoVal(s.economy ? s.economy.zenny : 0),
+        shards: ecoVal(s.economy ? s.economy.shards : 0),
+        rewardsLen: (s.progress && Array.isArray(s.progress.rewards)) ? s.progress.rewards.length : 0 };
+    },
+    setMap: function (id) {
+      var s = loadGame(), m = mapState(s);
+      m.current = (typeof id === "string" && id) ? id : "n1";
+      mapValidCurrent(s); // 校驗：錯 id → n1；"done" 放行
+      // 跳去指定節點＝重玩該節：由 cleared 移除（配合「已清唔再刷」守衛）
+      var ci = m.cleared.indexOf(m.current);
+      if (ci >= 0) m.cleared.splice(ci, 1);
+      saveGame(s);
+      restart();
+    },
+    shopOpen: function () { return shopOpen; },
+    openShop: function (force) { testForceView = !!force; try { openShop(); } finally { testForceView = false; } return shopOpen; },
+    openMap: function (force) { testForceView = !!force; try { openMap(); } finally { testForceView = false; } return mapOpen; },
+    openDeck: function (force) { testForceView = !!force; try { openDeck(); } finally { testForceView = false; } return deckOpen; },
+    openOpp: function (force) { testForceView = !!force; try { openOpp(); } finally { testForceView = false; } return oppOpen; },
+    touchbarCount: function () { return document.querySelectorAll("#touchbar button").length; },
+    closeShop: function () { closeShop(); return shopOpen; },
+    quests: function () {
+      var s = loadGame(), q = questsOf(s), c = countsOf(s);
+      return { active: q.active.slice(), done: q.done.slice(),
+        counts: { wins: c.wins, events: c.events, bosses: c.bosses, mapcleared: c.mapcleared } };
+    },
+    counts: function () {
+      var c = countsOf(loadGame());
+      return { wins: c.wins, events: c.events, bosses: c.bosses, mapcleared: c.mapcleared };
+    },
+    grantCount: function (type, n) {
+      n = Math.floor(Number(n)); if (!isFinite(n)) n = 1;
+      var s = loadGame(), c = countsOf(s);
+      if (Object.prototype.hasOwnProperty.call(c, type)) c[type] = Math.max(0, c[type] + n);
+      saveGame(s);
+      return { wins: c.wins, events: c.events, bosses: c.bosses, mapcleared: c.mapcleared };
+    },
+    grantWins: function (n) {
+      n = Math.floor(Number(n)); if (!isFinite(n)) n = 1;
+      var s = loadGame(), c = countsOf(s);
+      c.wins = Math.max(0, c.wins + n);
+      saveGame(s);
+      return { wins: c.wins, events: c.events, bosses: c.bosses, mapcleared: c.mapcleared };
+    },
+    naviStats: function () { var st = naviStatsOf(loadGame()); return { hp: st.hp, atk: st.atk, spd: st.spd }; },
+    setNaviStats: function (o) {
+      var s = loadGame(), st = naviStatsOf(s);
+      if (o && typeof o === "object") {
+        if (o.hp !== undefined) st.hp = Math.max(0, Math.min(5, Math.floor(Number(o.hp) || 0)));
+        if (o.atk !== undefined) st.atk = Math.max(0, Math.min(5, Math.floor(Number(o.atk) || 0)));
+        if (o.spd !== undefined) st.spd = Math.max(0, Math.min(3, Math.floor(Number(o.spd) || 0)));
+      }
+      saveGame(s);
+      curMaxHp = maxHpOf(s);
+      if (s.progress.hp > curMaxHp) { s.progress.hp = curMaxHp; saveGame(s); }
+      render();
+      return { hp: st.hp, atk: st.atk, spd: st.spd, maxHp: curMaxHp };
+    },
+    maxHp: function () { return maxHpOf(loadGame()); },
+    curMaxHp: function () { return curMaxHp; },
+    buy: function (k) { return shopBuy(k); },
+    accept: function (id) { return shopAccept(id); },
+    claim: function (id) { return shopClaim(id); },
+    exchange: function (id) { return shopExchange(id); },
+    dismantle: function (id) { return shopDismantle(id); },
+    addCard: function (id, n) { return addCard(id, n); },
+    grantEco: function (z, sh) {
+      var s = loadGame();
+      if (!s.economy || typeof s.economy !== "object") s.economy = { zenny: 0, shards: 0 };
+      s.economy.zenny = Math.max(0, Math.floor(ecoVal(s.economy.zenny) + (Number(z) || 0)));
+      s.economy.shards = Math.max(0, Math.floor(ecoVal(s.economy.shards) + (Number(sh) || 0)));
+      saveGame(s);
+      updateHud();
+    },
+    setEvent: function (id) {
+      var ev = null, i;
+      for (i = 0; i < EVENTS.length; i++) if (EVENTS[i].id === id) ev = EVENTS[i];
+      if (!ev) return false;
+      var s = loadGame(), m = mapState(s);
+      var node = mapNode(m.current);
+      if (!node || node.type !== "event") return false; // 只喺 event 節點先設事件
+      pendingEvent = { node: m.current, def: ev };
+      renderMap();
+      return true;
+    }
+  };
+
+  window.onerror = function () { window.__errs = (window.__errs || 0) + 1; };
+
+  ensureDeck();
+  // P3：舊檔補 progress.opponents 並落盤（loadGame 已 merge 補記憶體；corrupt 由 catch 吞、唔寫）
+  try {
+    var rawFields = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (rawFields && (!rawFields.progress || !rawFields.progress.opponents || !rawFields.progress.opponents.current)) {
+      try { saveGame(loadGame()); } catch (e1) {}
+    }
+  } catch (e0) {}
+  buildGrid();
+  // P7a／M1：boot 永遠返主頁，唔讀任何 sessionStorage 標記、唔自動開戰
+  battleActive = false;
+  showHome();
+  requestAnimationFrame(frame);
+})();

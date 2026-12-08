@@ -1,0 +1,206 @@
+--- game.js.bak-muzzlev4-20261208	2026-12-08 14:36:53.245721900 +0800
++++ game.js	2026-12-08 14:37:29.889836100 +0800
+@@ -335,6 +335,8 @@
+         var _pq = cellXY(player.c, player.r), _ps = cellSize();
+         _pim.style.left = _pq.x + "px";
+         _pim.style.top = (_pq.y + _ps.h / 2) + "px";
++        posePlaced = true;
++        cachePoseRect();   // P1-1：只喺轉格呢個分支讀 rect（唔係每幀）
+       }
+     }
+     for (i = 0; i < burns.length; i++) {
+@@ -459,8 +461,40 @@
+   }
+   function poseShoot() { setPlayerPose("shoot", 200); } // FX5: 槍口火光移除（setTimeout(50) 同 pose timer 競爭致 idleAt 遲 50ms；射擊視覺靠 .proj 拖尾）
+   function poseHit() { setPlayerPose("hit", 350); }
++  /* ===== brief muzzle_anchor v4：角色錨點（立繪矩形 ＋ 每角色 muzzle 百分比）=====
++     P1-4：內嵌常量＝build 產物唯一正式來源（build.py 只 byte-join src/ parts，唔 copy json）；
++     characters.json 只服務標定工具；fetch 到就覆寫（server root = prototype/ → 路徑必須 src/characters.json，P1-3）。 */
++  var MUZZLE_DEF = { player: [0.9989, 0.2908] };   // 0.9989 = 895/896（PNG 最右實心 column）；0.2908 = 349/1200
++  var MUZZLE = { player: MUZZLE_DEF.player.slice() };
++  var poseRectCache = null, muzzleReady = false, posePlaced = false, muzzleWarned = false;
++  try {
++    fetch("src/characters.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
++      if (!j) return;
++      for (var k in j) {
++        var mm = j[k] && j[k].muzzle;
++        if (mm && mm.length === 2 && isFinite(mm[0]) && isFinite(mm[1])) MUZZLE[k] = [+mm[0], +mm[1]];
++      }
++    }).catch(function () {});
++  } catch (e) {}   // file:// 單檔 build：fetch 被 CORS 擋 → 用內嵌常量（唔會 fallback 舊路）
++  // P1-1：只喺 render 轉格／resize／img load 讀 rect，唔准每幀讀；P1-2：width===0（src 未 decode）唔覆寫
++  function cachePoseRect() {
++    var img = $("playerPose"), gw = $("grid-wrap");
++    if (!img || !gw || !posePlaced) return;
++    var ir = img.getBoundingClientRect();
++    if (!ir.width || !ir.height) return;
++    var gr = gw.getBoundingClientRect();
++    poseRectCache = { x: ir.left - gr.left, y: ir.top - gr.top, w: ir.width, h: ir.height }; // P0-2：一律減 gw rect
++    var expect = 896 / 1200, ratio = ir.width / ir.height;
++    if (!muzzleWarned && Math.abs(ratio - expect) / expect > 0.05) {   // P0-3：寬高比偏離 5% → 警報
++      muzzleWarned = true;
++      if (window.console && console.warn) console.warn("[muzzle] 立繪寬高比偏離 896/1200 超 5%：" + ratio.toFixed(4));
++    }
++    muzzleReady = true;
++  }
+   (function () { // 預載：三張圖隨戰鬥頁 DOM 一齊存在
+     for (var k in POSE_SRC) { var pi = new Image(); pi.src = POSE_SRC[k]; }
++    var pim = $("playerPose");
++    if (pim) pim.addEventListener("load", function () { cachePoseRect(); });   // P1-2：decode 完補讀一次
+   })();
+ 
+   function spawnProj(o) {
+@@ -469,6 +503,10 @@
+     $("grid-wrap").appendChild(el);
+     o.el = el;
+     o.prev = o.c;
++    if (o.side === "p" && muzzleReady && player) {   // P0-1：只喺呢度算一次，存彈身
++      var _m = poseAnchor();
++      if (_m) { var _q0 = cellXY(o.c, o.r); o.ax = _m.mx - _q0.x; o.ay = _m.my - _q0.y; }
++    }
+     projs.push(o);
+     placeProj(o);
+   }
+@@ -491,6 +529,7 @@
+     }
+     _cellXYCache = ok ? arr : null; // 有任何格未 render → 整份 cache 作廢，行退化公式
+     lastPoseIdx = -1; // 格座標變咗（入戰／resize）→ 下一幀重擺立繪
++    poseRectCache = null; // resize：立繪矩形一併作廢（下一幀 render 331 分支重讀）
+   }
+   function cellXY(c, r) {
+     // FX-smooth：保留小數，唔再 Math.round 到整數格；喺相鄰格中心之間雙線性插值（純繪製，狀態層 c/r 不變）
+@@ -514,10 +553,28 @@
+     return { x: x0 + (x1 - x0) * fr, y: y0 + (y1 - y0) * fr };
+   }
+ 
++  /* 立繪錨點（#grid-wrap 相對）：mx/my = 槍口，cy = 立繪矩形中心 Y */
++  function poseAnchor() {
++    if (!poseRectCache || !player) return null;
++    var m = MUZZLE.player || MUZZLE_DEF.player;
++    return {
++      mx: poseRectCache.x + poseRectCache.w * m[0],
++      my: poseRectCache.y + poseRectCache.h * m[1],
++      cy: poseRectCache.y + poseRectCache.h / 2
++    };
++  }
++  // 玩家側視覺 dy：立繪矩形中心 Y − 玩家格中心 Y（敵側一律 0）
++  function playerFxDY() {
++    var a = poseAnchor();
++    if (!a) return 0;
++    var q = cellXY(player.c, player.r);
++    return a.cy - q.y;
++  }
++
+   function placeProj(o) {
+     var q = cellXY(o.c, o.r);
+-    o.el.style.left = q.x + "px";
+-    o.el.style.top = q.y + "px";
++    o.el.style.left = (q.x + (o.ax || 0)) + "px";   // P0-1：偏移只喺 spawn 算一次，呢度淨係跟彈道
++    o.el.style.top = (q.y + (o.ay || 0)) + "px";
+   }
+ 
+   function removeProj(i) {
+@@ -526,7 +583,7 @@
+   }
+ 
+   var _fxStack = {}; // 批 B：per-cell 上次傷害數字時間，800ms 內重複就上移防疊字
+-  function fx(text, c, r, color) {
++  function fx(text, c, r, color, dy) {
+     var el = document.createElement("div");
+     el.className = "fx";
+     el.textContent = text;
+@@ -545,7 +602,7 @@
+     }
+     var _q = cellXY(c, r);
+     el.style.left = _q.x + "px";
+-    el.style.top = (_q.y - _yOff) + "px";
++    el.style.top = (_q.y - _yOff + (dy || 0)) + "px";
+     $("grid-wrap").appendChild(el);
+     // 批 A：傷害數字上飄（只 transform／opacity，用 WAAPI 動畫，唔新增 CSS 動畫規則）
+     if (el.animate) {
+@@ -613,7 +670,7 @@
+       if (list[i].c > maxC) maxC = list[i].c;
+     }
+     var q0 = cellXY(minC, minR), q1 = cellXY(maxC, maxR);
+-    var left = q0.x - s.w / 2, top = q0.y - s.h / 2;
++    var left = q0.x - s.w / 2, top = q0.y - s.h / 2 + playerFxDY();   // 對齊立繪矩形中心 Y（框高唔改）
+     var w = (q1.x + s.w / 2) - left, h = (q1.y + s.h / 2) - top;
+ 
+     var el = document.createElement("div"); el.className = "slash";
+@@ -735,12 +792,12 @@
+     if (brkActive.length) { brkRaf = requestAnimationFrame(brkStep); }
+     else { brkRaf = 0; brkLast = 0; }
+   }
+-  function spawnBreak(c, r) {
++  function spawnBreak(c, r, dy) {
+     var gw = $("grid-wrap"), cellEl = cells[r] && cells[r][c];
+     if (!gw || !cellEl) return;
+     // spawn 時取一次相對座標（cell rect 減 grid-wrap rect），粒子飛行期間唔再重算
+     var cRect = cellEl.getBoundingClientRect(), gRect = gw.getBoundingClientRect();
+-    var cx = cRect.left - gRect.left + cRect.width / 2, cy = cRect.top - gRect.top + cRect.height / 2;
++    var cx = cRect.left - gRect.left + cRect.width / 2, cy = cRect.top - gRect.top + cRect.height / 2 + (dy || 0);
+     var n = 18 + Math.floor(Math.random() * 5);          // 18-22 粒
+     var now = (window.performance && performance.now) ? performance.now() : Date.now();
+     for (var i = 0; i < n; i++) {
+@@ -948,10 +1005,11 @@
+     var a = Math.random() * Math.PI * 2;
+     var rad = s.w * (1.0 + Math.random() * 0.7);
+     var sz = Math.max(4, s.w * 0.09);
++    var _cy = q.y + playerFxDY();   // 立繪矩形中心 Y
+     fxSpawn("chargeup", {
+       cls: "fxp-orb", collect: true,
+-      sx: q.x + Math.cos(a) * rad, sy: q.y + Math.sin(a) * rad,
+-      tx: q.x + Math.cos(a) * s.w * 0.12, ty: q.y + Math.sin(a) * s.w * 0.12,
++      sx: q.x + Math.cos(a) * rad, sy: _cy + Math.sin(a) * rad,
++      tx: q.x + Math.cos(a) * s.w * 0.12, ty: _cy + Math.sin(a) * s.w * 0.12,
+       life: 700 + Math.random() * 260, s0: 0.7, s1: 0.35,
+       style: "width:" + sz.toFixed(1) + "px;height:" + sz.toFixed(1) + "px;background:radial-gradient(circle,#fff 0%,#7ef9ff 45%,rgba(60,200,255,0) 100%);box-shadow:0 0 8px #35d6ff"
+     });
+@@ -963,9 +1021,10 @@
+     if (!cuCore) { cuCore = document.createElement("div"); cuCore.className = "fxp-cuready-core"; gw.appendChild(cuCore); }
+     if (!cuHalo) { cuHalo = document.createElement("div"); cuHalo.className = "fxp-cuready-halo"; gw.appendChild(cuHalo); }
+     var cs = Math.max(26, s.w * 0.5);
+-    cuCore.style.left = q.x + "px"; cuCore.style.top = q.y + "px";
++    var _cuY = q.y + playerFxDY();   // 立繪矩形中心 Y
++    cuCore.style.left = q.x + "px"; cuCore.style.top = _cuY + "px";
+     cuCore.style.width = cuCore.style.height = cs + "px"; cuCore.style.opacity = ".92";
+-    cuHalo.style.left = q.x + "px"; cuHalo.style.top = q.y + "px";
++    cuHalo.style.left = q.x + "px"; cuHalo.style.top = _cuY + "px";
+     cuHalo.style.width = cuHalo.style.height = (cs * 1.5) + "px"; cuHalo.style.opacity = ".85";
+     if (!cuCore._anim && cuCore.animate) {
+       try { cuCore._anim = cuCore.animate([{ transform: "translate(-50%,-50%) scale(.9)" }, { transform: "translate(-50%,-50%) scale(1.06)" }, { transform: "translate(-50%,-50%) scale(.9)" }], { duration: 760, iterations: Infinity, easing: "ease-in-out" }); } catch (e) {}
+@@ -1022,7 +1081,7 @@
+     var gw = $("grid-wrap"); if (!gw) return;
+     var q = cellXY(c, r), s = cellSize();
+     if (!s.w || !s.h) return;
+-    var cx = q.x, cy = q.y;
++    var cx = q.x, cy = q.y + playerFxDY();   // 對齊立繪矩形中心 Y（同其他玩家視覺一致）
+     var glow = document.createElement("div"); glow.className = "fxp-footglow";
+     glow.style.left = cx + "px"; glow.style.top = (cy + s.h * 0.32) + "px";
+     glow.style.width = (s.w * 1.1) + "px";
+@@ -1169,14 +1228,14 @@
+       return;
+     }
+     player.hp = Math.max(0, player.hp - dmg);
+-    fx("-" + dmg, player.c, player.r, "#ffda7a");
++    fx("-" + dmg, player.c, player.r, "#ffda7a", playerFxDY());
+     sfx("phit"); kickShake(8);
+     poseHit();
+     playerHitVignette();                                  // 批 B：玩家受擊紅暈
+     if (player.hp <= 0 && enemy.hp > 0) {                 // 批 C：玩家死亡爆炸（spawnBreak 已內含 fxBoomCore，唔好再 call）
+       sfx("boom");
+       kickShake(14);
+-      spawnBreak(player.c, player.r);
++      spawnBreak(player.c, player.r, playerFxDY());
+       var _gw = document.getElementById("grid-wrap");     // #overlay z20 会盖住粒子 z6/7 → 结算期间提层先见到
+       if (_gw) _gw.classList.add("fx-death");
+     }
+@@ -1621,7 +1680,7 @@
+ 
+     if (def.kind === "heal") {
+       player.hp = Math.min(curMaxHp, player.hp + def.heal);
+-      fx("+" + def.heal, player.c, player.r, "#6dff9b");
++      fx("+" + def.heal, player.c, player.r, "#6dff9b", playerFxDY());
+     } else if (def.kind === "bomb") {
+       var tc = Math.min(Math.max(enemy.c, player.c + 2), COLS - 1);
+       spawnProj({ cls: "bomb", c: player.c + 0.3, r: player.r, dir: 1,

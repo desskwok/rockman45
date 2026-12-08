@@ -1,0 +1,172 @@
+===== stepProjs hit logic L1373-1460 =====
+1373:       if (p.side === "p") {
+1374:         if (invisUntil > Date.now()) { // 隱身：玩家彈穿過（敵方不受傷）
+1375:           if (p.c > COLS + 0.5) { removeProj(i); continue; }
+1376:           continue;
+1377:         }
+1378:         if (p.kind === "wide") {
+1379:           if (p.c + 0.22 >= enemy.c - 0.35 && p.c - 0.22 <= enemy.c + 0.35) {
+1380:             if (Math.abs(enemy.r - p.r) <= 1) {
+1381:               hurtEnemy(p.dmg);
+1382:               var fw = [];
+1383:               for (var wr = 0; wr < ROWS; wr++) fw.push({ r: wr, c: enemy.c });
+1384:               booms.push({ cells: fw, until: Date.now() + 450 });
+1385:             } else { glogEv("wideMissRow", { row: p.r, eRow: enemy.r }); fx("MISS", enemy.c, p.r, "#9aa4b8"); }
+1386:             removeProj(i); continue;
+1387:           }
+1388:         } else if (p.kind === "bomb") {
+1389:           if (p.c >= p.targetC) {
+1390:             bombLand(p); removeProj(i); continue;
+1391:           }
+1392:         } else if (p.kind === "homing") {
+1393:           if (p.r < enemy.r) p.r = Math.min(enemy.r, p.r + 2.2 * dt);
+1394:           else if (p.r > enemy.r) p.r = Math.max(enemy.r, p.r - 2.2 * dt);
+1395:           if (p.c >= enemy.c - 0.35 && p.c <= enemy.c + 0.35) {
+1396:             if (Math.abs(enemy.r - p.r) <= 0.75) { hurtEnemy(p.dmg); removeProj(i); continue; }
+1397:             if (p.c > COLS + 1) {
+1398:               glogEv("shotMiss", { row: Math.round(p.r * 100) / 100, eRow: enemy.r, c: Math.round(p.c * 100) / 100, kind: "homing" });
+1399:               removeProj(i); continue;
+1400:             }
+1401:           }
+1402:         } else {
+1403:           if (p.c + 0.15 >= enemy.c + 0.5 && p.c - 0.15 <= enemy.c + 1) {
+1404:             if (enemy.r === p.r) hurtEnemy(p.dmg);
+1405:             else glogEv("shotMissRow", { row: p.r, eRow: enemy.r, c: Math.round(p.c * 100) / 100, kind: p.kind });
+1406:             removeProj(i); continue;
+1407:           }
+1408:         }
+1409:         if (p.c > COLS + 0.5) { glogEv("tail", { cls: p.cls, row: p.r, eRow: enemy.r, eC: enemy.c }); removeProj(i); continue; }
+1410:       } else {
+1411:         if (p.c + 0.12 >= player.c - 0.35 && p.c - 0.12 <= player.c + 0.5) {
+1412:           if (player.r === p.r) { hurtPlayer(p.dmg); if (!gameOver) applyHitFx(); }
+1413:           removeProj(i); continue;
+1414:         }
+1415:         if (p.c < -1) { removeProj(i); continue; }
+1416:       }
+1417:     }
+1418:   }
+1419: 
+1420:   function frame(ts) {
+1421:     var dt = rafLast ? Math.min(0.05, (ts - rafLast) / 1000) : 0;
+1422:     rafLast = ts;
+1423:     if (!battleActive) { if (shakeAmt > 0 || (shakeEl && shakeEl.style.transform !== "")) { shakeAmt = 0; if (shakeEl) shakeEl.style.transform = ""; } requestAnimationFrame(frame); return; } // P7a：主頁期間唔推進、唔 render（player／enemy 未建立）
+1424:     if (Date.now() < _hitstopUntil) { requestAnimationFrame(frame); return; } // FX4-A: 受擊定格
+1425:     stepShake(dt); // 批 A：震屏衰減（dt*22 px/s），只寫 #grid-wrap
+1426:     if (!gameOver) {
+1427:       if (!deckOpen && !oppOpen && !mapOpen && !shopOpen && !rtOpen) { stepProjs(dt); if (!manualSkillTick) updateSkills(dt); } // 組牌／揀對手／地圖／商店／撤退確認期間零推進
+1428:       var now = Date.now(), i;
+1429:       for (i = burns.length - 1; i >= 0; i--) {
+1430:         if (burns[i].until <= now) burns.splice(i, 1);
+1431:       }
+1432:       for (i = booms.length - 1; i >= 0; i--) {
+1433:         if (booms[i].until <= now) booms.splice(i, 1);
+1434:       }
+1435:       render();
+1436:     }
+1437:     requestAnimationFrame(frame);
+1438:   }
+1439: 
+1440:   function restart() {
+1441:     shakeAmt = 0; if (shakeEl) shakeEl.style.transform = ""; // 批 A：清殘留震動
+1442:     manualSkillTick = false; // fix1：清 test-only 手動 tick 旗標，否則 restart 後技能永久凍結
+1443:     _hitstopUntil = 0; _lastPHp = -1; _lastEHp = -1; // 挑刺#8: 清上局定格/HP 閃追蹤，防新局帶住舊狀態
+1444:     var keepMapNode = mapBattleNode; // M1：地圖開嘅仗要保留標記，勝利先推進 map（非地圖戰鬥本身為 null）
+1445:     homeOpen = false;
+1446:     var hvEl = $("homeview"); if (hvEl) hvEl.classList.remove("open");
+1447:     battleActive = true; // P7a：restart ＝正式開戰
+1448:     oppOpen = false; deckOpen = false; mapOpen = false; mapFromOpp = false;
+1449:     shopOpen = false;
+1450:     var svEl = $("shopview"); if (svEl) svEl.classList.remove("open");
+1451:     var dvEl = $("deckview"); if (dvEl) dvEl.classList.remove("open");
+1452:     var ovEl = $("oppview"); if (ovEl) ovEl.classList.remove("open");
+1453:     mapResult = "";
+1454:     pauseAt = 0;
+1455:     clearTimers();
+1456:     setPlayerPose("idle", 0);
+1457:     var i;
+1458:     for (i = 0; i < projs.length; i++) {
+1459:       if (projs[i].el && projs[i].el.parentNode) projs[i].el.parentNode.removeChild(projs[i].el);
+1460:     }
+===== player fire + bomb L1272-1320 =====
+1272:   }
+1273: 
+1274:   function fireBuster() {
+1275:     if (deckOpen || oppOpen || shopOpen || mapOpen) return; // L1：組牌／揀對手／商店／地圖頁期間唔准射（鍵盤、觸控、__t 一律攔）
+1276:     if (gameOver) return;
+1277:     if (isStunned()) return; // 麻痺期間唔可出招
+1278:     if (Date.now() < busterUntil) return;
+1279:     var ready = (Date.now() - chargeStart >= CHARGE_MS);
+1280:     var dmg = Math.max(1, Math.round((ready ? 40 : 10) * atkMul(loadGame()))); // P6 M10
+1281:     spawnProj({ cls: ready ? "buster charged" : "buster", c: player.c + 0.3, r: player.r, dir: 1, side: "p", dmg: dmg });
+1282:     if (ready) fx("集氣!", player.c + 0.7, player.r, "#ffd94a");
+1283:     else fx("射擊", player.c + 0.7, player.r, "#ffe27a");
+1284:     glogEv("buster", { row: player.r, eRow: enemy.r, eC: enemy.c, dmg: dmg, kind: ready ? "charged" : "normal" });
+1285:     busterUntil = Date.now() + BUSTER_CD;
+1286:     chargeStart = Date.now();
+1287:     poseShoot();
+1288:     renderStatus();
+1289:   }
+1290: 
+1291:   function fireSelected() {
+1292:     if (deckOpen || oppOpen || shopOpen || mapOpen) return; // L1：四 view 期間唔准出招（同 fireBuster 一致）
+1293:     if (gameOver) return;
+1294:     if (isStunned()) return; // 麻痺期間唔可出招
+1295:     if (Date.now() < chipUntil) return;
+1296:     if (selected < 0 || !hand[selected]) return;
+1297:     var type = hand[selected];
+1298:     var def = CHIP_DEFS[type];
+1299:     var mul = atkMul(loadGame()); // P6 M9：呼叫側乘（p.dmg 位唔再乘）
+1300:     hand[selected] = null;
+1301:     chipUntil = Date.now() + CHIP_CD;
+1302:     glogEv("card", { type: type, row: player.r, eRow: enemy.r, eC: enemy.c, eHp: enemy.hp });
+1303: 
+1304:     if (def.kind === "heal") {
+1305:       player.hp = Math.min(curMaxHp, player.hp + def.heal);
+1306:       fx("+" + def.heal, player.c, player.r, "#6dff9b");
+1307:     } else if (def.kind === "bomb") {
+1308:       var tc = Math.min(Math.max(enemy.c, player.c + 2), COLS - 1);
+1309:       spawnProj({ cls: "bomb", c: player.c + 0.3, r: player.r, dir: 1,
+1310:         side: "p", dmg: Math.max(1, Math.round(def.dmg * mul)), targetC: tc, targetR: player.r, kind: "bomb" });
+1311:     } else if (def.kind === "melee") {
+1312:       var swordHit = cellHit("widesword");
+1313:       spawnSlash();
+1314:       booms.push({ cells: chipCells("widesword"), until: Date.now() + 350 });
+1315:       glogEv("sword", { pC: player.c, eC: enemy.c, pRow: player.r, eRow: enemy.r, hit: swordHit });
+1316:       if (swordHit) hurtEnemy(Math.max(1, Math.round(def.dmg * mul)));
+1317:       else fx("MISS", enemy.c, enemy.r, "#9aa4b8");
+1318:     } else if (def.kind === "spread") {
+1319:       var srows = spreadRows(player.r), si;
+1320:       for (si = 0; si < srows.length; si++)
+===== enemy fire L1240-1271 =====
+1240:     if (gameOver) return;
+1241:     var dirs = [], cand;
+1242:     if (enemy.r > 0) dirs.push(enemy.r - 1);
+1243:     if (enemy.r < ROWS - 1) dirs.push(enemy.r + 1);
+1244:     if (dirs.length) {
+1245:       cand = dirs[Math.floor(Math.random() * dirs.length)];
+1246:       enemy.r = cand;
+1247:     }
+1248:     // 前壓（近戰卡先有得中；min c=3，30%/次）
+1249:     if (enemy.c > 3 && Math.random() < enemy.def.pushRate) enemy.c--;
+1250:     render();
+1251:   }
+1252: 
+1253:   function enemyFire() {
+1254:     if (gameOver) return;
+1255:     var r = enemy.def.aim === "playerRow" ? player.r : Math.floor(Math.random() * ROWS);
+1256:     var dmg = enemy.def.dmg, cls = "enemy", spd = 1;
+1257:     if (skill && skill.fx === "bigshot") {
+1258:       skill.fire += 1; // 由開場計，每第 3 發火柱彈
+1259:       if (skill.fire % 3 === 0) { dmg = Math.round(enemy.def.dmg * 1.5); cls = "enemy bigshot"; skill.last = "bigshot"; fx("火柱!", enemy.c, r, "#ff6a00"); }
+1260:     }
+1261:     spawnProj({ cls: cls, c: enemy.c + 0.5, r: r, dir: -1, side: "e", dmg: dmg, spd: spd });
+1262:     // 4 波難度：第 3 波起機率追加側翼彈、第 4 波最多 2 發（唔郁任何現有彈速／傷害）
+1263:     var _wv = enemy.wave || 1, _extra = 0, _ei;
+1264:     if (_wv >= 3) {
+1265:       if (_wv >= 4) _extra = Math.random() < 0.75 ? 2 : 0;
+1266:       else _extra = Math.random() < 0.4 ? 1 : 0;
+1267:     }
+1268:     for (_ei = 0; _ei < _extra; _ei++) {
+1269:       spawnProj({ cls: "enemy", c: enemy.c + 0.5, r: (r + _ei + 1) % ROWS, dir: -1,
+1270:         side: "e", dmg: Math.max(1, Math.round(dmg * 0.55)), spd: 1 });
+1271:     }

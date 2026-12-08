@@ -1,0 +1,22 @@
+{
+ "pass": 4,
+ "total": 4,
+ "R": {
+  "1_boot_text": {
+   "ok": true,
+   "extra": "{\"txt\":\"出戰\",\"svg\":true}"
+  },
+  "2_join_text_open": {
+   "ok": true,
+   "extra": "{\"txt\":\"返回比賽\",\"svg\":true,\"open\":true}"
+  },
+  "3_abandon_text": {
+   "ok": true,
+   "extra": "{\"txt\":\"出戰\",\"svg\":true}"
+  },
+  "4_g10_text": {
+   "ok": true,
+   "extra": "{\"set\":true,\"txt\":\"出戰\",\"svg\":true}"
+  }
+ }
+}

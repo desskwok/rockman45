@@ -1,0 +1,63 @@
+{
+ "source": "index.html",
+ "orig_bytes": 275242,
+ "orig_sha256": "c7de40fc9235743af7f913e23e763e75f689fded2e4a0e50d887187f860ba9ea",
+ "note": "切點以 byte 偏移 + 行偏移記錄（原檔無 SPLIT banner，唔准加字元）；build = 原序 b\"\".join",
+ "parts": [
+  {
+   "path": "src/index.head.html",
+   "start_byte": 0,
+   "end_byte": 477,
+   "start_line": 1,
+   "lines": 10,
+   "bytes": 477,
+   "keep_bom": true,
+   "brace_check": false,
+   "brace_depth": 0
+  },
+  {
+   "path": "src/style.css",
+   "start_byte": 477,
+   "end_byte": 59342,
+   "start_line": 11,
+   "lines": 923,
+   "bytes": 58865,
+   "keep_bom": false,
+   "brace_check": true,
+   "brace_depth": 0
+  },
+  {
+   "path": "src/index.mid.html",
+   "start_byte": 59342,
+   "end_byte": 71500,
+   "start_line": 934,
+   "lines": 229,
+   "bytes": 12158,
+   "keep_bom": false,
+   "brace_check": false,
+   "brace_depth": 0
+  },
+  {
+   "path": "src/game.js",
+   "start_byte": 71500,
+   "end_byte": 275213,
+   "start_line": 1163,
+   "lines": 4198,
+   "bytes": 203713,
+   "keep_bom": false,
+   "brace_check": true,
+   "brace_depth": 0
+  },
+  {
+   "path": "src/index.tail.html",
+   "start_byte": 275213,
+   "end_byte": 275242,
+   "start_line": 5361,
+   "lines": 3,
+   "bytes": 29,
+   "keep_bom": false,
+   "brace_check": false,
+   "brace_depth": 0
+  }
+ ]
+}

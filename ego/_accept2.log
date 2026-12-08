@@ -1,0 +1,59 @@
+=== CHK-HOME ===
+ "pass": 14,
+ "total": 14,
+=== CHK-BTN ===
+ "pass": 4,
+ "total": 4,
+=== ICONS ===
+   "w": 80,
+   "h": 80,
+   "x": 8,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-lock",
+   "w": 56,
+   "h": 80,
+   "x": 20,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-play",
+   "w": 60,
+   "h": 72,
+   "x": 24,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  }
+ ],
+ "missing": [],
+ "homeSvgUse": 10,
+ "icons": [
+  "ic-sword:64x80",
+  "ic-map:80x64",
+  "ic-deck:40x72",
+  "ic-shop:48x72",
+  "ic-quest:40x76",
+  "ic-trophy:48x68",
+  "ic-signal:72x72",
+  "ic-coin:80x80",
+  "ic-gem:72x72",
+  "ic-bolt:56x80",
+  "ic-shield:64x80",
+  "ic-wave:80x80",
+  "ic-star:80x76",
+  "ic-home:80x72",
+  "ic-cart:76x76",
+  "ic-gear:72x72",
+  "ic-chip:80x80",
+  "ic-lock:56x80",
+  "ic-play:60x72"
+ ]
+}
+=== SHOTS ===
+shots ok

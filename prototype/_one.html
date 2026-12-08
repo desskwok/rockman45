@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#0b0f1a}</style></head><body>
+<iframe id="f" src="fx-gallery.html" style="width:390px;height:2450px;border:0"></iframe>
+<script>
+const K=new URLSearchParams(location.search).get('k')||'heal';
+const T=parseInt(new URLSearchParams(location.search).get('t')||'300',10);
+const f=document.getElementById('f');
+f.onload=()=>setTimeout(()=>{
+  const d=f.contentDocument;
+  const c=d.querySelector('.card[data-k="'+K+'"]');
+  c.querySelector('.go').click();
+  c.scrollIntoView({block:'start'});
+  setTimeout(()=>{d.getAnimations().forEach(a=>{try{a.pause();}catch(e){}});},T);
+},1000);
+</script></body></html>

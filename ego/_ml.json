@@ -1,0 +1,97 @@
+[
+ {
+  "k": 0,
+  "warn": {
+   "meteor": true,
+   "last": "meteor:warn"
+  },
+  "hit": {
+   "last": "meteor:hit",
+   "meteor": false,
+   "hp0": 1000,
+   "hp1": 970,
+   "shield0": false,
+   "shield1": false,
+   "gameOver": null,
+   "log": [
+    1726
+   ]
+  }
+ },
+ {
+  "k": 1,
+  "warn": {
+   "meteor": true,
+   "last": "meteor:warn"
+  },
+  "hit": {
+   "last": "meteor:hit",
+   "meteor": false,
+   "hp0": 1000,
+   "hp1": 970,
+   "shield0": false,
+   "shield1": false,
+   "gameOver": null,
+   "log": [
+    1688
+   ]
+  }
+ },
+ {
+  "k": 2,
+  "warn": {
+   "meteor": true,
+   "last": "meteor:warn"
+  },
+  "hit": {
+   "last": "meteor:hit",
+   "meteor": false,
+   "hp0": 1000,
+   "hp1": 970,
+   "shield0": false,
+   "shield1": false,
+   "gameOver": null,
+   "log": [
+    1724
+   ]
+  }
+ },
+ {
+  "k": 3,
+  "warn": {
+   "meteor": true,
+   "last": "meteor:warn"
+  },
+  "hit": {
+   "last": "meteor:hit",
+   "meteor": false,
+   "hp0": 1000,
+   "hp1": 970,
+   "shield0": false,
+   "shield1": false,
+   "gameOver": null,
+   "log": [
+    1742
+   ]
+  }
+ },
+ {
+  "k": 4,
+  "warn": {
+   "meteor": true,
+   "last": "meteor:warn"
+  },
+  "hit": {
+   "last": "meteor:hit",
+   "meteor": false,
+   "hp0": 1000,
+   "hp1": 970,
+   "shield0": false,
+   "shield1": false,
+   "gameOver": null,
+   "log": [
+    1746
+   ]
+  }
+ }
+]

@@ -1,0 +1,73 @@
+{
+ "movedDist": {
+  "0": 30
+ },
+ "hits": 30,
+ "total": 30,
+ "sample": [
+  {
+   "k": 0,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 970
+  },
+  {
+   "k": 1,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 970
+  },
+  {
+   "k": 2,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 970
+  },
+  {
+   "k": 3,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 1000
+  },
+  {
+   "k": 4,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 970
+  },
+  {
+   "k": 5,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 970
+  },
+  {
+   "k": 6,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 970
+  },
+  {
+   "k": 7,
+   "warn": "meteor:warn",
+   "meteor": true,
+   "hit": "meteor:hit",
+   "moved": 0,
+   "hp": 970
+  }
+ ]
+}

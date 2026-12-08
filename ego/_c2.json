@@ -1,0 +1,40 @@
+{
+ "topbar": {
+  "cls": "hv-topbar in",
+  "size": "14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px",
+  "imageCount": 8,
+  "pos": "0% 0%, 0% 0%, 100% 0%, 100% 0%, 0% 100%, 0% 100%, 100% 100%, 100% 100%",
+  "content": "\"\"",
+  "posPanel": "relative",
+  "rect": [
+   400,
+   12,
+   480,
+   34
+  ]
+ },
+ "shRow": {
+  "cls": "sh-row",
+  "size": "14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px",
+  "imageCount": 8,
+  "pos": "0% 0%, 0% 0%, 100% 0%, 100% 0%, 0% 100%, 0% 100%, 100% 100%, 100% 100%",
+  "content": "\"\"",
+  "posPanel": "relative",
+  "rect": [
+   10,
+   106,
+   1245,
+   58
+  ]
+ },
+ "shRowCount": 17,
+ "ovCard": {
+  "missing": true
+ },
+ "grain": {
+  "z": "290",
+  "op": "0.05",
+  "pe": "none",
+  "bs": "140px 140px"
+ }
+}

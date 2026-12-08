@@ -1,0 +1,67 @@
+{
+ "pass": 14,
+ "total": 15,
+ "R": {
+  "1_grid_2col": {
+   "ok": true,
+   "extra": "{\"display\":\"flex\",\"overflowX\":\"auto\",\"btnCount\":6,\"battleInRail\":true}"
+  },
+  "2_btn_sizes": {
+   "ok": true,
+   "extra": "{\"battle\":44,\"nav\":[44,44,44,44,44,44]}"
+  },
+  "3_tvh_untouched": {
+   "ok": true,
+   "extra": "40"
+  },
+  "4_scene": {
+   "ok": true,
+   "extra": "{\"has\":true,\"bg\":\"url(\\\"http://localhost:8000/assets/navi_bg.png\\\")\",\"h\":300,\"img\":\"assets/navi_char.png\"}"
+  },
+  "5_say_name": {
+   "ok": true,
+   "extra": "{\"say\":\"「準備好就出發，主人！今日都一齊加油。」\",\"name\":\"Rockman\"}"
+  },
+  "6_menu_firstscreen": {
+   "ok": true,
+   "extra": "{\"abH\":97,\"abBottom\":97,\"railBottom\":96}"
+  },
+  "7_deck_opens": {
+   "ok": true,
+   "extra": "true"
+  },
+  "8_topbar": {
+   "ok": true,
+   "extra": "{\"zr\":419,\"sl\":794}"
+  },
+  "9_hpbar": {
+   "ok": true,
+   "extra": "{\"has\":true,\"hp\":\"1\"}"
+  },
+  "10_badges": {
+   "ok": true,
+   "extra": "3"
+  },
+  "11_clip": {
+   "ok": true,
+   "extra": "{\"c\":\"polygon(12px 0px, 100% 0px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0px 100%, 0px 12px)\",\"b\":\"polygon(8px 0px, 100% 0px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0px 100%, 0px 8px)\"}"
+  },
+  "12_glow": {
+   "ok": true,
+   "extra": "\"drop-shadow(rgb(0, 240, 255) 0px 0px 6px)\""
+  },
+  "13_svg": {
+   "ok": false,
+   "extra": "7"
+  },
+  "14_scanline": {
+   "ok": true,
+   "extra": "\"hv-scanline\""
+  },
+  "15_rail_fit390": {
+   "ok": true,
+   "extra": "{\"n\":6,\"rights\":[58,125,175,225,275,325],\"railRight\":376,\"vw\":390}"
+  }
+ }
+}
+EXIT=1

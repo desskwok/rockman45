@@ -1,0 +1,6 @@
+round-06: PARSE FAIL no pass/total bytes=538 tail='    at <anonymous>:1:40\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-06.mjs:149:1\n\nNode.js v24.13.0\n'
+round-07: 6/6 FAIL=[] (12s)
+round-08: 13/13 FAIL=[] (15s)
+round-09: PARSE FAIL no pass/total bytes=630 tail='o/round-09.mjs:192:15)\n    at async sweep (file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:204:100)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:207:17\n\nNode.js v24.13.0\n'
+round-10: 21/21 FAIL=[] (18s)
+round-11: 6/6 FAIL=[] (7s)

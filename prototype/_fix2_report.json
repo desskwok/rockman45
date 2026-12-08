@@ -1,0 +1,62 @@
+{
+  "fixes": [
+    {
+      "id": "F3-exit-code",
+      "file": "ego/chk-home.mjs:101, ego/chk-btn.mjs:59, ego/visual-check.mjs:89-91, ego/zz_fixedbar.mjs:71, ego/zz_railfit.mjs:31-34",
+      "what": "5 支 check 尾部無條件 process.exit(0) 改成 process.exit(pass === total ? 0 : 1)；visual-check 補 const total，zz_railfit 抽出 pass/total 變數。zz_railfit 斷言及 fit_320 判定原封不動（仍 3/4 → exit 1 屬預期）。",
+      "evidence": "_g_failinj.log: 故意將 chk-home #13 uc>=6 改 uc>=999 後 pass 14/15、EXIT=1；還原後 _g_chk-home.log pass 15/15、EXIT=0。zz_railfit _g_zz_railfit.log 3/4 EXIT=1（fit_320 fail，已接受）。"
+    },
+    {
+      "id": "F2-silent-return",
+      "file": "prototype/index.html:2515-2518 (openOpp), 3640-3643 (openDeck)",
+      "what": "兩個函數嘅戰鬥中／四 view 互斥 return 補上同款 toast：battleActive → toast(\"戰鬥中，暫時唔開得\")、互斥 → toast(\"請先關閉目前頁面\")，註解同 openShop/openMap/openTournament 一致；重入防護 return 保持無提示。其他邏輯零改動。",
+      "evidence": "Probe（臨時檔，已刪）__t.openDeck()=true 後 __t.openOpp(true)=false，toast-stack 出現「請先關閉目前頁面」；反之 __t.openOpp(true)=true → __t.openDeck(true)=false，同樣出現該 toast。"
+    },
+    {
+      "id": "chk-home-15-tighten",
+      "file": "ego/chk-home.mjs:92-96",
+      "what": "#15 由 rect.right <= innerWidth 收緊為 rect.right <= rail.getBoundingClientRect().right（唔可超出 rail 本身），390x780 viewport 保留。",
+      "evidence": "_g_chk-home.log 15_rail_fit390 extra {\"n\":6,\"rights\":[58,125,175,225,275,325],\"railRight\":376,\"vw\":390}，ok=true。"
+    },
+    {
+      "id": "chk-home-6-meaningful",
+      "file": "ego/chk-home.mjs:47-49",
+      "what": "#6 由恆真 rail.bottom <= innerHeight 改為 #appbar 高度 > 0 且 rail.bottom <= #appbar.bottom + 1（rail 真係封裝喺 appbar 內）。",
+      "evidence": "_g_chk-home.log 6_menu_firstscreen extra {\"abH\":97,\"abBottom\":97,\"railBottom\":96}，ok=true。"
+    },
+    {
+      "id": "rail-overflow-recalc",
+      "file": "prototype/index.html:2434-2441",
+      "what": "溢出偵測由 syncAppbarH 內聯抽出成 syncRailOverflow()，並由 syncAppbarH 一行呼叫，繼承 boot/0/300ms/resize/document.fonts.ready 全部觸發點；無新 @keyframes、無 CSS 改動。",
+      "evidence": "grep 只有 2434 呼叫 + 2437 定義；inline script node --check 通過；chk-btn 4/4、zz_fixedbar 8/8 覆蓋寬度切換與 fixed bar 情境。"
+    }
+  ],
+  "checks": [
+    {"name": "chk-home.mjs", "pass": 15, "total": 15, "exit_code": 0, "log": "ego/_g_chk-home.log"},
+    {"name": "chk-btn.mjs", "pass": 4, "total": 4, "exit_code": 0, "log": "ego/_g_chk-btn.log"},
+    {"name": "visual-check.mjs", "pass": 11, "total": 11, "exit_code": 0, "log": "ego/_g_visual-check.log"},
+    {"name": "zz_fixedbar.mjs", "pass": 8, "total": 8, "exit_code": 0, "log": "ego/_g_zz_fixedbar.log"},
+    {"name": "zz_railfit.mjs", "pass": 3, "total": 4, "exit_code": 1, "log": "ego/_g_zz_railfit.log", "note": "fit_320 溢出＝已接受狀態，exit 1 為預期，斷言未放寬"},
+    {"name": "audit_views.mjs + build_audit.py", "pass": 5, "total": 5, "exit_code": 0, "log": "ego/_g_audit_views.log", "note": "build_audit.py: count=5 dist={'med':3,'high':1,'low':1}, shots=7"}
+  ],
+  "fail_injection_proof": {
+    "check": "chk-home.mjs（副本 ego/_failinj_chk-home.mjs，#13 uc>=6 注入為 uc>=999）",
+    "exit_code": 1,
+    "pass_total_at_injection": "14/15（唯一 fail: 13_svg）",
+    "restored_verified": "副本已刪；正式 chk-home.mjs 重跑 15/15、EXIT=0（_g_chk-home.log）"
+  },
+  "anomalies": [
+    "rail-overflow 偵測其實原本已內聯在 syncAppbarH（該函數本身已有 boot/0/300ms/resize/fonts.ready 觸發），故第 5 項以『抽出 syncRailOverflow() + 由 syncAppbarH 呼叫』落地，行為等價、觸發點齊全，無新增觸發器。",
+    "zz_railfit 3/4 為既有基線（修前修後一致，fit_320 唯一 fail），非本次改動造成。",
+    "index.html 相對 index.html.pre 只有 3 個 diff hunk（rail 抽出、openOpp、openDeck），行數 4096→4100（+4 行），無刪行。",
+    "checkpoint 備份：ego/_fix2_ckpt/（5 支 check 原檔 + index.html.pre），未觸碰 index.html.bak-layout。"
+  ],
+  "bom_crlf_verified": {
+    "bom": "open(f,'rb').read(3)==b'\\xef\\xbb\\xbf' → True",
+    "crlf_count": 4100,
+    "lf_count": 4100,
+    "naked_lf": 0,
+    "lines": 4100,
+    "inline_script_node_check": "pass"
+  }
+}

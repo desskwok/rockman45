@@ -1,0 +1,8 @@
+round-06: PARSE FAIL no pass/total bytes=483 tail='  at <anonymous>:1:277\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-06.mjs:157:13\n\nNode.js v24.13.0\n'
+round-07: 6/6 FAIL=[] (11s)
+round-08: 13/13 FAIL=[] (14s)
+round-09: PARSE FAIL no pass/total bytes=651 tail='o/round-09.mjs:192:15)\n    at async sweep (file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:204:100)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:207:17\n\nNode.js v24.13.0\n'
+round-10: PARSE FAIL no pass/total bytes=546 tail='\n    at <anonymous>:1:25\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-10.mjs:90:1\n\nNode.js v24.13.0\n'
+round-11: 4/6 FAIL=['2_set_cannon_persist', '3_over_cap_reject'] (6s)
+    "ok": false,
+    "ok": false,

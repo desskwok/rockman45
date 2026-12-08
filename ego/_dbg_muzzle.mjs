@@ -1,0 +1,14 @@
+import { } from "node:fs";
+const task = await taskSpace("dbg-" + Date.now());
+const page = task.page("p1");
+const ev = (s) => page.evaluate("(" + s + ")()");
+await page.goto("http://localhost:8000/");
+await page.waitForLoadState("complete");
+const a = await ev("() => ({ b: __t.startBattle(), st: __t.state() })");
+await new Promise(r => setTimeout(r, 300));
+const b = await ev("() => ({ st: __t.state(), bw: document.getElementById('grid-wrap').getBoundingClientRect().width, bh: document.getElementById('grid-wrap').getBoundingClientRect().height, hidden: document.hidden, vis: document.visibilityState, deck: __t.deckOpen && __t.deckOpen() })");
+const c = await ev("() => ({ fb: __t.fireBuster(), n: document.querySelectorAll('.proj').length, st: __t.state() })");
+await new Promise(r => setTimeout(r, 200));
+const d = await ev("() => ({ n: document.querySelectorAll('.proj').length, st: __t.state(), tops: [].slice.call(document.querySelectorAll('.proj')).map(e=>e.style.left+','+e.style.top) })");
+console.log(JSON.stringify({ a, b, c, d }, null, 1));
+process.exit(0);

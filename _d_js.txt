@@ -1,0 +1,78 @@
+--- src/game.js.bak-chargeunify-20261208	2026-12-08 22:07:32.893996000 +0800
++++ src/game.js	2026-12-08 22:07:50.609553400 +0800
+@@ -244,11 +244,6 @@
+         cells[r][c] = d;
+       }
+     }
+-    if (!$("chg-ring")) {
+-      var ring = document.createElement("div");
+-      ring.id = "chg-ring";
+-      $("grid-wrap").appendChild(ring);
+-    }
+   }
+ 
+   function cellSize() {
+@@ -360,16 +355,6 @@
+     $("e-hp-text").textContent = enemy.hp + " / " + enemy.maxHp;
+     var _wv = enemyWave(), _wt = $("wave-tag");
+     if (_wt) { _wt.textContent = "WAVE " + _wv + " / 4"; _wt.classList.toggle("hot", _wv >= 3); }
+-    var _ring = $("chg-ring");
+-    if (_ring) {
+-      var _chg = Math.max(0, Math.min(1, (Date.now() - chargeStart) / CHARGE_MS));
+-      var _rq = cellXY(player.c, player.r);
+-      _ring.style.left = _rq.x + "px";
+-      _ring.style.top = _rq.y + "px";
+-      _ring.style.setProperty("--chg-pct", (_chg * 100).toFixed(1));
+-      _ring.style.setProperty("--chg-col", _chg >= 1 ? "#ffd94a" : "#35d6ff");
+-      _ring.classList.add("on");
+-    }
+     fxChargeUpdate(Date.now()); // FX pack：集氣收集／儲滿保持（純視覺）
+     $("p-hp-fill").style.width = (player.hp / curMaxHp * 100) + "%";
+     $("e-hp-fill").style.width = (enemy.hp / enemy.maxHp * 100) + "%";
+@@ -1046,36 +1031,6 @@
+       if (el > 60 && now - cuLast >= CU_EMIT_MS) { cuLast = now; fxChargeEmit(); }
+     }
+   }
+-  /* 集氣炮發射：錐形大彈＋槍口對位 */
+-  var BOLT_MAX = 3, boltActive = 0;
+-  function spawnChargeBolt(c, r) {
+-    var gw = $("grid-wrap"); if (!gw) return;
+-    var q = cellXY(c, r), s = cellSize();
+-    if (!s.w || !s.h) return;
+-    if (boltActive >= BOLT_MAX) return;
+-    var my = q.y - s.h * 0.06;      // 槍口略高於格心
+-    var mx = q.x + s.w * 0.34;      // 玩家格右緣槍口
+-    var fl = document.createElement("div"); fl.className = "fxp-mflash";
+-    fl.style.left = mx + "px"; fl.style.top = my + "px";
+-    gw.appendChild(fl);
+-    try { fl.animate([{ opacity: 0, transform: "translate(-50%,-50%) scale(.5)" }, { opacity: .95, offset: .4, transform: "translate(-50%,-50%) scale(1.1)" }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.8)" }], { duration: 220, easing: "ease-out", fill: "forwards" }); } catch (e) {}
+-    setTimeout(function () { if (fl.parentNode) fl.parentNode.removeChild(fl); }, 250);
+-    var bw = Math.max(70, s.w * 1.35), bh = Math.max(22, s.h * 0.42);
+-    var bolt = document.createElement("div"); bolt.className = "fxp-bolt";
+-    bolt.style.width = bw + "px"; bolt.style.height = bh + "px";
+-    bolt.style.left = mx + "px"; bolt.style.top = my + "px";
+-    bolt.innerHTML = '<span class="fxp-bolt-tl"></span><span class="fxp-bolt-bd"></span>';
+-    gw.appendChild(bolt);
+-    boltActive++;
+-    var dist = Math.max(s.w * 2.4, gw.clientWidth - mx - bw * 0.4);
+-    try { bolt.animate([
+-      { opacity: 0, transform: "translate(-50%,-50%) scaleX(.72)" },
+-      { opacity: 1, transform: "translate(-50%,-50%) scaleX(1)", offset: .10 },
+-      { opacity: 1, transform: "translate(calc(-50% + " + dist + "px),-50%) scaleX(1)", offset: .92 },
+-      { opacity: 0, transform: "translate(calc(-50% + " + (dist + 18) + "px),-50%) scaleX(1.06)" }
+-    ], { duration: 480, easing: "cubic-bezier(.25,.55,.35,1)", fill: "forwards" }); } catch (e) {}
+-    setTimeout(function () { if (bolt.parentNode) bolt.parentNode.removeChild(bolt); boltActive = Math.max(0, boltActive - 1); }, 500);
+-  }
+   /* 回血：腳底綠光＋+ 號＋10 粒上升粒子 */
+   function spawnHeal(c, r) {
+     var gw = $("grid-wrap"); if (!gw) return;
+@@ -1706,8 +1661,7 @@
+     var useCharged = ready && (!_auto || rowMatch); // B-fix3：自動滿氣但唔對行 → 退化普攻，條氣保留，唔浪費 40 傷大彈
+     var dmg = Math.max(1, Math.round((useCharged ? 40 : 10) * atkMul(loadGame()))); // P6 M10
+     spawnProj({ cls: useCharged ? "buster charged" : "buster", c: player.c + 0.3, r: player.r, dir: 1, side: "p", dmg: dmg });
+-    if (useCharged) { fx("集氣!", player.c + 0.7, player.r, "#ffd94a"); spawnChargeBolt(player.c, player.r); }
+-    else fx("射擊", player.c + 0.7, player.r, "#ffe27a");
++    if (!useCharged) fx("射擊", player.c + 0.7, player.r, "#ffe27a");
+     glogEv("buster", { row: player.r, eRow: enemy.r, eC: enemy.c, dmg: dmg, kind: useCharged ? "charged" : "normal", skipChargedRow: (_auto && ready && !rowMatch) ? 1 : 0 });
+     busterUntil = Date.now() + BUSTER_CD;
+     if (!_auto || useCharged) chargeStart = Date.now();

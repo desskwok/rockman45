@@ -1,0 +1,36 @@
+=== [1] node --check ===
+  rc=0 OK
+
+=== [2] run4.py（6 個 round，目標 72/72） ===
+  round-06: 13/13 FAIL=[] (13s)
+  round-07: 6/6 FAIL=[] (17s)
+  round-08: 13/13 FAIL=[] (17s)
+  round-09: 13/13 FAIL=[] (80s)
+  round-10: 21/21 FAIL=[] (21s)
+  round-11: 6/6 FAIL=[] (7s)
+  RUN4_RC=0
+
+=== [3] round-07 再跑 9 次（連 run4 入面 1 次 = 10 連綠） ===
+  run01 6/6 fails=[]
+  run02 6/6 fails=[]
+  run03 6/6 fails=[]
+  run04 6/6 fails=[]
+  run05 6/6 fails=[]
+  run06 6/6 fails=[]
+  run07 6/6 fails=[]
+  run08 6/6 fails=[]
+  run09 6/6 fails=[]
+  GREEN_STREAK=9/9
+
+=== [4] chk_visual_v1 ===
+  NO_JSON tail: assets/chips/chip_barrier.svg"],"shown":[true,true,true,true,true,true,true,true],"rowH":[80,80,80,80,80,80,80,80]}
+PASS deck_320_no_hscroll :: {"scrollW":305,"innerW":320,"listScrollW":285,"listW":285,"maxRowH":85}
+PASS hand_chip_art_8keys :: {"ok":{"cannon":true,"wide":true,"bomb":true,"recover":true,"widesword":true,"spread":true,"homing":true,"barrier":true},"bad":[]}
+PASS chip_text_readable :: []
+PASS info_modal_art :: {"shown":true,"big":true,"src":"assets/chips/chip_homing.svg","nm":"Homing","closed":true,"hidden":"true"}
+PASS assets_http_200_bytes :: 11/11 match
+
+[chk_visual_v1] 11/12
+
+
+ACCEPT_ALL_DONE

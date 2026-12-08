@@ -1,0 +1,21 @@
+// 診斷2：同一個 evaluate 內同步 click 後即刻讀 open（chk-btn 做法），再等 400ms 再讀
+const task = await taskSpace("probe-sync-" + Date.now());
+const page = task.page("p1");
+const ev = (s) => page.evaluate("(" + s + ")()");
+const wait = (ms) => page.waitForTimeout(ms);
+await page.goto("http://localhost:8000/");
+await page.waitForLoadState("domcontentloaded");
+await ev("() => { localStorage.removeItem('rm45save'); }");
+await page.reload();
+await page.waitForLoadState("domcontentloaded");
+await wait(250);
+await ev("() => __t.joinTournament('bronze')");
+await ev("() => __t.openTournament()");
+await wait(120);
+await ev("() => { var b = document.getElementById('tv-home'); if (b) b.click(); }");
+await wait(120);
+const sync = await ev("() => { document.getElementById('hv-battle').click(); return document.getElementById('tournamentview').classList.contains('open'); }");
+await wait(400);
+const later = await ev("() => document.getElementById('tournamentview').classList.contains('open')");
+console.log(JSON.stringify({ syncOpen: sync, after400: later }));
+process.exit(0);

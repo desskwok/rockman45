@@ -1,0 +1,12 @@
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: ReferenceError: opponent is not defined
+    at Object.setMetFireMs (http://localhost:8000/:5066:35)
+    at <anonymous>:1:90
+    at <anonymous>:1:114
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/_moveA_probe.mjs:28:1
+
+Node.js v24.13.0

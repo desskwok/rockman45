@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
+<iframe id="f" src="fx-gallery.html" style="width:1200px;height:900px;border:0"></iframe>
+<pre id="out">pending</pre>
+<script>
+const f=document.getElementById('f');
+f.onload=()=>{setTimeout(()=>{
+  const w=f.contentWindow,d=f.contentDocument;
+  const out=[];
+  ['spark','slash','charge','chargeup','heal','shield','dmgnum'].forEach(k=>{
+    const c=d.querySelector('.card[data-k="'+k+'"]');
+    const st=c.querySelector('.stage');
+    const img=st.querySelector('img.hero');
+    const g=w.eval('geom')(st,img);
+    const p=w.eval('ep')(st,st.querySelector('.navi.enemy')?st.querySelector('.navi.enemy').style.left.replace('%',''):74,16);
+    out.push(k+' stage='+st.clientWidth+'x'+st.clientHeight+' hero='+[img.offsetLeft,img.offsetTop,img.offsetWidth,img.offsetHeight].join(',')
+      +' vTop='+g.vTop.toFixed(1)+' vBot='+g.vBot.toFixed(1)+' vcx='+g.vcx.toFixed(1)
+      +' muzzle='+g.muzzle.x.toFixed(1)+','+g.muzzle.y.toFixed(1)
+      +' chest='+g.chest.x.toFixed(1)+','+g.chest.y.toFixed(1)
+      +' hit='+g.hit.x.toFixed(1)+','+g.hit.y.toFixed(1)
+      +' foe='+p.x.toFixed(1)+','+p.y.toFixed(1));
+  });
+  document.getElementById('out').textContent='GEO '+out.join(' || ');
+},1500)};
+</script></body></html>

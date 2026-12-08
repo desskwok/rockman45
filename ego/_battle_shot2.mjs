@@ -1,0 +1,30 @@
+// _battle_shot2.mjs —— 戰鬥畫面截圖（1280x900），捕捉彈幕+傷害飄字最生動一刻
+import fs from "node:fs";
+const task = await taskSpace("bshot2-" + Date.now());
+const page = task.page("p1");
+const ev = (s) => page.evaluate("(" + s + ")()");
+const wait = (ms) => page.waitForTimeout(ms);
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+await page.goto("http://localhost:8000/");
+await page.waitForLoadState("domcontentloaded");
+await ev("() => { localStorage.removeItem('rm45save'); }");
+await page.reload();
+await page.waitForLoadState("domcontentloaded");
+await wait(400);
+await ev("() => { __t.setOpp('forte'); }");
+await wait(150);
+await ev("() => { __t.startBattle(); }");
+await wait(500);
+// 連續三槍，行位不同
+await ev("() => { __t.setPos({c:0,r:1},{c:6,r:1}); __t.fireBuster(); }");
+await wait(140);
+await ev("() => { __t.setPos({c:0,r:2},{c:6,r:2}); __t.fireBuster(); }");
+await wait(140);
+await ev("() => { __t.setPos({c:0,r:0},{c:6,r:0}); __t.fireBuster(); }");
+await wait(90);
+const state = await ev(`() => ({ gridExists: !!document.getElementById('grid-wrap'), floating: document.querySelectorAll('[class*=float]').length })`);
+const r = await page.cdp("Page.captureScreenshot", { format: "png" });
+const out = "C:/Users/kwoky/Temp/rockman45/battle_after.png";
+fs.writeFileSync(out, Buffer.from(r.data, "base64"));
+console.log(JSON.stringify({ out, bytes: fs.statSync(out).size, state }));
+process.exit(0);

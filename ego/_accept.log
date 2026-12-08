@@ -1,0 +1,50 @@
+round-06: 13/13 FAIL=[] (9s)
+round-07: 6/6 FAIL=[] (11s)
+round-08: 13/13 FAIL=[] (14s)
+round-09: 13/13 FAIL=[] (62s)
+round-10: 21/21 FAIL=[] (15s)
+round-11: 6/6 FAIL=[] (5s)
+=== FONTS ===
+{
+ "pass": 5,
+ "total": 5,
+ "d": {
+  "name": 0,
+  "zenny": 0,
+  "menu": 0
+ },
+ "R": {
+  "0_font_loaded_net": {
+   "ok": true,
+   "extra": "{\"chakra\":true,\"noto\":true,\"status\":\"loaded\",\"faceTotal\":336,\"faces\":[\"Chakra Petch\",\"Chakra Petch\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\",\"Noto Sans TC\"]}"
+  },
+  "0_font_blocked_net": {
+   "ok": true,
+   "extra": "{\"chakra\":true,\"noto\":true,\"status\":\"loaded\",\"faceTotal\":0,\"faces\":[]}"
+  },
+  "1_hv_name_shift": {
+   "ok": true,
+   "extra": "shift=0px (blocked->loaded)"
+  },
+  "2_hv_zenny_shift": {
+   "ok": true,
+   "extra": "shift=0px"
+  },
+  "3_hv_menu_shift": {
+   "ok": true,
+   "extra": "shift=0px"
+  }
+ }
+}
+=== ICONS ===
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: SyntaxError: Unexpected token '('
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/icon-check.mjs:9:13
+
+Node.js v24.13.0
+=== SHOTS ===
+shots ok

@@ -1,0 +1,48 @@
+F2_RAW {"wantX":512,"wantY":202,"n":18,"before":0,"t0":["translate3d(512px, 202px, 0px)","translate3d(512px, 202px, 0px)","translate3d(512px, 202px, 0px)"],"box":"{\"x\":797.5,\"y\":266.5,\"width\":5,\"height\":5,\"top\":266.5,\"right\":802.5,\"bottom\":271.5,\"left\":797.5}"}
+{
+ "pass": 10,
+ "total": 10,
+ "fails": [],
+ "R": {
+  "0_wide_delta": {
+   "ok": true,
+   "extra": "{\"gw\":484,\"ww\":624,\"cell\":80}"
+  },
+  "1_flash_rel": {
+   "ok": true,
+   "extra": "{\"left\":488,\"top\":178,\"w\":48,\"h\":48,\"wantL\":488,\"wantT\":178,\"cellW\":80,\"cellH\":80,\"oldFormulaL\":416} deltaL=0.00 deltaT=0.00"
+  },
+  "1b_flash_differs_from_old": {
+   "ok": true,
+   "extra": "old=416.0 new=488.0"
+  },
+  "2_spawn_rel": {
+   "ok": true,
+   "extra": "spawnX=512.0 wantX=512.0 spawnY=202.0 wantY=202.0 particles=18"
+  },
+  "3_stack_cap3": {
+   "ok": true,
+   "extra": "tops=[120,102,84,84] deltas=[-18,-18,0]"
+  },
+  "3b_window_reset": {
+   "ok": true,
+   "extra": "after900ms=120 base=120"
+  },
+  "4_state_zero_off": {
+   "ok": true,
+   "extra": "{\"got\":[{\"t\":\"BARRIER!\",\"top\":40},{\"t\":\"SLOW!\",\"top\":40},{\"t\":\"麻痺!\",\"top\":40}],\"dmgTop1\":40,\"dmgTop2\":22,\"stateTopAfterDmg\":40}"
+  },
+  "4b_dmg_still_offsets": {
+   "ok": true,
+   "extra": "dmg1=40 dmg2=22 state=40"
+  },
+  "5_restart_clean": {
+   "ok": true,
+   "extra": "{\"before\":38,\"after\":0,\"inDom\":0}"
+  },
+  "6_spawn_after_restart": {
+   "ok": true,
+   "extra": "{\"n\":18,\"t\":\"translate3d(272px, 122px, 0px)\",\"op\":\"1\"}"
+  }
+ }
+}

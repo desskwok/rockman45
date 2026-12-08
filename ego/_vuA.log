@@ -1,0 +1,75 @@
+{
+ "pass": 17,
+ "total": 17,
+ "R": {
+  "1_sfx_api": {
+   "ok": true,
+   "extra": ""
+  },
+  "2_hit_landed": {
+   "ok": true,
+   "extra": "{\"hp0\":2000,\"hp1\":1990}"
+  },
+  "2_hit_sfx": {
+   "ok": true,
+   "extra": "{\"n0\":0,\"n1\":2}"
+  },
+  "2_hit_shake": {
+   "ok": true,
+   "extra": "\"translate(0.48px, 0.09px)\""
+  },
+  "3_phit": {
+   "ok": true,
+   "extra": "{\"p0\":2,\"p1\":3}"
+  },
+  "4_boom": {
+   "ok": true,
+   "extra": "{\"b0\":3,\"b1\":4,\"over\":\"win\"}"
+  },
+  "5_shake_decay": {
+   "ok": true,
+   "extra": "\"\""
+  },
+  "6_hud_separate": {
+   "ok": true,
+   "extra": ""
+  },
+  "7_fx_added": {
+   "ok": true,
+   "extra": "1"
+  },
+  "7_fx_waapi": {
+   "ok": true,
+   "extra": "{\"n\":1,\"dur\":800}"
+  },
+  "7_fx_float34": {
+   "ok": true,
+   "extra": "\"translate(-50%, calc(-50% - 34px)) scale(1)\""
+  },
+  "7_fx_font": {
+   "ok": true,
+   "extra": "\"19px\""
+  },
+  "7_fx_shadow": {
+   "ok": true,
+   "extra": "\"rgb(255, 218, 122) 0px 0px 8px, rgb(0, 0, 0) 0px 0px 3px\""
+  },
+  "8_fx_removed": {
+   "ok": true,
+   "extra": ""
+  },
+  "9_audio_ctor": {
+   "ok": true,
+   "extra": "{\"ctor\":true}"
+  },
+  "9_gesture_no_throw": {
+   "ok": true,
+   "extra": "{\"fired\":true}"
+  },
+  "10_sfx_total": {
+   "ok": true,
+   "extra": "5"
+  }
+ },
+ "sfxTotal": 5
+}

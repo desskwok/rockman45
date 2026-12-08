@@ -1,0 +1,13 @@
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: TypeError: Cannot read properties of null (reading 'c')
+    at <anonymous>:1:41
+    at <anonymous>:1:54
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async spdProbe (file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:192:15)
+    at async sweep (file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:204:100)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:207:17
+
+Node.js v24.13.0

@@ -1,0 +1,184 @@
+{
+  "shots": [
+    "C:/Users/kwoky/Temp/rockman45/ego/audit_out/view_opp.png",
+    "C:/Users/kwoky/Temp/rockman45/ego/audit_out/view_map.png"
+  ],
+  "elements": {
+    "opp": [
+      {
+        "sel": "#opp-home",
+        "backgroundColor": "rgb(35, 42, 56)",
+        "backgroundImage": "none",
+        "color": "rgb(232, 236, 244)",
+        "boxShadow": "none",
+        "clipPath": "polygon(8px 0px, 100% 0px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0px 100%, 0px 8px)",
+        "fontSize": "14px",
+        "fontFamily": "Arial",
+        "fontWeight": "700",
+        "letterSpacing": "normal",
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(74, 81, 101)",
+        "borderTopLeftRadius": "8px",
+        "paddingTop": "0px",
+        "paddingRight": "14px",
+        "paddingLeft": "14px",
+        "paddingBottom": "0px",
+        "gap": "normal",
+        "minHeight": "40px",
+        "opacity": "1",
+        "rect": [
+          1075,
+          18,
+          49,
+          40
+        ]
+      },
+      {
+        "sel": "#ov-go",
+        "backgroundColor": "rgb(35, 42, 56)",
+        "backgroundImage": "none",
+        "color": "rgb(232, 236, 244)",
+        "boxShadow": "none",
+        "clipPath": "polygon(8px 0px, 100% 0px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0px 100%, 0px 8px)",
+        "fontSize": "14px",
+        "fontFamily": "Arial",
+        "fontWeight": "700",
+        "letterSpacing": "normal",
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(74, 81, 101)",
+        "borderTopLeftRadius": "8px",
+        "paddingTop": "0px",
+        "paddingRight": "14px",
+        "paddingLeft": "14px",
+        "paddingBottom": "0px",
+        "gap": "normal",
+        "minHeight": "40px",
+        "opacity": "1",
+        "rect": [
+          10,
+          269,
+          1180,
+          40
+        ]
+      },
+      {
+        "sel": "#oppview .ov-card",
+        "backgroundColor": "rgb(22, 26, 34)",
+        "backgroundImage": "none",
+        "color": "rgb(215, 220, 230)",
+        "boxShadow": "rgba(255, 217, 74, 0.333) 0px 0px 8px 0px",
+        "clipPath": "none",
+        "fontSize": "16px",
+        "fontFamily": "\"Microsoft JhengHei\", \"PingFang TC\", sans-serif",
+        "fontWeight": "400",
+        "letterSpacing": "normal",
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(255, 217, 74)",
+        "borderTopLeftRadius": "6px",
+        "paddingTop": "9px",
+        "paddingRight": "9px",
+        "paddingLeft": "9px",
+        "paddingBottom": "9px",
+        "gap": "8px",
+        "minHeight": "0px",
+        "opacity": "1",
+        "rect": [
+          10,
+          75,
+          1180,
+          39
+        ]
+      }
+    ],
+    "map": [
+      {
+        "sel": "#mp-home",
+        "backgroundColor": "rgb(35, 42, 56)",
+        "backgroundImage": "none",
+        "color": "rgb(232, 236, 244)",
+        "boxShadow": "none",
+        "clipPath": "polygon(8px 0px, 100% 0px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0px 100%, 0px 8px)",
+        "fontSize": "14px",
+        "fontFamily": "Arial",
+        "fontWeight": "700",
+        "letterSpacing": "normal",
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(74, 81, 101)",
+        "borderTopLeftRadius": "8px",
+        "paddingTop": "0px",
+        "paddingRight": "14px",
+        "paddingLeft": "14px",
+        "paddingBottom": "0px",
+        "gap": "normal",
+        "minHeight": "40px",
+        "opacity": "1",
+        "rect": [
+          1075,
+          18,
+          49,
+          40
+        ]
+      },
+      {
+        "sel": "#mapview .mp-node",
+        "backgroundColor": "rgb(22, 26, 34)",
+        "backgroundImage": "none",
+        "color": "rgb(215, 220, 230)",
+        "boxShadow": "rgba(255, 217, 74, 0.333) 0px 0px 8px 0px",
+        "clipPath": "none",
+        "fontSize": "16px",
+        "fontFamily": "\"Microsoft JhengHei\", \"PingFang TC\", sans-serif",
+        "fontWeight": "400",
+        "letterSpacing": "normal",
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(255, 217, 74)",
+        "borderTopLeftRadius": "6px",
+        "paddingTop": "9px",
+        "paddingRight": "9px",
+        "paddingLeft": "9px",
+        "paddingBottom": "9px",
+        "gap": "8px",
+        "minHeight": "0px",
+        "opacity": "1",
+        "rect": [
+          10,
+          75,
+          1180,
+          90
+        ]
+      },
+      {
+        "sel": "#mapview .mp-go",
+        "backgroundColor": "rgb(31, 75, 143)",
+        "backgroundImage": "none",
+        "color": "rgb(232, 236, 244)",
+        "boxShadow": "none",
+        "clipPath": "none",
+        "fontSize": "15px",
+        "fontFamily": "Arial",
+        "fontWeight": "700",
+        "letterSpacing": "normal",
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(74, 81, 101)",
+        "borderTopLeftRadius": "8px",
+        "paddingTop": "0px",
+        "paddingRight": "0px",
+        "paddingLeft": "0px",
+        "paddingBottom": "0px",
+        "gap": "normal",
+        "minHeight": "42px",
+        "opacity": "1",
+        "rect": [
+          20,
+          113,
+          1160,
+          42
+        ]
+      },
+      {
+        "sel": "#mapview .mp-choice",
+        "missing": true
+      }
+    ]
+  }
+}

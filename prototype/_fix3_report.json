@@ -1,0 +1,151 @@
+{
+  "task": "拆檔工具鏈 critic3 修 6 項（3 high + 3 med）＋負向自證＋安全網",
+  "date": "2026-12-06",
+  "fixes": [
+    {
+      "id": "C3-01",
+      "檔": "prototype/build.py",
+      "行號範圍": "225-249",
+      "what": "原子寫入：先寫 build/index.html.tmp（flush+fsync）→ 讀回 sha 驗證 → 三方 gate 過先 os.replace；任何 fail 清 tmp、exit 1，正式 build/index.html 原封不動。--check 全程唔寫正式檔。",
+      "evidence": "NEG1：改 src 1 byte 後 python build.py exit=1、build/index.html sha 仍 bf8339c2…0582e、build/ 只剩 build.log+index.html（無 .tmp）。正常 build：[build] gate=OK 已原子寫入。"
+    },
+    {
+      "id": "C3-02",
+      "檔": "ego/verify_shas.mjs（新增，1-52 行）",
+      "行號範圍": "1-52",
+      "what": "新驗證檔：讀 sha(build/index.html)、sha(index.html)、fetch(server root) 三方比對，全一致 exit 0 否則 exit 1 並印三個 sha。5 支 mjs 斷言零改動。次序記錄寫入 ego/_h_order.log：D0 → verify_shas → 5 支 check → audit。",
+      "evidence": "正常：VERIFY_SHAS=OK exit=0（三 sha 全 bf8339c2…）。NEG3：--root-url http://localhost:8017/（隔離目錄改 1 byte）→ exit=1、server sha=ce1399ac…、VERIFY_SHAS=MISMATCH。"
+    },
+    {
+      "id": "C3-03",
+      "檔": "prototype/build.py",
+      "行號範圍": "174-188, 204-232",
+      "what": "D0 改即時三方比對：sha(build 輸出) vs sha(index.html 即時讀) vs sha(server root HTTP fetch)；manifest.orig_sha256 只打印作輔助，不參與 gate。--check 只比對唔寫檔，一致 exit 0。",
+      "evidence": "NEG2：src 改 byte 後把新 sha ce1399ac… 抄入 manifest.orig_sha256，--check 仍 exit=1 gate=MISMATCH（build≠index）。正常 --check exit=0 three_way=True。"
+    },
+    {
+      "id": "C3-05",
+      "檔": "prototype/build.py",
+      "行號範圍": "146-172（+131-142 深度 assert）",
+      "what": "入 build gate：node --check src/game.js、輸出尾 bytes == b'</html>\\r\\n'、bareLF==0、BOM、<script>/<style> 開合 tag 數即時同 index.html 比對（唔用常數）；任何 fail exit≠0 且唔寫檔。",
+      "evidence": "node --check exit=0（ego/_h_node_check.log）；build crlf=4100 bareLF=0 bom=True ends=b'/html>\\r\\n'；tag 數 1/1/1/1 同 index.html 一致。"
+    },
+    {
+      "id": "C3-06",
+      "檔": "prototype/build.py + prototype/build/build.log",
+      "行號範圍": "191-203, 225-249",
+      "what": "每次 build / --check append 一行：ISO 時間戳 | event | cmd | sha_build | sha_index | sha_server | exit，次序可重放。",
+      "evidence": "build.log 現有 7 行，含 NEG1/NEG2 exit=1 及復原 exit=0 全紀錄；ego/_h_order.log 以實際時間戳列出 D0→verify_shas→5 check。"
+    },
+    {
+      "id": "C3-04",
+      "檔": "prototype/build.py + prototype/src/manifest.json",
+      "行號範圍": "build.py 131-142；manifest.json 16/27/38/49/60",
+      "what": "切點深度改為須等於 manifest 該段 brace_depth 欄位（現值全 0，取自實測）；唔再硬編碼 0，將來再拆 game.js 可按實際 IIFE 深度標注。src 內容 bytes 零改動。",
+      "evidence": "manifest 5 段加 brace_depth=0；build 實跑 depth 0 == 0 通過；src/game.js sha 07a9c36d… 同拆檔後原值一致。"
+    }
+  ],
+  "checks": [
+    {
+      "name": "chk-home.mjs",
+      "pass": 15,
+      "total": 15,
+      "exit": 0
+    },
+    {
+      "name": "chk-btn.mjs",
+      "pass": 4,
+      "total": 4,
+      "exit": 0
+    },
+    {
+      "name": "visual-check.mjs",
+      "pass": 11,
+      "total": 11,
+      "exit": 0
+    },
+    {
+      "name": "zz_fixedbar.mjs",
+      "pass": 8,
+      "total": 8,
+      "exit": 0
+    },
+    {
+      "name": "zz_railfit.mjs",
+      "pass": 3,
+      "total": 4,
+      "exit": 1
+    },
+    {
+      "name": "audit_views.mjs + build_audit.py",
+      "pass": 5,
+      "total": 5,
+      "exit": 0,
+      "detail": "count=5 dist={'med':3,'high':1,'low':1} views=8 shots=7"
+    }
+  ],
+  "negative_proofs": [
+    {
+      "scenario": "NEG1 人手改 src/game.js 一個 byte（PLAYER_MAX 1000→9999，同長度）",
+      "expected": "build.py --check exit 1；build 模式 exit 1 且 build/index.html 不被破壞",
+      "actual": "--check exit=1（gate=MISMATCH three_way=False）；build exit=1（gate=FAIL 唔寫正式檔）；build/index.html sha 前後同為 bf8339c2…0582e；無 .tmp 殘留",
+      "restored": "src/game.js 還原 sha 07a9c36d…，--check 回到 exit=0（ego/_h_restore_check.log）"
+    },
+    {
+      "scenario": "NEG2 把新 build sha ce1399ac… 抄入 manifest.orig_sha256（模擬自我認證）",
+      "expected": "仍 exit 1（三方即時比對，唔靠 stored sha）",
+      "actual": "--check exit=1、build exit=1；stored sha 只在 stat 行顯示，gate 用 build/index/server 三方",
+      "restored": "manifest 由備份還原（保留新增 brace_depth 欄位），--check exit=0"
+    },
+    {
+      "scenario": "NEG3 verify_shas 對隔離目錄 server（localhost:8017，index.html 改 1 byte，真 prototype/index.html 零觸碰）",
+      "expected": "exit 1 並印三個 sha",
+      "actual": "exit=1；build=index=bf8339c2…、server=ce1399ac…；VERIFY_SHAS=MISMATCH",
+      "restored": "臨時目錄刪除、8017 server 關閉；prototype/index.html 全程未改"
+    }
+  ],
+  "bom_crlf": {
+    "build_index": {
+      "bom": true,
+      "crlf": 4100,
+      "bare_lf": 0,
+      "bytes": 202714,
+      "ends": "</html>\\r\\n"
+    },
+    "index_html": {
+      "bom": true,
+      "crlf": 4100,
+      "bare_lf": 0,
+      "bytes": 202714,
+      "ends": "</html>\\r\\n"
+    },
+    "byte_identical": true
+  },
+  "index_sha_unchanged": {
+    "sha": "bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e",
+    "bytes": 202714,
+    "mtime": "2026-12-06 02:51:31.882（未變，早於本次工作）",
+    "bak_layout": "index.html.bak-layout 未觸碰（sha 0973913e…，mtime 01:13:37）"
+  },
+  "logs": [
+    "ego/_h_build.log",
+    "ego/_h_check.log",
+    "ego/_h_verify_shas.log",
+    "ego/_h_order.log",
+    "ego/_h_neg1_check.log",
+    "ego/_h_neg1_build.log",
+    "ego/_h_neg2_check.log",
+    "ego/_h_neg2_build.log",
+    "ego/_h_neg3_verify_shas.log",
+    "ego/_h_restore_check.log",
+    "ego/_h_node_check.log",
+    "ego/_h_chk-home.log",
+    "ego/_h_chk-btn.log",
+    "ego/_h_visual-check.log",
+    "ego/_h_zz_fixedbar.log",
+    "ego/_h_zz_railfit.log",
+    "ego/_h_audit_views.log",
+    "ego/_h_build_audit.log",
+    "prototype/build/build.log"
+  ]
+}

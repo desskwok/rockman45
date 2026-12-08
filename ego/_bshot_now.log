@@ -1,0 +1,41 @@
+{
+ "out": "C:/Users/kwoky/Temp/rockman45/battle_now.png",
+ "bytes": 676889,
+ "info": {
+  "pose": {
+   "src": "http://localhost:8000/assets/poses/player_idle.png",
+   "w": 92.578125,
+   "h": 124,
+   "x": 328,
+   "y": 206,
+   "z": "4",
+   "disp": "block",
+   "vis": "visible",
+   "op": "1",
+   "complete": true,
+   "nw": 896
+  },
+  "navis": [
+   {
+    "i": 11,
+    "cls": "navi enemy",
+    "disp": "block",
+    "x": 807,
+    "y": 182,
+    "w": 60,
+    "h": 61
+   },
+   {
+    "i": 12,
+    "cls": "navi player",
+    "disp": "block",
+    "x": 411,
+    "y": 259,
+    "w": 61,
+    "h": 63
+   }
+  ],
+  "oppName": "Forte",
+  "cells": 18
+ }
+}

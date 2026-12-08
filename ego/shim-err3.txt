@@ -1,0 +1,27 @@
+[error] {
+ "pass": 4,
+ "total": 4,
+ "results": [
+  {
+   "n": "A_q1自動接有base",
+   "ok": true,
+   "x": "{\"active\":[\"q1\"],\"done\":[],\"bases\":{\"q1\":{\"wins\":0,\"events\":0,\"bosses\":0,\"mapcleared\":0}},\"wins\":0}"
+  },
+  {
+   "n": "B_接取快照",
+   "ok": true,
+   "x": "{\"b0\":{\"prog\":\"0 / 3\",\"btn\":\"接取\",\"dis\":false},\"acc\":true,\"b1\":{\"active\":[\"q1\",\"q2\"],\"done\":[],\"bases\":{\"q1\":{\"wins\":0,\"events\":0,\"bosses\":0,\"mapcleared\":0},\"q2\":{\"wins\":3,\"events\":0,\"bosses\":0,\"mapcleared\":0}},\"wins\":3},\"b1r\":{\"prog\":\"0 / 3\",\"btn\":\"領獎\",\"dis\":true}}"
+  },
+  {
+   "n": "C_升進度至領獎",
+   "ok": true,
+   "x": "{\"c1\":{\"prog\":\"1 / 3\",\"btn\":\"領獎\",\"dis\":true},\"c2\":{\"prog\":\"3 / 3\",\"btn\":\"領獎\",\"dis\":false},\"cl\":true,\"active\":[\"q1\"],\"done\":[\"q2\"],\"c3r\":{\"prog\":\"已領取\",\"btn\":\"\",\"dis\":null}}"
+  },
+  {
+   "n": "D_舊檔無base唔crash",
+   "ok": true,
+   "x": "{\"crash\":\"\",\"dq\":{\"active\":[\"q1\"],\"done\":[],\"bases\":{},\"wins\":2},\"drow\":{\"prog\":\"1 / 1\",\"btn\":\"領獎\",\"dis\":false}}"
+  }
+ ]
+}
+

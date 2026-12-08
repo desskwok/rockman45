@@ -1,0 +1,41 @@
+$ git add .
+  rc=128
+  [err] warning: in the working copy of 'PROGRESS.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_charge_unify.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_charge_unify_v2.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_enemy_movestyle.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_fx_install.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_muzzle_anchor.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the 
+$ git diff --cached --name-only
+  rc=0
+  .gitignore
+[1] staged = 2
+$ git diff --cached --name-only
+  rc=0
+  .gitignore
+[2] ✅ 冇版權物/垃圾（1 檔）
+$ git branch -M main
+  rc=0
+$ git commit -m "Initial commit: rockman45 prototype + acceptance tools"
+  rc=0
+  [main (root-commit) 4c1a5a1] Initial commit: rockman45 prototype + acceptance tools
+   1 file changed, 31 insertions(+)
+   create mode 100644 .gitignore
+$ git remote get-url origin
+  rc=2
+  [err] error: No such remote 'origin'
+$ gh repo create rockman45 --public --source . --remote origin
+  rc=0
+  https://github.com/desskwok/rockman45
+$ git push -u origin main
+  rc=0
+  branch 'main' set up to track 'origin/main'.
+  [err] To https://github.com/desskwok/rockman45.git
+   * [new branch]      main -> main
+$ gh api -X POST repos/desskwok/rockman45/pages -f source[branch]=main -f source[path]=/
+  rc=0
+  {"url":"https://api.github.com/repos/desskwok/rockman45/pages","status":null,"cname":null,"custom_404":false,"html_url":"https://desskwok.github.io/rockman45/","build_type":"legacy","source":{"branch":"main","path":"/"},"public":true,"protected_domain_state":null,"pending_domain_unverified_at":null,"https_enforced":true}
+
+[7] Pages URL : https://desskwok.github.io/rockman45/
+[7] 直達 game : https://desskwok.github.io/rockman45/prototype/

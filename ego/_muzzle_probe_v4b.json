@@ -1,0 +1,180 @@
+{
+ "label": "v4b",
+ "truth": {
+  "W": 896,
+  "H": 1200,
+  "lastCol": 895,
+  "nx": 1,
+  "ymin": 186,
+  "ymax": 512,
+  "colCount": 192
+ },
+ "cols": [
+  {
+   "c": 0,
+   "projX": 161,
+   "projY": 77.25,
+   "tx": 161.12,
+   "tyMid": 77.32,
+   "dx": -0.12,
+   "dyMid": -0.07,
+   "cellCx": 114.84,
+   "cellCy": 125.22,
+   "poseW": 92.58,
+   "poseH": 124,
+   "cls": "proj buster"
+  },
+  {
+   "c": 1,
+   "err": "no new proj"
+  },
+  {
+   "c": 1,
+   "projX": 239.78,
+   "projY": 77.25,
+   "tx": 239.9,
+   "tyMid": 77.32,
+   "dx": -0.12,
+   "dyMid": -0.07,
+   "cellCx": 193.62,
+   "cellCy": 125.22,
+   "poseW": 92.58,
+   "poseH": 124,
+   "cls": "proj buster"
+  },
+  {
+   "c": 2,
+   "err": "no new proj"
+  },
+  {
+   "c": 2,
+   "projX": 318.58,
+   "projY": 77.25,
+   "tx": 318.7,
+   "tyMid": 77.32,
+   "dx": -0.12,
+   "dyMid": -0.07,
+   "cellCx": 272.41,
+   "cellCy": 125.22,
+   "poseW": 92.58,
+   "poseH": 124,
+   "cls": "proj buster"
+  },
+  {
+   "c": 3,
+   "err": "no new proj"
+  },
+  {
+   "c": 3,
+   "projX": 397.75,
+   "projY": 77.25,
+   "tx": 397.87,
+   "tyMid": 77.32,
+   "dx": -0.12,
+   "dyMid": -0.07,
+   "cellCx": 351.59,
+   "cellCy": 125.22,
+   "poseW": 92.58,
+   "poseH": 124,
+   "cls": "proj buster"
+  },
+  {
+   "c": 4,
+   "err": "no new proj"
+  },
+  {
+   "c": 4,
+   "projX": 476.55,
+   "projY": 77.25,
+   "tx": 476.66,
+   "tyMid": 77.32,
+   "dx": -0.12,
+   "dyMid": -0.07,
+   "cellCx": 430.38,
+   "cellCy": 125.22,
+   "poseW": 92.58,
+   "poseH": 124,
+   "cls": "proj buster"
+  },
+  {
+   "c": 5,
+   "err": "no new proj"
+  },
+  {
+   "c": 5,
+   "projX": 555.33,
+   "projY": 77.25,
+   "tx": 555.45,
+   "tyMid": 77.32,
+   "dx": -0.12,
+   "dyMid": -0.07,
+   "cellCx": 509.16,
+   "cellCy": 125.22,
+   "poseW": 92.58,
+   "poseH": 124,
+   "cls": "proj buster"
+  }
+ ],
+ "flight": [
+  {
+   "err": "no proj"
+  },
+  {
+   "err": "no proj"
+  }
+ ],
+ "dmg": {
+  "styleTop": 103.2,
+  "rectCy": 82.67,
+  "poseCy": 103.2,
+  "cellCy": 125.22,
+  "runs": [
+   {
+    "styleTop": 103.203,
+    "styleLeft": 193.625,
+    "text": "-7",
+    "rectCy": 79.56038665771484,
+    "poseCy": 103.20311737060547,
+    "cellCy": 125.21522521972656
+   },
+   {
+    "styleTop": 103.203,
+    "styleLeft": 193.625,
+    "text": "-7",
+    "rectCy": 82.6728515625,
+    "poseCy": 103.203125,
+    "cellCy": 125.2152328491211
+   },
+   {
+    "styleTop": 103.203,
+    "styleLeft": 193.625,
+    "text": "-7",
+    "rectCy": 82.67051696777344,
+    "poseCy": 103.203125,
+    "cellCy": 125.21522521972656
+   }
+  ]
+ },
+ "death": {
+  "styleTop": 103.2,
+  "rectCy": 90.2,
+  "poseCy": 103.2,
+  "runs": [
+   {
+    "styleTop": 103.203,
+    "rectCy": 90.203125,
+    "poseCy": 103.203125
+   },
+   {
+    "styleTop": 103.203,
+    "rectCy": 90.20311737060547,
+    "poseCy": 103.20312881469727
+   },
+   {
+    "styleTop": 103.203,
+    "rectCy": 90.203125,
+    "poseCy": 103.20312881469727
+   }
+  ]
+ }
+}

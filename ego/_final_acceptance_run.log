@@ -1,0 +1,33 @@
+### FINAL FULL RUN 2026-12-07T13:32:41+08:00
+=== chk_visual_v1 ===
+=== chk-btn ===
+=== chk-home ===
+=== visual-check ===
+ "pass": 11,
+ "total": 11,
+=== zz_fixedbar ===
+=== zz_railfit ===
+ "pass": 4,
+ "total": 4,
+=== run4 ===
+round-06: PARSE FAIL no pass/total bytes=482 tail='   at <anonymous>:1:329\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-06.mjs:81:18\n\nNode.js v24.13.0\n'
+round-07: PARSE FAIL no pass/total bytes=459 tail='    at <anonymous>:1:94\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-07.mjs:24:15\n\nNode.js v24.13.0\n'
+round-08: 13/13 FAIL=[] (16s)
+round-09: 13/13 FAIL=[] (67s)
+round-10: 21/21 FAIL=[] (17s)
+round-11: 6/6 FAIL=[] (6s)
+=== rt ===
+WRITES []
+ "pass": 39,
+ "total": 39,
+=== build ===
+[sha] build=02d7797a6aa5015878343ccfb94f40ab456282c7b51b2f389c6d1b5423de769f
+[sha] index=02d7797a6aa5015878343ccfb94f40ab456282c7b51b2f389c6d1b5423de769f
+[sha] server=02d7797a6aa5015878343ccfb94f40ab456282c7b51b2f389c6d1b5423de769f (http=http://localhost:8000/ bytes=240596)
+[stat] bytes=240596 crlf=4809 bareLF=0 bom=True orig_sha256(stored)=02d7797a6aa5015878343ccfb94f40ab456282c7b51b2f389c6d1b5423de769f
+[check] gate=OK three_way=True
+=== http ===
+240596 C:\Users\kwoky\AppData\Local/Temp/served_final.html
+02d7797a6aa5015878343ccfb94f40ab456282c7b51b2f389c6d1b5423de769f *index.html
+\02d7797a6aa5015878343ccfb94f40ab456282c7b51b2f389c6d1b5423de769f *C:\\Users\\kwoky\\AppData\\Local/Temp/served_final.html
+### DONE

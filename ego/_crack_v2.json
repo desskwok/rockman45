@@ -1,0 +1,100 @@
+{
+ "stateKeys": {
+  "keys": [
+   "battle",
+   "home",
+   "p",
+   "e",
+   "gauge",
+   "hand",
+   "deck",
+   "gameOver",
+   "projs",
+   "burns",
+   "shield",
+   "chargeReady"
+  ],
+  "battle": true,
+  "home": false,
+  "p": {
+   "c": 0,
+   "r": 1,
+   "hp": 1000
+  },
+  "e": {
+   "c": 5,
+   "r": 1,
+   "hp": 800,
+   "maxHp": 800,
+   "defId": "met"
+  },
+  "gauge": 0,
+  "hand": [
+   "cannon",
+   "cannon",
+   "cannon",
+   "cannon",
+   "cannon"
+  ],
+  "deck": 31,
+  "gameOver": null,
+  "projs": 0,
+  "burns": 0,
+  "shield": false,
+  "chargeReady": false
+ },
+ "charged": {
+  "projs": [
+   "proj buster"
+  ],
+  "own": [
+   {
+    "cls": "proj buster",
+    "x": 312.73,
+    "y": 77.25,
+    "w": 12
+   }
+  ],
+  "mflash": null,
+  "bolt": null,
+  "poseMuzzle": {
+   "x": 161.02,
+   "y": 77.26
+  }
+ },
+ "hitTiming": {
+  "hp0": 790,
+  "enemyCx": 351.59,
+  "enemyLeft": 312,
+  "enemyRight": 391.18,
+  "cell": 79.18,
+  "hitVisual": {
+   "cx": 399.75,
+   "cy": 77.25,
+   "t": 649
+  },
+  "overshootRight": 8.57,
+  "samples": [
+   {
+    "cx": 356.31,
+    "cy": 77.25,
+    "t": 581
+   },
+   {
+    "cx": 378.05,
+    "cy": 77.25,
+    "t": 605
+   },
+   {
+    "cx": 388.89,
+    "cy": 77.25,
+    "t": 626
+   },
+   {
+    "cx": 399.75,
+    "cy": 77.25,
+    "t": 649
+   }
+  ]
+ }
+}

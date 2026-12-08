@@ -1,0 +1,11 @@
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: TypeError: __t.retreatVisible is not a function
+    at <anonymous>:3:21
+    at <anonymous>:4:3
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/_rt_test_old.mjs:18:11
+
+Node.js v24.13.0

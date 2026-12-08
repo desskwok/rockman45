@@ -1,0 +1,59 @@
+=== [1] node --check ===
+
+--- node --check (rc=0) ---
+
+=== [2] 改動驗證（followFn 接線 + kickShake 剩餘 call site） ===
+  fxStep followFn 每幀追蹤           count=1 OK
+  fxChargeEmit 有 followFn        count=1 OK
+  打中敵人唔再震（1166）                  count=1 OK
+  屏障被擊唔再震（1180）                  count=1 OK
+  玩家被擊唔再震（1187）                  count=1 OK
+
+  kickShake 剩餘 call site：
+    L607   function kickShake(v) { if (v > shakeAmt) shakeAmt = v; }
+    L1162  kickShake(_nw >= 4 ? 7 : 4);
+    L1167  if (enemy.hp <= 0) { sfx("boom"); kickShake(isBossFight() ? 14 : 10); }
+    L1194  kickShake(14);
+
+  chargeStart 設值位（行為 probe 要用）：
+    L14    var booms = [], chargeStart = 0, pauseAt = 0;
+    L1722  if (!_auto || useCharged) chargeStart = Date.now();
+    L1723  else chargeStart = Math.min(Date.now(), chargeStart + AUTO_CHARGE_TAX);
+    L1955  chargeStart = Date.now();
+    L2095  chipUntil = 0; busterUntil = 0; chargeStart = 0;
+    L2661  chipUntil = 0; busterUntil = 0; chargeStart = 0;
+    L2679  chipUntil = 0; busterUntil = 0; chargeStart = 0;
+
+=== [3] rebuild + build ===
+
+--- _rebuild (rc=0) ---
+  wrote index.html 274619 da603f697717e96c
+
+--- build (rc=0) ---
+  [sha] build=da603f697717e96c399850dea559b34ac822b8103795fe6f1f9494a53e628fbd
+  [sha] index=da603f697717e96c399850dea559b34ac822b8103795fe6f1f9494a53e628fbd
+  [sha] server=da603f697717e96c399850dea559b34ac822b8103795fe6f1f9494a53e628fbd (http=http://localhost:8000/ bytes=274619)
+  [stat] bytes=274619 crlf=5357 bareLF=0 bom=True orig_sha256(stored)=da603f697717e96c399850dea559b34ac822b8103795fe6f1f9494a53e628fbd
+  [build] gate=OK 已原子寫入 build/index.html
+
+=== [4] 三份產物 + server ===
+  src/game.js                  203090 bytes  moveStyle=15 followFn=3  sha16=f9ce163e0d430773
+  prototype/index.html         274619 bytes  moveStyle=15 followFn=3  sha16=da603f697717e96c
+  build/index.html             274619 bytes  moveStyle=15 followFn=3  sha16=da603f697717e96c
+  curl localhost:8000          274619 bytes  moveStyle=15 followFn=3  sha16=da603f697717e96c
+
+=== [5] run4（72 目標） ===
+  round-06: 13/13 FAIL=[] (13s)
+  round-07: 5/6 FAIL=['2_充能提示'] (13s)
+      "ok": false,
+  round-08: PARSE FAIL no pass/total bytes=458 tail='\n    at <anonymous>:1:26\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/ro
+  round-09: PARSE FAIL no pass/total bytes=458 tail='\n    at <anonymous>:1:26\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/ro
+  round-10: 21/21 FAIL=[] (25s)
+  round-11: PARSE FAIL no pass/total bytes=460 tail='   at <anonymous>:1:541\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/roun
+  RUN4_RC=0
+
+=== [6] chk_visual_v1 ===
+  NO SUMMARY
+  red: ['pose_dom_idle']
+
+FXFIX_DONE

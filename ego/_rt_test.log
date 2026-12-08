@@ -1,0 +1,347 @@
+[
+ {
+  "n": "A1 未開仗按鈕隱藏",
+  "p": true,
+  "x": {
+   "vis": false,
+   "tb": 4,
+   "txt": "撤退",
+   "modal": false
+  }
+ },
+ {
+  "n": "A2 touchbar 4 粒（含撤退）",
+  "p": true,
+  "x": 4
+ },
+ {
+  "n": "A3 按鈕文字＝撤退",
+  "p": true,
+  "x": "撤退"
+ },
+ {
+  "n": "A4 未開仗無確認框",
+  "p": true,
+  "x": false
+ },
+ {
+  "n": "B1 開仗見到撤退掣",
+  "p": true,
+  "x": {
+   "vis": true,
+   "w": 51,
+   "h": 56,
+   "cx": 354,
+   "cy": 744,
+   "vw": 390,
+   "vh": 780,
+   "dis": "block"
+  }
+ },
+ {
+  "n": "B2 掣細粒（<=80x<=70）",
+  "p": true,
+  "x": [
+   51,
+   56
+  ]
+ },
+ {
+  "n": "B3 掣喺右下角",
+  "p": true,
+  "x": [
+   354,
+   744,
+   390,
+   780
+  ]
+ },
+ {
+  "n": "C1 撳掣彈確認框",
+  "p": true,
+  "x": {
+   "open": true,
+   "show": true,
+   "aria": "false",
+   "msg": "撤退即結束呢場？唔計勝",
+   "ok": "確定撤退",
+   "cancel": "繼續作戰",
+   "pe": "none"
+  }
+ },
+ {
+  "n": "C2 文案＝撤退即結束呢場？唔計勝",
+  "p": true,
+  "x": "撤退即結束呢場？唔計勝"
+ },
+ {
+  "n": "C3 確認框擋住 touchbar",
+  "p": true,
+  "x": "none"
+ },
+ {
+  "n": "C4 開框期間戰鬥凍結（HP 不變）",
+  "p": true,
+  "x": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "n": "C5 開框期間無新彈",
+  "p": true,
+  "x": 0
+ },
+ {
+  "n": "D1 取消→框收、戰鬥繼續",
+  "p": true,
+  "x": {
+   "o": false,
+   "b": true,
+   "m": false,
+   "pe": "auto"
+  }
+ },
+ {
+  "n": "E1 Esc＝取消",
+  "p": true,
+  "x": {
+   "o": false,
+   "b": true
+  }
+ },
+ {
+  "n": "F1 確定→離開戰鬥",
+  "p": true,
+  "x": {
+   "b": false,
+   "home": true,
+   "vis": false,
+   "m": false,
+   "ov": false,
+   "pn": 0,
+   "residue": 0,
+   "tbar": "none",
+   "open": false
+  }
+ },
+ {
+  "n": "F2 確定→返主頁",
+  "p": true,
+  "x": {
+   "b": false,
+   "home": true,
+   "vis": false,
+   "m": false,
+   "ov": false,
+   "pn": 0,
+   "residue": 0,
+   "tbar": "none",
+   "open": false
+  }
+ },
+ {
+  "n": "F3 主頁見唔到撤退掣",
+  "p": true,
+  "x": {
+   "b": false,
+   "home": true,
+   "vis": false,
+   "m": false,
+   "ov": false,
+   "pn": 0,
+   "residue": 0,
+   "tbar": "none",
+   "open": false
+  }
+ },
+ {
+  "n": "F4 無殘留確認框／結算框",
+  "p": true,
+  "x": {
+   "b": false,
+   "home": true,
+   "vis": false,
+   "m": false,
+   "ov": false,
+   "pn": 0,
+   "residue": 0,
+   "tbar": "none",
+   "open": false
+  }
+ },
+ {
+  "n": "F5 無殘留彈／粒子",
+  "p": true,
+  "x": [
+   0,
+   0
+  ]
+ },
+ {
+  "n": "F6 touchbar 收埋",
+  "p": true,
+  "x": "none"
+ },
+ {
+  "n": "F7 撤退零存檔寫入（唔獎唔罰）",
+  "p": true,
+  "x": [
+   1002,
+   1002
+  ]
+ },
+ {
+  "n": "G1 撤退唔加勝場",
+  "p": true,
+  "x": [
+   0,
+   0
+  ]
+ },
+ {
+  "n": "H1 勝利照出結算",
+  "p": true,
+  "x": [
+   true,
+   "win"
+  ]
+ },
+ {
+  "n": "H2 勝利計勝場 +1",
+  "p": true,
+  "x": [
+   0,
+   1
+  ]
+ },
+ {
+  "n": "H3 勝利有下一個對手",
+  "p": true,
+  "x": "block"
+ },
+ {
+  "n": "H4 結算時撤退掣隱藏",
+  "p": true,
+  "x": false
+ },
+ {
+  "n": "I1 比賽開到仗",
+  "p": true,
+  "x": {
+   "j": true,
+   "l": true,
+   "b": true,
+   "act": true,
+   "ta": true
+  }
+ },
+ {
+  "n": "I2 比賽撤退→返主頁",
+  "p": true,
+  "x": {
+   "b": false,
+   "home": true,
+   "act": false,
+   "ta": true,
+   "vis": false,
+   "wins": 1
+  }
+ },
+ {
+  "n": "I3 比賽撤退無 runtime dangling（tourneyMatch 清）",
+  "p": true,
+  "x": false
+ },
+ {
+  "n": "I4 比賽 active 保留（同輸咗一樣可再戰）",
+  "p": true,
+  "x": true
+ },
+ {
+  "n": "I5 比賽撤退唔加勝場",
+  "p": true,
+  "x": [
+   1,
+   1
+  ]
+ },
+ {
+  "n": "I6 撤退後可以再戰同一場",
+  "p": true,
+  "x": [
+   true,
+   {
+    "b": true,
+    "act": true
+   }
+  ]
+ },
+ {
+  "n": "I7 撤退後再打贏照晉級",
+  "p": true,
+  "x": {
+   "act": false,
+   "ta": true,
+   "ov": true
+  }
+ },
+ {
+  "n": "J1 地圖節點開到仗",
+  "p": true,
+  "x": {
+   "b": true
+  }
+ },
+ {
+  "n": "J2 地圖仗撤退→主頁",
+  "p": true,
+  "x": [
+   false,
+   true
+  ]
+ },
+ {
+  "n": "J3 地圖進度不前進（current 不變）",
+  "p": true,
+  "x": [
+   "n1",
+   "n1"
+  ]
+ },
+ {
+  "n": "J4 地圖 cleared 不變",
+  "p": true,
+  "x": [
+   [],
+   []
+  ]
+ },
+ {
+  "n": "K1 非戰鬥再撤退安全（idempotent）",
+  "p": true,
+  "x": {
+   "r1": {
+    "battle": false,
+    "home": true,
+    "open": false
+   },
+   "r2": {
+    "battle": false,
+    "home": true,
+    "open": false
+   },
+   "b": false
+  }
+ },
+ {
+  "n": "K2 撤退後 0.9s 無殘留彈／粒子",
+  "p": true,
+  "x": {
+   "pn": 0,
+   "residue": 0
+  }
+ }
+]

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>砲口標定工具</title>
+<style>
+:root{--bg:#0b0f1a;--card:#141b2e;--line:#26314f;--txt:#e7ecf7;--dim:#8fa0c4;--acc:#ffd94a;--red:#ff5a6a;--ok:#51d18b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,"PingFang HK","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:50;background:rgba(11,15,26,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px;flex:none}
+h1{margin:0;font-size:17px;letter-spacing:.5px}
+h1 small{color:var(--dim);font-weight:400;font-size:12px;margin-left:6px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+label.lb{font-size:13px;color:var(--dim)}
+input[type=text]{font:inherit;font-size:16px;background:#0e1424;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;width:170px;outline:none}
+input[type=text]:focus{border-color:var(--acc)}
+select{font:inherit;font-size:14px;background:#0e1424;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 8px;outline:none;min-height:46px}
+select:focus{border-color:var(--acc)}
+button{font:inherit;border:0;border-radius:10px;padding:12px 18px;background:#27324f;color:var(--txt);cursor:pointer;font-size:15px;font-weight:600;min-height:46px}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+button.go{background:var(--acc);color:#241c00;font-weight:800}
+button.ghost{background:#1a2338;border:1px solid var(--line)}
+main{flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+#drop{flex:1;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--line);border-radius:14px;background:#0e1424;color:var(--dim);text-align:center;padding:22px;cursor:pointer;transition:border-color .15s,background .15s}
+#drop.hot{border-color:var(--acc);background:#151d33;color:var(--txt)}
+#drop b{color:var(--txt);font-size:16px}
+#drop .sm{font-size:12.5px}
+#stage{flex:1;min-height:200px;display:flex;align-items:center;justify-content:center;overflow:auto;background:
+  linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/32px 32px,
+  #0a0e18;border:1px solid var(--line);border-radius:14px;padding:10px}
+#wrap{position:relative;display:none;line-height:0;cursor:crosshair;touch-action:manipulation}
+#pic{display:block;user-select:none;-webkit-user-drag:none;image-rendering:auto;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+#cross{position:absolute;width:0;height:0;pointer-events:none;display:none;z-index:3}
+#cross::before,#cross::after{content:"";position:absolute;background:var(--acc);box-shadow:0 0 4px #000,0 0 9px rgba(255,217,74,.9)}
+#cross::before{left:-1px;top:-42px;width:2px;height:84px}
+#cross::after{top:-1px;left:-42px;height:2px;width:84px}
+#cross i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 0 8px rgba(255,217,74,.8)}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline;font-size:14px}
+.readout .k{color:var(--dim);white-space:nowrap}
+.readout .v{font-family:ui-monospace,Consolas,monospace;font-size:15px}
+#muzzleOut{color:var(--acc);font-weight:800;font-size:20px;font-family:ui-monospace,Consolas,monospace}
+#pxOut{color:var(--dim);font-size:12.5px}
+textarea{width:100%;min-height:110px;background:#0e1424;border:1px solid var(--line);border-radius:10px;color:var(--txt);font:13px/1.6 ui-monospace,Consolas,monospace;padding:10px;resize:vertical;outline:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1d2740;border:1px solid var(--line);color:var(--txt);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.bad{border-color:var(--red);color:#ffd0d5}
+#toast.good{border-color:var(--ok)}
+#hint{font-size:12.5px;color:var(--dim);margin-top:8px;min-height:18px}
+#hint.bad{color:#ffb3bb}
+@media(max-width:640px){
+  h1{font-size:15.5px}
+  main{padding:8px;gap:8px}
+  .card{padding:10px}
+  input[type=text]{width:110px}
+  button{padding:12px 14px}
+  #muzzleOut{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>砲口標定工具 <small>點圖上砲口 → 出座標 → 寫入 characters.json</small></h1>
+  <div class="bar">
+    <label class="lb" for="chSel">角色</label>
+    <select id="chSel" title="遊戲已有角色（讀自 src/characters.json）">
+      <option value="player" selected>player</option>
+    </select>
+    <input id="chNew" type="text" placeholder="新角色名" spellcheck="false" autocomplete="off" style="display:none" aria-label="新角色名">
+    <button id="btnPick" class="ghost" type="button">選圖片</button>
+    <select id="zoom" title="縮放（放得越大，點得越準）">
+      <option value="fit" selected>適合畫面</option>
+      <option value="1">100%</option>
+      <option value="2">200%</option>
+    </select>
+    <button id="btnCopy" class="ghost" type="button" disabled>複製 JSON</button>
+    <button id="btnSave" class="go" type="button" disabled>儲存到 characters.json</button>
+    <input id="file" type="file" accept="image/png,image/webp,image/jpeg" hidden>
+  </div>
+</header>
+
+<main>
+  <div id="drop" tabindex="0" role="button" aria-label="選擇或拖入角色圖片">
+    <b>選擇角色 PNG</b>
+    <div class="sm">按一下揀檔，或者直接拖張圖入嚟</div>
+  </div>
+
+  <div id="stage">
+    <div id="wrap">
+      <img id="pic" alt="角色圖">
+      <div id="cross"><i></i></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="readout">
+      <span class="k">muzzle</span><span class="v" id="muzzleOut">—</span>
+      <span class="k">原始像素</span><span class="v" id="pxOut">—</span>
+      <span class="k">圖片</span><span class="v" id="imgOut">—</span>
+    </div>
+    <div id="hint">未載入圖片。</div>
+  </div>
+
+  <div class="card">
+    <div class="readout" style="margin-bottom:8px"><span class="k">JSON 片段</span><span class="v" id="jsonOut" style="word-break:break-all;color:#cfe0ff">—</span></div>
+    <textarea id="jsonArea" readonly spellcheck="false" placeholder="載入圖片並點砲口後，呢度會顯示 JSON。"></textarea>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = { name:"player", imgName:"", muzzle:null, nw:0, nh:0, url:null };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var drop = $("drop"), stage = $("stage"), wrap = $("wrap"), pic = $("pic"), cross = $("cross");
+  var fileInput = $("file"), chSel = $("chSel"), chNew = $("chNew"), zoomSel = $("zoom");
+  var muzzleOut = $("muzzleOut"), pxOut = $("pxOut"), imgOut = $("imgOut"), hint = $("hint");
+  var jsonOut = $("jsonOut"), jsonArea = $("jsonArea");
+  var btnPick = $("btnPick"), btnCopy = $("btnCopy"), btnSave = $("btnSave");
+  var toastEl = $("toast"), toastTimer = 0;
+
+  function round4(v){ return Math.round(v * 10000) / 10000; }
+  function fmt4(v){ return (Math.round(v * 10000) / 10000).toFixed(4); }
+
+  function toast(msg, kind){
+    toastEl.textContent = msg;
+    toastEl.className = "on" + (kind ? " " + kind : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.className = ""; }, 3200);
+  }
+
+  function buildEntry(){
+    return { img: state.imgName, muzzle: [state.muzzle[0], state.muzzle[1]] };
+  }
+  function buildSnippet(){
+    var o = {};
+    o[state.name] = buildEntry();
+    return JSON.stringify(o, null, 2);
+  }
+
+  function placeCross(){
+    if(!state.muzzle) return;
+    cross.style.left = (state.muzzle[0] * 100) + "%";
+    cross.style.top  = (state.muzzle[1] * 100) + "%";
+    cross.style.display = "block";
+  }
+
+  function fit(){
+    if(!state.nw) return;
+    var maxW = Math.max(80, stage.clientWidth - 22);
+    var maxH = Math.max(80, stage.clientHeight - 22);
+    var mode = zoomSel ? zoomSel.value : "fit";
+    var s;
+    if(mode === "1" || mode === "2"){
+      s = Number(mode);   // 以原始像素為基準放大，放大後可用 stage 滾動
+    }else{
+      s = Math.min(maxW / state.nw, maxH / state.nh, 1);  // 適合畫面：唔放大，避免模糊
+    }
+    if(!isFinite(s) || s <= 0) s = 1;
+    pic.style.width  = Math.round(state.nw * s) + "px";
+    pic.style.height = Math.round(state.nh * s) + "px";
+    snapPixels();
+  }
+
+  // 像素對齊：把圖面左/上邊界對到整數像素。置中時會出 .875px 呢種偏移，
+  // 令「點落去嘅位置」同顯示百分比差少少。用 transform 逐次收斂（版面會分幾次 reflow）。
+  var snapDx = 0, snapDy = 0;
+  function snapPixels(){
+    snapDx = 0; snapDy = 0;
+    for(var i = 0; i < 4; i++){
+      var r = pic.getBoundingClientRect();
+      if(!r.width) return;
+      var dx = Math.round(r.left) - r.left;
+      var dy = Math.round(r.top) - r.top;
+      if(Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) break;
+      snapDx += dx; snapDy += dy;
+      wrap.style.transform = "translate(" + snapDx.toFixed(3) + "px," + snapDy.toFixed(3) + "px)";
+    }
+  }
+
+  function render(){
+    var has = !!(state.muzzle && state.nw);
+    btnCopy.disabled = !has;
+    btnSave.disabled = !has;
+    if(!has){
+      muzzleOut.textContent = "—";
+      pxOut.textContent = "—";
+      jsonOut.textContent = "—";
+      jsonArea.value = "";
+      return;
+    }
+    var m = state.muzzle;
+    muzzleOut.textContent = "[" + fmt4(m[0]) + ", " + fmt4(m[1]) + "]";
+    pxOut.textContent = "x=" + Math.round(m[0] * state.nw) + " / " + state.nw +
+                        "　y=" + Math.round(m[1] * state.nh) + " / " + state.nh + " px";
+    var snip = buildSnippet();
+    jsonOut.textContent = JSON.stringify(JSON.parse(snip)[state.name]);
+    jsonArea.value = snip;
+  }
+
+  function setImage(url, name, w, h){
+    if(state.url) { try { URL.revokeObjectURL(state.url); } catch(e){} }
+    state.url = url; state.imgName = name || "character.png";
+    state.nw = w; state.nh = h; state.muzzle = null;
+    pic.src = url;
+    pic.style.width = w + "px"; pic.style.height = h + "px";
+    drop.style.display = "none";
+    wrap.style.display = "inline-block";
+    imgOut.textContent = state.imgName + " (" + w + "×" + h + " 原始像素)";
+    hint.className = "";
+    hint.textContent = "";
+    fit();
+    placeCross();
+    cross.style.display = "none";
+    render();
+    // 版面喺頭一兩格 frame 仲會微調（隱藏拖放區、算高度），再 fit 一次令像素對齊落定
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ fit(); }); });
+  }
+
+  function loadFile(file){
+    if(!file) return;
+    if(!/^image\//.test(file.type || "")){
+      toast("唔係圖片檔：" + (file.name || ""), "bad");
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    var probe = new Image();
+    probe.onload = function(){
+      setImage(url, file.name, probe.naturalWidth, probe.naturalHeight);
+      hint.textContent = "圖片已載入（" + file.name + "）。喺圖上面點一下砲口位置。";
+    };
+    probe.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast("圖片讀取失敗，請試 PNG / WebP / JPG。", "bad");
+    };
+    probe.src = url;
+  }
+
+  // ---- 選檔 / 拖放 ----
+  btnPick.addEventListener("click", function(){ fileInput.click(); });
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  drop.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener("change", function(){
+    if(fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
+    fileInput.value = "";
+  });
+
+  var dragDepth = 0;
+  window.addEventListener("dragenter", function(e){
+    e.preventDefault(); dragDepth++; drop.classList.add("hot");
+  });
+  window.addEventListener("dragover", function(e){ e.preventDefault(); });
+  window.addEventListener("dragleave", function(e){
+    if(e.target === document.documentElement || e.target === document.body) dragDepth = 0;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if(!dragDepth) drop.classList.remove("hot");
+  });
+  window.addEventListener("drop", function(e){
+    e.preventDefault();
+    dragDepth = 0; drop.classList.remove("hot");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadFile(f);
+  });
+
+  // ---- 點圖定砲口（座標一律用顯示中圖片嘅 rect 換算百分比）----
+  function onClickAt(clientX, clientY){
+    if(!state.nw) return;
+    var r = pic.getBoundingClientRect();
+    if(!r.width || !r.height) return;
+    var x = (clientX - r.left) / r.width;
+    var y = (clientY - r.top) / r.height;
+    if(x < 0 || x > 1 || y < 0 || y > 1) return;   // 點喺圖外 → 不理
+    state.muzzle = [round4(x), round4(y)];
+    placeCross();
+    render();
+    hint.textContent = "砲口已標定。可以再點第二下改位；滿意就按「複製 JSON」或「儲存到 characters.json」。";
+  }
+  wrap.addEventListener("click", function(e){ onClickAt(e.clientX, e.clientY); });
+
+  // ---- 角色選擇：讀 src/characters.json 列出遊戲已有角色；揀中即自動載入該角色立繪 ----
+  var charsDb = {};
+  function applyRole(name){
+    state.name = name || "player";
+    if(state.nw){ render(); } else { jsonOut.textContent = "—"; }
+  }
+  function loadRoleImage(name){
+    var entry = charsDb[name] || {};
+    if(!entry.img){ return; } // 冇圖（敵人色塊）→ 維持現有圖，只改名
+    var url = "../assets/poses/" + entry.img;
+    var probe = new Image();
+    probe.onload = function(){
+      setImage(url, entry.img, probe.naturalWidth, probe.naturalHeight);
+      if(Array.isArray(entry.muzzle)){ // 顯示現有錨點，方便微調
+        state.muzzle = [entry.muzzle[0], entry.muzzle[1]];
+        placeCross(); render();
+      }
+      hint.textContent = "已載入 " + name + "（" + entry.img + "）。喺圖上面點一下砲口位置。";
+    };
+    probe.onerror = function(){ toast("載唔到圖：" + url, "bad"); };
+    probe.src = url;
+  }
+  chSel.addEventListener("change", function(){
+    var v = chSel.value;
+    if(v === "__new__"){ chNew.style.display = ""; chNew.focus(); return; }
+    chNew.style.display = "none";
+    applyRole(v);
+    loadRoleImage(v);
+  });
+  chNew.addEventListener("input", function(){
+    var v = chNew.value.trim();
+    if(v){ applyRole(v); }
+  });
+  // 初始化：填角色列表（fetch 失敗維持靜態 player option，唔阻住手動用）
+  fetch("../src/characters.json", { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if(!j) return;
+      charsDb = j;
+      chSel.innerHTML = ""; // 清走靜態預載 option，避免角色重複
+      var first = Object.keys(j)[0];
+      // 保留「＋新角色」作最後一項
+      var optNew = document.createElement("option");
+      optNew.value = "__new__"; optNew.textContent = "＋新角色";
+      Object.keys(j).forEach(function(k){
+        var o = document.createElement("option");
+        o.value = k;
+        o.textContent = k + (j[k].img ? "（" + j[k].img + "）" : "");
+        chSel.appendChild(o);
+      });
+      chSel.appendChild(optNew);
+      if(first){ chSel.value = first; chSel.dispatchEvent(new Event("change")); }
+    })
+    .catch(function(){ chSel.appendChild(document.createElement("option")).value = "__new__"; });
+
+  // ---- 複製 ----
+  function copyText(text){
+    return new Promise(function(res){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ res(true); }, function(){ res(false); });
+      } else { res(false); }
+    }).then(function(ok){
+      if(ok) return true;
+      try{
+        jsonArea.removeAttribute("readonly");
+        jsonArea.select();
+        var done = document.execCommand("copy");
+        jsonArea.setAttribute("readonly","");
+        return !!done;
+      }catch(e){ return false; }
+    });
+  }
+
+  btnCopy.addEventListener("click", function(){
+    if(!state.muzzle){ toast("請先點砲口。", "bad"); return; }
+    copyText(buildSnippet()).then(function(ok){
+      toast(ok ? "已複製 JSON ✓" : "複製失敗，請手動揀下面文字框內容（Ctrl+C）。", ok ? "good" : "bad");
+      if(!ok){ jsonArea.focus(); jsonArea.select(); }
+    });
+  });
+
+  // ---- 儲存到 characters.json（File System Access API）----
+  function isPickerOK(){
+    return (typeof window.showSaveFilePicker === "function");
+  }
+
+  function mergeInto(existing, name, entry){
+    var out = (existing && typeof existing === "object" && !Array.isArray(existing)) ? existing : {};
+    out[name] = entry;   // 只加/更新當前角色，其餘原封不動
+    return out;
+  }
+
+  async function saveToFile(){
+    if(!state.muzzle){ toast("請先點砲口。", "bad"); return; }
+    var snippet = buildSnippet();
+    var entry = buildEntry();
+
+    if(!isPickerOK()){
+      // 後備：非 Chrome / 非安全 context → 顯示 JSON，叫主人自己貼
+      jsonArea.focus(); jsonArea.select();
+      copyText(snippet);
+      hint.className = "bad";
+      hint.textContent = "呢個瀏覽器唔支援「直接寫檔」（File System Access API 只喺 Chrome / Edge 嘅 localhost 或 https 先有）。已幫你複製 JSON，請自行貼入 prototype/src/characters.json。";
+      jsonOut.scrollIntoView({ behavior:"smooth", block:"center" });
+      toast("此瀏覽器唔支援直接寫檔：JSON 已複製，請手動貼入 characters.json。", "bad");
+      return;
+    }
+
+    var handle;
+    try{
+      handle = await window.showSaveFilePicker({
+        suggestedName: "characters.json",
+        types: [{ description: "JSON 角色設定", accept: { "application/json": [".json"] } }]
+      });
+    }catch(err){
+      if(err && err.name === "AbortError"){ toast("已取消，冇寫入。"); return; }
+      toast("開檔揀位失敗：" + (err && err.message ? err.message : err), "bad");
+      return;
+    }
+
+    // 讀現有內容（新檔會 NotFoundError → 當空白）
+    var existing = {};
+    try{
+      var f = await handle.getFile();
+      var txt = await f.text();
+      if(txt && txt.trim()){
+        try{
+          existing = JSON.parse(txt);
+        }catch(pe){
+          toast("現有檔案唔係合法 JSON，為免覆蓋，已中止。", "bad");
+          hint.className = "bad";
+          hint.textContent = "揀錯檔？characters.json 內容解析失敗：" + (pe && pe.message ? pe.message : pe);
+          return;
+        }
+      }
+    }catch(err){
+      if(!(err && err.name === "NotFoundError")){
+        toast("讀現有檔案失敗：" + (err && err.message ? err.message : err), "bad");
+        return;
+      }
+    }
+
+    var merged = mergeInto(existing, state.name, entry);
+    var outText = JSON.stringify(merged, null, 2) + "\n";
+    try{
+      var w = await handle.createWritable();
+      await w.write(outText);
+      await w.close();
+    }catch(err){
+      toast("寫入失敗：" + (err && err.message ? err.message : err), "bad");
+      return;
+    }
+
+    jsonOut.textContent = JSON.stringify(merged[state.name]);
+    jsonArea.value = outText;
+    hint.className = "";
+    hint.textContent = "已寫入 " + state.name + "（" + state.imgName + "），其他角色原封不動。";
+    toast("已儲存到 " + (handle.name || "characters.json") + " ✓（角色：" + state.name + "）", "good");
+    return outText;
+  }
+  btnSave.addEventListener("click", function(){ saveToFile().catch(function(e){ toast("錯誤：" + e.message, "bad"); }); });
+
+  // ---- 視窗縮放：重新 fit，十字用百分比會自動跟 ----
+  var rt = 0;
+  window.addEventListener("resize", function(){
+    clearTimeout(rt);
+    rt = setTimeout(function(){ fit(); }, 80);
+  });
+
+  zoomSel.addEventListener("change", function(){
+    fit();
+    if(state.muzzle){
+      // 放大後把十字捲入視窗中間
+      var cx = wrap.offsetLeft + state.muzzle[0] * pic.width;
+      var cy = wrap.offsetTop  + state.muzzle[1] * pic.height;
+      stage.scrollLeft = cx - stage.clientWidth / 2;
+      stage.scrollTop  = cy - stage.clientHeight / 2;
+    }
+  });
+
+  // ---- 測試掛勾（唔影響正常操作）----
+  window.__cal = {
+    state: state,
+    getMuzzle: function(){ return state.muzzle ? state.muzzle.slice() : null; },
+    getEntry: function(){ return state.muzzle ? buildEntry() : null; },
+    getSnippet: function(){ return state.muzzle ? buildSnippet() : null; },
+    getName: function(){ return state.name; },
+    setImage: setImage,
+    mergeInto: mergeInto,
+    saveToFile: saveToFile
+  };
+})();
+</script>
+</body>
+</html>

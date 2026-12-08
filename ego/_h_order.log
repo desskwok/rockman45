@@ -1,0 +1,18 @@
+# Verification order — critic3 fix3 (2026-12-06)
+# 來源：prototype/build/build.log 時間戳 + ego/_h_*.log mtime（實跑記錄，非自述）
+03:21:31  D0-a  python build.py            exit=0  sha_build=sha_index=sha_server=bf8339c2…0582e
+03:21:32  D0-b  python build.py --check    exit=0  three_way=True
+03:21:35  GATE  node ego/verify_shas.mjs   exit=0  VERIFY_SHAS=OK
+03:21:48  NEG1  src/game.js 1 byte 改 → --check exit=1 / build exit=1，build/index.html sha 不變
+03:21:54  NEG2  manifest.orig_sha256 抄新 sha → --check exit=1（三方比對唔靠 stored sha）
+03:21:59  RESTORE 還原 src+manifest → --check exit=0
+03:22:21  NEG3  verify_shas --root-url :8017（隔離目錄，改 1 byte）exit=1
+03:22:33  D1-1  chk-home.mjs       exit=0  15/15
+03:22:35  D1-2  chk-btn.mjs        exit=0  4/4
+03:22:37  D1-3  visual-check.mjs   exit=0  11/11
+03:22:39  D1-4  zz_fixedbar.mjs    exit=0  8/8
+03:22:42  D1-5  zz_railfit.mjs     exit=1  3/4（brief 預期）
+03:23:41  D1-6  audit_views.mjs    exit=0
+03:23:41  D1-7  build_audit.py     exit=0  count=5 dist={'med':3,'high':1,'low':1} views=8
+03:23:50  D1-8  node --check src/game.js exit=0
+# 次序：D0（build 原子寫入＋三方 sha）→ verify_shas gate → 5 支 check → audit

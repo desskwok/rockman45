@@ -1,0 +1,14 @@
+{
+ "before": {
+  "txt": "返回比賽",
+  "tvOpen": false,
+  "homeHidden": "block"
+ },
+ "after": {
+  "tvOpen": true,
+  "battleOpen": "noel",
+  "homeDisplay": "none",
+  "txt": "返回比賽",
+  "save": "{\"v\":1,\"created\":1796487289835,\"updated\":1796487290598,\"profile\":{\"name\":\"Rock\"},\"collection\":{\"owned\":{\"cannon\":5,\"wide\":5,\"bomb\":5,\"recover\":5,\"widesword\":4,\"spread\":4,\"homing\":4,\"barrier\":4},\"deck\""
+ }
+}

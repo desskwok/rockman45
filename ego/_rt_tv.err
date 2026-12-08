@@ -1,0 +1,11 @@
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: ReferenceError: __t is not defined
+    at <anonymous>:1:14
+    at <anonymous>:1:122
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/_rt_tv.mjs:15:11
+
+Node.js v24.13.0

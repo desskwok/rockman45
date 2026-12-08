@@ -1,0 +1,32 @@
+// _battle_shot3.mjs —— 同排對射：子彈飛行中 + 傷害飄字同框
+import fs from "node:fs";
+const task = await taskSpace("bshot3-" + Date.now());
+const page = task.page("p1");
+const ev = (s) => page.evaluate("(" + s + ")()");
+const wait = (ms) => page.waitForTimeout(ms);
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+await page.goto("http://localhost:8000/");
+await page.waitForLoadState("domcontentloaded");
+await ev("() => { localStorage.removeItem('rm45save'); }");
+await page.reload();
+await page.waitForLoadState("domcontentloaded");
+await wait(400);
+await ev("() => { __t.setOpp('forte'); }");
+await wait(150);
+await ev("() => { __t.startBattle(); }");
+await wait(500);
+const s0 = await ev("() => JSON.stringify(__t.state())");
+// 同排對齊：player r1、enemy 同排
+await ev("() => { __t.setPos({c:0,r:1},{c:7,r:1}); }");
+await wait(80);
+await ev("() => { __t.fireBuster(); }");
+await wait(380);
+const mid = await ev("() => JSON.stringify(__t.state())");
+await ev("() => { __t.fireBuster(); }");
+await wait(70);
+const r = await page.cdp("Page.captureScreenshot", { format: "png" });
+const out = "C:/Users/kwoky/Temp/rockman45/battle_after.png";
+fs.writeFileSync(out, Buffer.from(r.data, "base64"));
+const s1 = await ev("() => JSON.stringify(__t.state())");
+console.log(JSON.stringify({ out, bytes: fs.statSync(out).size, before: s0, afterFirstHit: mid, atShot: s1 }));
+process.exit(0);

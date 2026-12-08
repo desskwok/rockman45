@@ -1,0 +1,66 @@
+{
+ "pass": 11,
+ "total": 11,
+ "checks": {
+  "1_scanline_static_overlay": true,
+  "2_cut_12px_card": true,
+  "3_cut_8px_btn": true,
+  "4_cut_8px_deckRow": true,
+  "5_cut_8px_shared_hpblock": true,
+  "6_glow_card_shadow": true,
+  "7_glow_badge_shadow": true,
+  "8_no_new_keyframes": true,
+  "9_deck_navi_avatar": true,
+  "10_deck_chip_icon": true,
+  "11_fonts_loaded": true
+ },
+ "res": {
+  "scanline": {
+   "exists": true,
+   "hasRepeating": true,
+   "hasVignette": true,
+   "pointer": "none",
+   "animCount": 0
+  },
+  "cut": {
+   "card": "polygon(12px 0px, 100% 0px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0px 100%, 0px 12px)",
+   "cardOk": true,
+   "btn": "polygon(8px 0px, 100% 0px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0px 100%, 0px 8px)",
+   "btnOk": true,
+   "hpBlock": "polygon(8px 0px, 100% 0px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0px 100%, 0px 8px)",
+   "hpBlockOk": true,
+   "deckRow": "polygon(8px 0px, 100% 0px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0px 100%, 0px 8px)",
+   "deckRowOk": true
+  },
+  "glow": {
+   "cardShadow": "rgba(40, 224, 255, 0.22) 0px 0px 20px 0px, rgba(0, 0, 0, 0.45) 0px 12px 30px 0px, rgba(20, 60, 110, 0.28) 0px 0px 34px 0",
+   "cardShadowOk": true,
+   "badgeShadow": "rgba(40, 224, 255, 0.18) 0px 0px 10px 0px, rgba(160, 235, 255, 0.22) 0px 1px 0px 0px inset",
+   "badgeShadowOk": true,
+   "cardAnimName": "none",
+   "deckNavi": true,
+   "deckNaviImg": true,
+   "chipIcon": "\"\""
+  },
+  "keyframes": {
+   "count": 6,
+   "names": [
+    "chgPulse",
+    "hv-scanline",
+    "hv-streammove",
+    "hv-sweep",
+    "hv-blink",
+    "hv-charge"
+   ]
+  },
+  "fonts": {
+   "chakra": true,
+   "loaded": 12
+  },
+  "deckUi": {
+   "opened": true,
+   "open": true,
+   "rowCount": 8
+  }
+ }
+}

@@ -1,0 +1,8 @@
+seg0 (22s): ERROR: 'NoneType' object has no attribute 'strip'
+seg1 (24s): ERROR: 'NoneType' object has no attribute 'strip'
+seg2 (15s): 雜訊。
+seg3 (9s): 整張圖睇落都係花碼雜訊，冇可辨認嘅角色、地圖、UI 或日文字。
+seg4 (18s): 雜訊
+seg5 (8s): 雜訊。
+seg6 (10s): 呢張圖全數係隨機雜訊，搵唔到任何可辨認嘅圖案、角色、地圖、UI 或日文字。
+seg7 (20s): 呢張盲拆圖大部分係雜訊，但在 Y 位置由頂數落約四分之一至三分之一處，有一段橫向複雜紋理，疑似地圖或背景圖案，不過整體多數係花碼。

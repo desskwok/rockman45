@@ -1,0 +1,16 @@
+import fs from "node:fs";
+const task = await taskSpace("rt-probe7-" + Date.now());
+const page = task.page("p1");
+const ev = (s) => page.evaluate("(" + s + ")()");
+const wait = (ms) => page.waitForTimeout(ms);
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
+await page.goto("http://localhost:8000/");
+await page.waitForLoadState("domcontentloaded"); await wait(400);
+await ev("() => localStorage.removeItem('rm45save')");
+await page.reload(); await wait(600);
+const r = await ev(`() => { var s1 = JSON.parse(localStorage.getItem('rm45save')); return { keys: Object.keys(s1), tour: s1.tournament, reg: s1.collection && s1.collection.regular, q: s1.progress.quests, up: s1.updated }; }`);
+console.log("boot " + JSON.stringify(r));
+await wait(500);
+const r2 = await ev(`() => { var s1 = JSON.parse(localStorage.getItem('rm45save')); return { up: s1.updated }; }`);
+console.log("after " + JSON.stringify(r2));
+task.finish({ keep: "all" });

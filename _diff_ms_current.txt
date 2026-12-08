@@ -1,0 +1,209 @@
+--- game.js.bak-movestyle-20261209	2026-12-09 00:43:04.917474400 +0800
++++ game.js	2026-12-09 03:13:31.379312500 +0800
+@@ -20,18 +20,18 @@
+   // P8 D：12 對手＝2 保留（met/quick）＋8 新＋2 升級（guts/shadow）；skillFx 驅動行為、skill＝顯示標籤
+   // tourneyOnly＝只經比賽路線出場，唔入自由對戰清單（保持舊四卡 UI 不變）
+   var OPPONENTS = [
+-    { id: "met", name: "Met", color: "#ff4d5e", hp: 800, moveMs: 900, fireMs: 1800, pushRate: 0.2, aim: "random", dmg: 10, skill: "", skillFx: "" },
+-    { id: "guts", name: "GutsMan", color: "#ff9c40", hp: 1400, moveMs: 1100, fireMs: 2000, pushRate: 0.35, aim: "playerRow", dmg: 16, skill: "前壓猛", skillFx: "hammer" },
+-    { id: "quick", name: "QuickMan", color: "#4da3ff", hp: 1000, moveMs: 500, fireMs: 1000, pushRate: 0.1, aim: "random", dmg: 8, skill: "快", skillFx: "" },
+-    { id: "shadow", name: "ShadowMan", color: "#a06bff", hp: 1200, moveMs: 700, fireMs: 1400, pushRate: 0.3, aim: "playerRow", dmg: 14, skill: "隱身", skillFx: "invisible" },
+-    { id: "fire", name: "FireMan", color: "#ff6a00", hp: 1100, moveMs: 900, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "大火柱", skillFx: "bigshot", tourneyOnly: true },
+-    { id: "aqua", name: "AquaMan", color: "#1e88e5", hp: 1200, moveMs: 1000, fireMs: 1700, pushRate: 0.5, aim: "playerRow", dmg: 14, skill: "強推", skillFx: "push", tourneyOnly: true },
+-    { id: "wood", name: "WoodMan", color: "#2e7d32", hp: 1300, moveMs: 1300, fireMs: 2000, pushRate: 0.3, aim: "random", dmg: 10, skill: "種子", skillFx: "seed", tourneyOnly: true },
+-    { id: "elec", name: "ElecMan", color: "#fdd835", hp: 1100, moveMs: 900, fireMs: 1400, pushRate: 0.2, aim: "random", dmg: 10, skill: "麻痺", skillFx: "stun", tourneyOnly: true },
+-    { id: "ice", name: "IceMan", color: "#81d4fa", hp: 1200, moveMs: 900, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "冰緩", skillFx: "slow", tourneyOnly: true },
+-    { id: "star", name: "StarMan", color: "#ffd700", hp: 1000, moveMs: 800, fireMs: 1200, pushRate: 0.2, aim: "random", dmg: 10, skill: "隕石", skillFx: "meteor", tourneyOnly: true },
+-    { id: "wind", name: "WindMan", color: "#26c6da", hp: 1200, moveMs: 1000, fireMs: 1500, pushRate: 0.4, aim: "playerRow", dmg: 12, skill: "吸風", skillFx: "vacuum", tourneyOnly: true },
+-    { id: "forte", name: "Forte", color: "#b71c1c", hp: 2000, moveMs: 800, fireMs: 1800, pushRate: 0.3, aim: "playerRow", dmg: 16, skill: "黑暗彈幕", skillFx: "darkness", tourneyOnly: true }
++    { id: "met", name: "Met", color: "#ff4d5e", hp: 800, moveMs: 900, fireMs: 1800, pushRate: 0.2, aim: "random", dmg: 10, skill: "", skillFx: "", moveStyle: "turtle" },
++    { id: "guts", name: "GutsMan", color: "#ff9c40", hp: 1400, moveMs: 1100, fireMs: 2000, pushRate: 0.35, aim: "playerRow", dmg: 16, skill: "前壓猛", skillFx: "hammer", moveStyle: "rush" },
++    { id: "quick", name: "QuickMan", color: "#4da3ff", hp: 1000, moveMs: 500, fireMs: 1000, pushRate: 0.1, aim: "random", dmg: 8, skill: "快", skillFx: "", moveStyle: "rhythm" },
++    { id: "shadow", name: "ShadowMan", color: "#a06bff", hp: 1200, moveMs: 700, fireMs: 1400, pushRate: 0.3, aim: "playerRow", dmg: 14, skill: "隱身", skillFx: "invisible", moveStyle: "rush" },
++    { id: "fire", name: "FireMan", color: "#ff6a00", hp: 1100, moveMs: 900, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "大火柱", skillFx: "bigshot", moveStyle: "rhythm", tourneyOnly: true },
++    { id: "aqua", name: "AquaMan", color: "#1e88e5", hp: 1200, moveMs: 1000, fireMs: 1700, pushRate: 0.5, aim: "playerRow", dmg: 14, skill: "強推", skillFx: "push", moveStyle: "rush", tourneyOnly: true },
++    { id: "wood", name: "WoodMan", color: "#2e7d32", hp: 1300, moveMs: 1300, fireMs: 2000, pushRate: 0.3, aim: "random", dmg: 10, skill: "種子", skillFx: "seed", moveStyle: "turtle", tourneyOnly: true },
++    { id: "elec", name: "ElecMan", color: "#fdd835", hp: 1100, moveMs: 900, fireMs: 1400, pushRate: 0.2, aim: "random", dmg: 10, skill: "麻痺", skillFx: "stun", moveStyle: "turtle", tourneyOnly: true },
++    { id: "ice", name: "IceMan", color: "#81d4fa", hp: 1200, moveMs: 900, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "冰緩", skillFx: "slow", moveStyle: "turtle", tourneyOnly: true },
++    { id: "star", name: "StarMan", color: "#ffd700", hp: 1000, moveMs: 800, fireMs: 1200, pushRate: 0.2, aim: "random", dmg: 10, skill: "隕石", skillFx: "meteor", moveStyle: "rhythm", tourneyOnly: true },
++    { id: "wind", name: "WindMan", color: "#26c6da", hp: 1200, moveMs: 1000, fireMs: 1500, pushRate: 0.4, aim: "playerRow", dmg: 12, skill: "吸風", skillFx: "vacuum", moveStyle: "rush", tourneyOnly: true },
++    { id: "forte", name: "Forte", color: "#b71c1c", hp: 2000, moveMs: 800, fireMs: 1800, pushRate: 0.3, aim: "playerRow", dmg: 16, skill: "黑暗彈幕", skillFx: "darkness", moveStyle: "rush", tourneyOnly: true }
+   ];
+ 
+   // P8 比賽路線（固定序、逐場解鎖）：12 對手全落路線；won 存 oppId
+@@ -856,6 +856,7 @@
+         any = true;
+         var x, y, op, sc = q.s0 + (q.s1 - q.s0) * t, rot = q.rot || 0;
+         if (q.collect) {
++          if (q.followFn) { var _f = q.followFn(); if (_f) { q.tx = _f.x; q.ty = _f.y; } } // 終點每幀追目標（角色移動唔甩粒子）
+           var e = t * t; // 加速入中心
+           x = q.sx + (q.tx - q.sx) * e;
+           y = q.sy + (q.ty - q.sy) * e;
+@@ -996,6 +997,7 @@
+       sx: q.x + Math.cos(a) * rad, sy: _cy + Math.sin(a) * rad,
+       tx: q.x + Math.cos(a) * s.w * 0.12, ty: _cy + Math.sin(a) * s.w * 0.12,
+       life: 700 + Math.random() * 260, s0: 0.7, s1: 0.35,
++      followFn: function () { if (!player) return null; var _q = cellXY(player.c, player.r); return { x: _q.x, y: _q.y + playerFxDY() }; },
+       style: "width:" + sz.toFixed(1) + "px;height:" + sz.toFixed(1) + "px;background:radial-gradient(circle,#fff 0%,#7ef9ff 45%,rgba(60,200,255,0) 100%);box-shadow:0 0 8px #35d6ff"
+     });
+   }
+@@ -1163,7 +1165,7 @@
+     }
+     fx("-" + dmg, enemy.c, enemy.r, "#ffda7a");
+     if (enemy.hp <= 0) { sfx("boom"); kickShake(isBossFight() ? 14 : 10); }
+-    else { sfx("hit"); kickShake(8); }
++    else { sfx("hit"); }
+     enemyWhiteFlash();                                    // 批 B：敵人受擊白閃
+     spawnRing(enemy.c, enemy.r);                         // FX5: 衝擊波
+     spawnSpark(enemy.c, enemy.r);                        // FX pack：命中火花（18 光條＋碎片）
+@@ -1177,14 +1179,14 @@
+     if (player.shield) {
+       player.shield = false;
+       fx("BARRIER!", player.c, player.r, "#6ec1ff");
+-      sfx("shield"); kickShake(8);
++      sfx("shield");
+       glogEv("hurtP", { dmg: 0, absorbed: dmg, hp: player.hp, blocked: true, pRow: player.r, eRow: enemy.r, pC: player.c, eC: enemy.c });
+       render();
+       return;
+     }
+     player.hp = Math.max(0, player.hp - dmg);
+     fx("-" + dmg, player.c, player.r, "#ffda7a", playerFxDY());
+-    sfx("phit"); kickShake(8);
++    sfx("phit");
+     poseHit();
+     playerHitVignette();                                  // 批 B：玩家受擊紅暈
+     if (player.hp <= 0 && enemy.hp > 0) {                 // 批 C：玩家死亡爆炸（spawnBreak 已內含 fxBoomCore，唔好再 call）
+@@ -1532,24 +1534,36 @@
+     return list;
+   }
+ 
+-  // A 走位升級：候選格威脅 —— 敵彈向左飛，hit帶 c ∈ [cc-0.47, cc+0.62]（照 stepProjs 敵彈判定）
+-  // 回傳 horizon 秒內最早入帶時刻；冇威脅 = Infinity。只計 side==="e"（自己嘅彈唔算威脅）
+-  function moveThreat(cc, rr, horizon) {
++  // A 走位升級：候選格威脅（敵我雙向）
++  //   side==="e"：敵彈向左飛，hit帶 c ∈ [cc-0.47, cc+0.62]（照 stepProjs 敵彈判定）—— 原公式一字不動
++  //   side==="p"：玩家彈向右飛（dir=+1、速度 ×PLAYER_PROJ_MUL），鏡像入帶 cc-0.47、出帶 cc+0.62
++  // 回傳 horizon 秒內最早入帶時刻；冇威脅 = Infinity。
++  function moveThreatSide(cc, rr, horizon, side) {
+     var best = Infinity, i, p, v, tIn, tOut;
+     for (i = 0; i < projs.length; i++) {
+       p = projs[i];
+-      if (p.side !== "e" || p.r !== rr) continue;
++      if (p.side !== side || p.r !== rr) continue;
+       v = PROJ_SPEED * (p.spd || 1);
++      if (side === "p") v *= PLAYER_PROJ_MUL;
+       if (v <= 0) continue;
+-      tIn = (p.c - (cc + 0.62)) / v;
++      if (side === "p") {
++        // 對齊 stepProjs 真實判定：玩家彈 p.c+0.15>=enemy.c+0.5 且 p.c-0.15<=enemy.c+1
++        // → 命中帶＝[cc+0.35, cc+1.15]（唔係 brief 寫嘅 [cc-0.47,cc+0.62]，嗰個係敵彈帶）
++        tIn = ((cc + 0.35) - p.c) / v;   // 由左邊入帶
++        tOut = ((cc + 1.15) - p.c) / v;  // 由右邊出帶
++      } else {
++        tIn = (p.c - (cc + 0.62)) / v;   // 由右邊入帶（敵彈向左）
++        tOut = (p.c - (cc - 0.47)) / v;
++      }
+       if (tIn > horizon) continue;
+-      tOut = (p.c - (cc - 0.47)) / v;
+       if (tOut < 0) continue; // 已飛過
+       if (tIn < 0) tIn = 0;
+       if (tIn < best) best = tIn;
+     }
+     return best;
+   }
++  // 舊入口封裝（玩家側 call site 全部照舊 → 行為零變化）
++  function moveThreat(cc, rr, horizon) { return moveThreatSide(cc, rr, horizon, "e"); }
+ 
+   var holdTicks = 0; // A：對行持槍企穩計數（挑刺 P1 修）
+ 
+@@ -1614,17 +1628,64 @@
+     render();
+   }
+ 
++  // 敵方走位性格（brief v2）：共用 moveThreatSide 框架，按 style 換評分權重
++  //   rush   ：前壓權重高、避彈敏感度低（ETA < 0.4s 先避）
++  //   turtle ：避彈敏感度高（ETA < 1.2s 即避）、候選格偏好 c 大（唔好再向前）
++  // dirs 由 enemyAI 提供（已含 baseline pushRate 前壓格）；回傳選中格或 null
++  function enemyPick(dirs, style) {
++    if (!dirs || !dirs.length) return null;
++    var horizon = (style === "turtle") ? 1.2 : 0.4;
++    var i, safe = [], bestEta = -1, late = [];
++    for (i = 0; i < dirs.length; i++) {
++      dirs[i].eta = moveThreatSide(dirs[i].c, dirs[i].r, horizon, "p");
++      if (dirs[i].eta === Infinity) safe.push(dirs[i]);
++    }
++    if (safe.length) {
++      if (style === "turtle") { // 保持距離：偏好 c 大（敵 c 現實上唔會增加，效果＝唔好再向前）
++        var maxC = -1, tsafe = [];
++        for (i = 0; i < safe.length; i++) if (safe[i].c > maxC) maxC = safe[i].c;
++        for (i = 0; i < safe.length; i++) if (safe[i].c === maxC) tsafe.push(safe[i]);
++        safe = tsafe;
++      } else { // rush：前壓優先（偏好 c 細）
++        var minC = 99, rsafe = [];
++        for (i = 0; i < safe.length; i++) if (safe[i].c < minC) minC = safe[i].c;
++        for (i = 0; i < safe.length; i++) if (safe[i].c === minC) rsafe.push(safe[i]);
++        if (Math.random() < 0.7) safe = rsafe; // 70% 揀最前，其餘隨機安全格（保留少少不確定）
++      }
++      return safe[Math.floor(Math.random() * safe.length)];
++    }
++    // 冇安全格 → 揀最遲被撞
++    for (i = 0; i < dirs.length; i++) if (dirs[i].eta > bestEta) bestEta = dirs[i].eta;
++    for (i = 0; i < dirs.length; i++) if (dirs[i].eta === bestEta) late.push(dirs[i]);
++    return late[Math.floor(Math.random() * late.length)];
++  }
++
+   function enemyAI() {
+     if (gameOver) return;
+-    var dirs = [], cand;
+-    if (enemy.r > 0) dirs.push(enemy.r - 1);
+-    if (enemy.r < ROWS - 1) dirs.push(enemy.r + 1);
+-    if (dirs.length) {
+-      cand = dirs[Math.floor(Math.random() * dirs.length)];
+-      enemy.r = cand;
++    if (!enemy || !enemy.def) return; // guard 對稱（挑刺 P3-9 修）：1664 有 guard、本行起要用 enemy.def
++    // 敵方走位冷靜期（round-07 衝突裁決）：開場頭 2500ms 唔走位，只維持現有開火（brief 容許 1500→2500）
++    if (enemy.moveAt && Date.now() < enemy.moveAt) { render(); return; }
++    var style = (enemy && enemy.def && enemy.def.moveStyle) || "rush";
++    // rhythm 節奏型：固定上下來回、固定拍子（interval 已＝moveMs）、唔避彈
++    if (style === "rhythm") {
++      if (!enemy.rhythmDir) enemy.rhythmDir = Math.random() < 0.5 ? -1 : 1;
++      var nr = enemy.r + enemy.rhythmDir;
++      if (nr < 0 || nr >= ROWS) { enemy.rhythmDir = -enemy.rhythmDir; nr = enemy.r + enemy.rhythmDir; }
++      enemy.r = nr;
++      render();
++      return;
+     }
+-    // 前壓（近戰卡先有得中；min c=3，30%/次）
+-    if (enemy.c > 3 && Math.random() < enemy.def.pushRate) enemy.c--;
++    // rush / turtle：候選格池＝上下同行（原隨機郁）
++    var dirs = [];
++    if (enemy.r > 0) dirs.push({ c: enemy.c, r: enemy.r - 1 });
++    if (enemy.r < ROWS - 1) dirs.push({ c: enemy.c, r: enemy.r + 1 });
++    // rush 額外前壓格（brief「額外加分：多郁一步向前」）— 受 2×pushRate 機率，唔好每 tick 必加（否則 2 秒釘死 c=3）
++    if (style === "rush" && enemy.c > 3 && Math.random() < Math.min(1, enemy.def.pushRate * 2)) dirs.push({ c: enemy.c - 1, r: enemy.r });
++    var _cBefore = enemy.c;
++    var pick = enemyPick(dirs, style);
++    if (pick) { enemy.c = pick.c; enemy.r = pick.r; }
++    // baseline 前壓（brief 明文「嗰行保留做 baseline」）：獨立執行、唔經候選格評分 → turtle 都會郁（挑刺 P1-1 修）
++    if (enemy.c === _cBefore && enemy.c > 3 && Math.random() < enemy.def.pushRate) enemy.c--;
+     render();
+   }
+ 
+@@ -1881,7 +1942,7 @@
+     }
+     curMaxHp = maxHpOf(sv); // P6 M14：出戰時更新上限快取（render 唔再 loadGame）
+     player = { c: 0, r: 1, hp: hpVal(sv && sv.progress ? sv.progress.hp : curMaxHp, curMaxHp), shield: false };
+-    enemy = { c: 5, r: 1, hp: oppDef.hp, maxHp: oppDef.hp, def: oppDef, wave: 1 };
++    enemy = { c: 5, r: 1, hp: oppDef.hp, maxHp: oppDef.hp, def: oppDef, wave: 1, moveAt: Date.now() + 2500 };
+     resetSkill(oppDef); // P8 D：每次開戰重置 skillFx 計時
+     document.documentElement.style.setProperty("--e", oppDef.color);
+     document.documentElement.style.setProperty("--e2", oppDef.color);
+@@ -3807,7 +3868,7 @@
+       return OPPONENTS.map(function (o) {
+         return { id: o.id, name: o.name, hp: o.hp, moveMs: o.moveMs, fireMs: o.fireMs,
+           pushRate: o.pushRate, aim: o.aim, dmg: o.dmg, color: o.color,
+-          skill: o.skill || "", skillFx: o.skillFx || "", tourneyOnly: !!o.tourneyOnly };
++          skill: o.skill || "", skillFx: o.skillFx || "", moveStyle: o.moveStyle || "", tourneyOnly: !!o.tourneyOnly };
+       });
+     },
+     tourney: function () {

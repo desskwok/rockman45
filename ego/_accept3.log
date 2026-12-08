@@ -1,0 +1,54 @@
+=== ICONS ===
+{
+ "total": 19,
+ "pass": 19,
+ "bad": [],
+ "missing": [],
+ "homeSvgUse": 10,
+ "icons": [
+  "ic-sword:16x20@4,2",
+  "ic-map:20x16@2,4",
+  "ic-deck:10x18@7,3",
+  "ic-shop:12x18@6,3",
+  "ic-quest:10x19@7,2",
+  "ic-trophy:12x17@6,4",
+  "ic-signal:18x18@3,3",
+  "ic-coin:20x20@2,2",
+  "ic-gem:18x18@3,3",
+  "ic-bolt:14x20@4,2",
+  "ic-shield:16x20@4,2",
+  "ic-wave:20x20@2,2",
+  "ic-star:20x19@2,2",
+  "ic-home:20x18@2,3",
+  "ic-cart:19x19@2,3",
+  "ic-gear:18x18@3,5",
+  "ic-chip:20x20@2,2",
+  "ic-lock:14x20@5,2",
+  "ic-play:15x18@6,3"
+ ]
+}
+=== VISUAL ===
+file:///C:/Users/kwoky/Temp/rockman45/ego/visual-check.mjs:10
+const res = await ev(`() => {
+
+SyntaxError: missing ) after argument list
+    at compileSourceTextModule (node:internal/modules/esm/utils:318:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:111:18)
+    at #translate (node:internal/modules/esm/loader:473:20)
+    at afterLoad (node:internal/modules/esm/loader:529:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:534:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:571:36)
+    at afterResolve (node:internal/modules/esm/loader:624:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:630:12)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:649:32)
+    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
+
+Node.js v24.13.0
+=== SHOTS ===
+shots ok
+=== ASSETS ===
+navi.png
+navi_bg.png
+navi_char.png
+raw_a.webp
+raw_b.webp

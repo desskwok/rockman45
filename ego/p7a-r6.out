@@ -1,0 +1,58 @@
+{
+ "pass": 13,
+ "total": 13,
+ "R": {
+  "1_migration": {
+   "ok": true,
+   "extra": "{\"cur\":\"met\",\"clr\":[],\"rawCur\":\"met\",\"errs\":0}"
+  },
+  "2_fallback": {
+   "ok": true,
+   "extra": "{\"defId\":\"met\",\"maxHp\":800,\"errs\":0}"
+  },
+  "3_oppview": {
+   "ok": true,
+   "extra": "{\"s3\":{\"n\":4,\"locked\":[\"guts\",\"quick\",\"shadow\"],\"sel\":[],\"goDis\":true},\"lockClick\":{\"selGuts\":0,\"goDis\":true},\"metPick\":{\"selMet\":1,\"goDis\":false}}"
+  },
+  "4_met": {
+   "ok": true,
+   "extra": "{\"defId\":\"met\",\"maxHp\":800,\"label\":\"Met\",\"oppClosed\":true,\"cur\":\"met\"}"
+  },
+  "5_guts": {
+   "ok": true,
+   "extra": "{\"gutsPick\":{\"lockedNow\":[\"quick\",\"shadow\"],\"selGuts\":1,\"goDis\":false},\"prepWin\":[\"met\"],\"s5\":{\"defId\":\"guts\",\"maxHp\":1400,\"label\":\"GutsMan\",\"bottom\":\"HP：玩家 1000 / 1000｜敵方 1400 / 1400\",\"ehp\":\"1400 / 1400\",\"cur\":\"guts\",\"errs\":0}}"
+  },
+  "6_aim_playerrow": {
+   "ok": true,
+   "extra": "{\"aimSnap\":{\"n\":1,\"pRow\":1,\"rows\":[1]},\"attempts\":1}"
+  },
+  "6b_forcerow": {
+   "ok": true,
+   "extra": "{\"c0\":0,\"n\":1,\"rows\":[2]}"
+  },
+  "7_win_overlay": {
+   "ok": true,
+   "extra": "{\"show\":true,\"next\":true,\"again\":true,\"cleared\":[\"met\",\"guts\"],\"tb\":\"none\",\"errs\":0}"
+  },
+  "8_next": {
+   "ok": true,
+   "extra": "{\"cur\":\"quick\",\"defId\":\"quick\",\"maxHp\":1000,\"tb\":\"\",\"show\":false,\"errs\":0}"
+  },
+  "9_isolate": {
+   "ok": true,
+   "extra": "{\"same\":true,\"open\":true}"
+  },
+  "10_regression": {
+   "ok": true,
+   "extra": "{\"s10a\":{\"open\":true,\"total\":\"36/36\",\"rows\":8},\"s10b\":{\"closed\":true,\"errs\":0,\"state\":\"quick\"}}"
+  },
+  "11_連擊": {
+   "ok": true,
+   "extra": "{\"b11\":{\"go\":\"win\",\"cur\":\"met\",\"nextShown\":true},\"m11\":{\"cur\":\"guts\",\"go\":null,\"defId\":\"guts\"},\"a11\":{\"cur\":\"guts\",\"next\":\"none\",\"defId\":\"guts\",\"errs\":0}}"
+  },
+  "12_resume": {
+   "ok": true,
+   "extra": "{\"open12\":true,\"base12\":{\"p\":{\"c\":0,\"r\":0,\"hp\":1000},\"e\":{\"c\":4,\"r\":2,\"hp\":1400},\"defId\":\"guts\",\"gauge\":0},\"a12\":{\"open\":false,\"p\":{\"c\":0,\"r\":0,\"hp\":1000},\"e\":{\"c\":4,\"r\":2,\"hp\":1400},\"defId\":\"guts\",\"gauge\":0,\"tb\":\"\",\"errs\":0}}"
+  }
+ }
+}

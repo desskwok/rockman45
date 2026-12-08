@@ -1,0 +1,10 @@
+$ git add -A
+  rc=128
+  [err] warning: in the working copy of '_brief_charge_unify.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_charge_unify_v2.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_enemy_movestyle.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_fx_install.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_muzzle_anchor.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the work
+[1] staged = 1
+[1] ❌ add 仍然冇效

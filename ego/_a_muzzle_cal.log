@@ -1,0 +1,66 @@
+{
+ "http_status": 200,
+ "http_bytes": 17608,
+ "title": "砲口標定工具",
+ "has_cal_api": true,
+ "natural": [
+  896,
+  1200
+ ],
+ "rect": {
+  "x": 446,
+  "y": 129,
+  "w": 308,
+  "h": 412
+ },
+ "test1_click": {
+  "muzzle": [
+   0.8929,
+   0.2888
+  ],
+  "shown": "[0.8929, 0.2888]",
+  "cond": "[0.8929, 0.2888]"
+ },
+ "test1_err": 0.0021999999999999797,
+ "test1_cross_count": 1,
+ "test1_reclick": [
+  0.5,
+  0.5
+ ],
+ "test1_marker_count": 1,
+ "test2_rect": {
+  "x": 550,
+  "y": 285,
+  "w": 100,
+  "h": 100
+ },
+ "test2_click": {
+  "muzzle": [
+   0.89,
+   0.29
+  ],
+  "shown": "[0.8900, 0.2900]",
+  "cond": "[0.8900, 0.2900]"
+ },
+ "test2_expect": "[0.8900, 0.2900]",
+ "test2_pass": true,
+ "test3": {
+  "written": "{\n  \"player\": {\n    \"img\": \"player_shoot.png\",\n    \"muzzle\": [\n      0.895,\n      0.291\n    ]\n  },\n  \"enemy1\": {\n    \"img\": \"enemy1.png\",\n    \"muzzle\": [\n      0.12,\n      0.34\n    ]\n  },\n  \"enemy2_new\": {\n    \"img\": \"cal100.png\",\n    \"muzzle\": [\n      0.89,\n      0.29\n    ]\n  }\n}\n",
+  "returned": true
+ },
+ "test3_file_after": "{\n  \"player\": {\n    \"img\": \"player_shoot.png\",\n    \"muzzle\": [\n      0.895,\n      0.291\n    ]\n  },\n  \"enemy1\": {\n    \"img\": \"enemy1.png\",\n    \"muzzle\": [\n      0.12,\n      0.34\n    ]\n  },\n  \"enemy2_new\": {\n    \"img\": \"cal100.png\",\n    \"muzzle\": [\n      0.89,\n      0.29\n    ]\n  }\n}\n",
+ "test3_enemy1_kept": true,
+ "test3_player_kept": true,
+ "test3_new_added": true,
+ "test3_new_entry": {
+  "img": "cal100.png",
+  "muzzle": [
+   0.89,
+   0.29
+  ]
+ },
+ "fallback": "{\"inserted\":true,\"hintHasChromeWord\":true,\"hintClass\":\"bad\",\"areaHasJson\":true,\"clipText\":\"{\\n  \\\"fallback_char\\\": {\\n    \\\"img\\\": \\\"cal100.png\\\",\\n    \\\"muzzle\\\": [\\n      0.89,\\n      0.29\\n    ]\\n  }\\n}\"}",
+ "errs": [],
+ "err_count": 0,
+ "shot": "C:/Users/kwoky/Temp/rockman45/_muzzle_cal_shot.png"
+}

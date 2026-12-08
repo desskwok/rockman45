@@ -1,0 +1,64 @@
+{
+  "task": "prototype/index.html 第一期佈局改造：固定頂欄（System + 功能橫欄）+ 內容區",
+  "files_changed": [
+    {"file": "prototype/index.html", "section": "CSS L323-333（新增）", "change": "新增 #appbar{position:fixed;top:0;left:0;right:0;z-index:130;background...} + .ab-inner(max-width:480 居中) + .ab-rail{display:flex;gap:8px;overflow-x:auto} + .ab-rail .hv-btn{flex:0 0 auto;width:auto;min-width:62px;min-height:38px;padding:4px 10px}"},
+    {"file": "prototype/index.html", "section": "CSS L186/225/256/294/335/444", "change": "6 個 view（deck/opp/map/shop/home/tournament）由 inset:0 改為 inset: var(--ab-h, 0px) 0 0 0，內容區由頂欄底開始；各自 overflow-y:auto 全部保留"},
+    {"file": "prototype/index.html", "section": "CSS L342-364（原 330/337-352）", "change": "hv-topbar/hv-cur/hv-sys/hv-sig/hv-dot/hv-fill 全部 scope 由 #homeview 改 #appbar；topbar 內距 6px 2px 10px/10px margin → 6px 2px 6px/8px"},
+    {"file": "prototype/index.html", "section": "CSS L418（原 407）", "change": "刪除 #homeview .hv-menu{display:grid;grid-template-columns:1fr 1fr;margin-top:14px}，原位留註解"},
+    {"file": "prototype/index.html", "section": "CSS L419-435（原 408-424）", "change": "#homeview .hv-btn/.primary/svg/::after/:active 全部 scope 改 #appbar；.primary 由 grid-column:1/-1、min-height:56px、橙底 17px 大鈕改為 38px 短掣（琥珀字 #ffe3a3、深琥珀底），icon 22→15px"},
+    {"file": "prototype/index.html", "section": "CSS L593-601（原 582-590）", "change": "pt-skin 段 #homeview .hv-btn 及 :not(.primary) svg 改 #appbar"},
+    {"file": "prototype/index.html", "section": "CSS L688-689（原 677-678）", "change": "hv-topbar 角括號 ::before scope 改 #appbar（shop/opp 部分不動）"},
+    {"file": "prototype/index.html", "section": "markup L827-848（新增）+ L850-878（縮短）", "change": "在 #homeview 前插入 #appbar：.ab-inner > .hv-topbar（原段整段搬入）+ .ab-rail（原 hv-menu 6 粒掣整段搬入，#hv-battle/#hv-map/#hv-deck/#hv-shop/#hv-quest/#hv-tourney 6 個 id 原封不動）；homeview 只剩 .hv-wrap>hv-scene/hv-say/hv-card；原 hv-menu 段刪除。tournamentview 自己嘅 .hv-menu/.hv-btn 不動"},
+    {"file": "prototype/index.html", "section": "JS dotBlink（原 1079 附近）", "change": "selector #homeview .hv-sys .hv-dot → #appbar .hv-sys .hv-dot；閃爍條件由「homeview open」改「#appbar 非 display:none」"},
+    {"file": "prototype/index.html", "section": "JS syncTouchbar/syncAppbarH（原 2398-2411）", "change": "syncTouchbar 加 appbar.style.display=battleActive?'none':'block'（戰鬥頁第一期唔加頂欄、唔動戰鬥 HUD）；新增 syncAppbarH() 把 #appbar offsetHeight 寫入 :root --ab-h，boot/setTimeout 0/300ms/resize 時呼叫"},
+    {"file": "ego/chk-home.mjs", "section": "#1/#2/#3/#6/#13", "change": "預期值同步更新（詳見 check_expectations_changed）"},
+    {"file": "ego/visual-check.mjs", "section": "cut.btn 取樣 selector", "change": "#homeview .hv-btn → #appbar .hv-btn（斷言 8px 不變）"},
+    {"file": "ego/audit_views.mjs", "section": "HOME 量度清單", "change": ".hv-topbar（scope #homeview，搬走後會 missing）→ #appbar .hv-topbar，scope 改 null"},
+    {"file": "ego/zz_fixedbar.mjs", "section": "新增", "change": "固定頂欄 8 項實測腳本（390x780 手機 viewport）"},
+    {"file": "prototype/index.html.bak-layout", "section": "備份", "change": "改動前完整原檔備份"}
+  ],
+  "checks": [
+    {"name": "chk-home.mjs", "pass": 14, "total": 14, "fails": []},
+    {"name": "chk-btn.mjs", "pass": 4, "total": 4, "fails": []},
+    {"name": "visual-check.mjs", "pass": 11, "total": 11, "fails": [], "note": "keyframes count=6（chgPulse,hv-scanline,hv-streammove,hv-sweep,hv-pulse,hv-float），冇新增"},
+    {"name": "zz_fixedbar.mjs", "pass": 8, "total": 8, "fails": []},
+    {"name": "audit_views.mjs + build_audit.py", "pass": 1, "total": 1, "fails": [], "note": "audit_views DONE，deckOpen/shopOpen/tourneyOpen/started 全 true、errors=[]；build_audit.py WROTE audit.json bytes=39365，count=5（med3/high1/low1），views 8、shots 7"}
+  ],
+  "fixedbar_proof": {
+    "i_appbar_pinned": {"before": {"top": 0, "bottom": 97, "h": 97}, "after": {"top": 0, "bottom": 97}, "content_scrollTop": 200, "verdict": "內容區捲 200px 後 #appbar viewport 座標完全不變"},
+    "ii_content_scrolls": {"deckview_scrollTop": 220, "scrollHeight": 1012, "clientHeight": 683},
+    "ii_b_view_below_appbar": {"viewTop": 97, "appbarBottom": 97},
+    "iii_rail_hscroll": {"scrollWidth": 843, "clientWidth": 362, "scrollLeft_after_set": 481, "buttons_after_inject": 12},
+    "iv_ids_unique": {"hv-battle": 1, "hv-map": 1, "hv-deck": 1, "hv-shop": 1, "hv-quest": 1, "hv-tourney": 1, "all_getElementById": true},
+    "iv_b_appbar_scope_css": "borderImageSource = linear-gradient(90deg, rgba(0,240,255,0) 0%, rgba(0,240,255,.85) 22%, rgb(125,249,255) 50%, ... 100%)（≠ none，scope 搬遷生效）",
+    "v_no_cover": {"home_contentTop": 113, "homeviewTop": 97, "appbarBottom": 97},
+    "vi_no_page_overflow": {"document_scrollWidth": 390, "clientWidth": 390, "appbarWidth": 390}
+  },
+  "check_expectations_changed": [
+    {"check": "chk-home 1_grid_2col", "old": "#homeview .hv-menu display=grid、2 欄、#hv-battle gridColumn 1/-1", "new": "#appbar .ab-rail display=flex、overflowX=auto、內含 6 粒 .hv-btn、hv-battle 喺 rail 內", "why": "6 粒掣已由 homeview 搬入固定頂欄橫欄，grid 兩欄設計被取代（實測 {\"display\":\"flex\",\"overflowX\":\"auto\",\"btnCount\":6,\"battleInRail\":true}）"},
+    {"check": "chk-home 2_btn_sizes", "old": "出戰 ≥56px、其餘 5 粒 ≤44px", "new": "6 粒全部 36–44px（實測 battle=44，nav=[44,44,44,44,44,44]）", "why": "brief 要求掣縮短、統一橫欄；出戰唔再係跨欄大 CTA"},
+    {"check": "chk-home 3_tvh_untouched", "old": "tv-home offsetHeight === 50", "new": "=== 40", "why": "舊預期係殘值：本次改動前用 index.html.bak-layout 開 /_bak_layout.html 實測 tv-home 已經係 40（CSS #tournamentview .hv-btn min-height:40 冇改過），即改前都 fail，非本次造成；同步校正預期"},
+    {"check": "chk-home 6_menu_firstscreen", "old": "document.querySelector('#homeview .hv-menu').bottom <= innerHeight", "new": "#appbar .ab-rail 同一條件", "why": "menu 已搬入頂欄（實測 bottom=96 < vh=900）"},
+    {"check": "chk-home 13_svg", "old": "#homeview svg use >= 6", "new": "#appbar svg use >= 6（實測 7：訊號 + 6 掣 icon）", "why": "6 個 SVG icon 隨掣搬去頂欄；homeview 只剩 badge 3 個"},
+    {"check": "visual-check 3_cut_8px_btn", "old": "取樣 selector '#homeview .hv-btn'（斷言 clip 含 8px）", "new": "selector '#appbar .hv-btn'，斷言不變（實測 polygon(8px ...)）", "why": "元素已搬遷，取樣位置跟隨；視覺語彙（8px 切角）保持"},
+    {"check": "audit_views HOME 量度", "old": "measure(['.hv-topbar'...], '#homeview')", "new": "measure(['#appbar .hv-topbar'...], null)", "why": "topbar 已搬出 homeview；不改會變 missing:true"}
+  ],
+  "anomalies": [
+    "timeout -k 5 390 node --import ./ego-shim.mjs <script>：chk-home/chk-btn/visual-check/zz_fixedbar 印完 JSON 後 node 唔肯 exit，被 timeout kill，exit code=124（已知怪癖，log 內 JSON 完整）；audit_views.mjs 自己 process.exit(0)，exit code=0",
+    "zz_fixedbar 第一版自測 2 項 fail：i_appbar_pinned 量 homeview 時 scrollTop 設 200 得 sc=0（390x780 下首頁內容唔夠長，scrollTop 被 clamp），v_no_cover contentTop=0（開咗 deckview 後 homeview 已收起，rect 全 0）。屬自測腳本量度對象錯，唔係頁面缺陷；改為喺 deckview 量捲動、開子頁前量首頁內容，重跑 8/8 pass",
+    "chk-home #3 舊預期 50 喺改動前已經 fail（backup 檔實測同為 40），已按上面記錄校正，非本次 regression",
+    "audit_out/view_opp.png 與 view_map.png 係 2026-12-05 23:17 舊截圖（audit_views.mjs 本身唔截 opp/map，由 audit_extra 提供；本次冇重跑 audit_extra）"
+  ],
+  "screenshots": [
+    "C:/Users/kwoky/Temp/rockman45/ego/audit_out/view_home.png (2026-12-06 01:56:05)",
+    "C:/Users/kwoky/Temp/rockman45/ego/audit_out/view_deck.png (2026-12-06 01:56:07)",
+    "C:/Users/kwoky/Temp/rockman45/ego/audit_out/view_shop.png (2026-12-06 01:56:10)",
+    "C:/Users/kwoky/Temp/rockman45/ego/audit_out/view_tournament.png (2026-12-06 01:56:13)",
+    "C:/Users/kwoky/Temp/rockman45/ego/audit_out/view_battle.png (2026-12-06 01:56:15)"
+  ],
+  "bom_crlf_verified": true,
+  "bom_crlf_detail": "改後檔案：BOM=true（efbbbf）、201141 bytes、CRLF 4084 / LF 4084（相等，冇裸 LF）、4085 行；inline script node --check 通過；全檔 id 重複檢查 = 0",
+  "logs": [
+    "ego/_m_home.log", "ego/_m_btn.log", "ego/_m_visual.log", "ego/_m_fixed.log", "ego/_m_audit.log"
+  ]
+}

@@ -1,0 +1,13 @@
+run01: 6/6 FAIL=[] (13s)
+run02: 5/6 FAIL=['1_兩級傷害'] (24s)
+    "ok": false,
+run03: 6/6 FAIL=[] (16s)
+run04: 6/6 FAIL=[] (14s)
+run05: 6/6 FAIL=[] (14s)
+run06: 6/6 FAIL=[] (12s)
+run07: 6/6 FAIL=[] (12s)
+run08: 5/6 FAIL=['4_射程格5'] (15s)
+    "ok": false,
+run09: 6/6 FAIL=[] (14s)
+run10: 6/6 FAIL=[] (12s)
+HAS_RED

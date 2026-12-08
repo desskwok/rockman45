@@ -1,0 +1,11 @@
+run01: 6/6 FAIL=[] (12s)
+run02: 6/6 FAIL=[] (12s)
+run03: PARSE FAIL bytes=481 tail="valuate exception: TypeError: Cannot read properties of null (reading 'r')\n    at <anonymous>:1:67\n    at <anonymous>:1:112\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-07.mjs:138:3\n\nNode.js v24.13.0\n"
+run04: 6/6 FAIL=[] (21s)
+run05: 6/6 FAIL=[] (16s)
+run06: 6/6 FAIL=[] (12s)
+run07: 6/6 FAIL=[] (14s)
+run08: 6/6 FAIL=[] (14s)
+run09: 6/6 FAIL=[] (12s)
+run10: 6/6 FAIL=[] (15s)
+HAS_RED

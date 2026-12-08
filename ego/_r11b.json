@@ -1,0 +1,30 @@
+{
+ "pass": 6,
+ "total": 6,
+ "R": {
+  "1_mb_ui": {
+   "ok": true,
+   "extra": "{\"rows\":{\"Cannon\":\"傷害 30（直線到敵半場盡頭） · MB 8\",\"Wide Shot\":\"傷害 20（命中 ±1 行擴散） · MB 20\",\"Bomb\":\"傷害 40（3×3 範圍，燒 1 秒） · MB 11\",\"Recovery\":\"回復 50 HP · MB 24\",\"Wide Sword\":\"斬擊 30（面前 1-2 格×3 行，即時） · MB 16\",\"Spread\":\"3 發直彈各 15 傷（行夾邊去重） · MB 10\",\"Homing\":\"追蹤彈 25（行自動收斂追敵） · MB 15\",\"Barrier\":\"擋下一擊（吸收傷害） · MB 7\"},\"reg\":\"Regular 容量 10 MB（上限 50）：未設\",\"total\":\"36/36\",\"stars\":8}"
+  },
+  "2_set_cannon_persist": {
+   "ok": true,
+   "extra": "{\"s2a\":{\"reg\":\"Regular 容量 10 MB（上限 50）：★ Cannon\",\"on\":\"dv-star on\",\"star\":\"★\"},\"s2b\":{\"msg\":\"已儲存\",\"saved\":\"cannon\"},\"s2c\":{\"reg\":\"cannon\",\"saved\":\"cannon\",\"errs\":0}}"
+  },
+  "3_over_cap_reject": {
+   "ok": true,
+   "extra": "{\"s3a\":{\"ret\":false,\"msg\":\"✖ Wide Sword 需 16 MB，超過 Regular 容量 10 MB，唔可以設做 Regular\",\"reg\":\"cannon\",\"total\":\"36/36\"},\"s3b\":{\"msg\":\"✖ Wide Sword 需 16 MB，超過 Regular 容量 10 MB，唔可以設做 Regular\",\"reg\":\"cannon\"},\"s3c\":{\"total\":\"36/36\",\"msg\":\"✖ Wide Sword 需 16 MB，超過 Regular 容量 10 MB，唔可以設做 Regular\"}}"
+  },
+  "4_regular_hand0": {
+   "ok": true,
+   "extra": "{\"hand\":[\"barrier\",\"cannon\",\"cannon\",\"cannon\",\"cannon\"],\"deck\":31,\"battle\":true}"
+  },
+  "5_no_regular_hand0": {
+   "ok": true,
+   "extra": "{\"hand\":[\"cannon\",\"cannon\",\"cannon\",\"cannon\",\"cannon\"],\"deck\":31,\"reg\":\"\"}"
+  },
+  "6_clear_zero_count": {
+   "ok": true,
+   "extra": "{\"s6a\":{\"reg\":\"Regular 容量 10 MB（上限 50）：★ Barrier\",\"total\":\"36/36\"},\"s6b\":{\"reg\":\"\",\"saved\":\"\",\"msg\":\"已儲存\",\"errs\":0}}"
+  }
+ }
+}

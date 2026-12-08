@@ -1,0 +1,7 @@
+round-06: PARSE FAIL no pass/total bytes=485 tail='   at <anonymous>:1:225\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-06.mjs:50:12\n\nNode.js v24.13.0\n'
+round-07: PARSE FAIL no pass/total bytes=458 tail='\n    at <anonymous>:1:26\n    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-07.mjs:19:1\n\nNode.js v24.13.0\n'
+round-08: PARSE FAIL no pass/total bytes=907 tail='ps/undici/undici:13228:15)\n    at node:internal/deps/undici/undici:13885:19\n    at node:internal/deps/undici/undici:13705:11\n    at afterWrite (node:internal/streams/writable:708:5)\n\nNode.js v24.13.0\n'
+round-09: PARSE FAIL no pass/total bytes=624 tail='5/ego/round-09.mjs:20:133)\n    at async fresh (file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:24:3)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-09.mjs:125:1\n\nNode.js v24.13.0\n'
+round-10: PARSE FAIL no pass/total bytes=540 tail='45/ego/ego-shim.mjs:45:13)\n    at async boot (file:///C:/Users/kwoky/Temp/rockman45/ego/round-10.mjs:15:14)\n    at async file:///C:/Users/kwoky/Temp/rockman45/ego/round-10.mjs:129:1\n\nNode.js v24.13.0\n'
+round-11: PARSE FAIL no pass/total bytes=345 tail='24") >= 0 &&\n                               ^\n\nTypeError: Cannot read properties of undefined (reading \'indexOf\')\n    at file:///C:/Users/kwoky/Temp/rockman45/ego/round-11.mjs:34:32\n\nNode.js v24.13.0\n'
+run4_exit=0

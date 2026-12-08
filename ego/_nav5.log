@@ -1,0 +1,49 @@
+{
+ "pass": {
+  "1": true,
+  "2": true,
+  "3": true,
+  "4": true,
+  "5": true
+ },
+ "detail": {
+  "1_deck_nav": {
+   "mapOpenBefore": true,
+   "deckOpen": true,
+   "mapClosed": true,
+   "toast": "",
+   "noBlockToast": true
+  },
+  "2_map_noop": {
+   "stillOpen": true,
+   "htmlSame": true,
+   "scrollSame": true,
+   "scrollBefore": 0,
+   "scrollAfter": 0
+  },
+  "3_battle_from_map": {
+   "mapWasOpen": true,
+   "mapClosed": true,
+   "battleStarted": true,
+   "homeClosed": true
+  },
+  "4_a4_battle_guard": {
+   "battle": true,
+   "forcedMapOpen": true,
+   "deckOpen": false,
+   "toast": "戰鬥中，暫時唔開得",
+   "blocked": true
+  },
+  "5a_hv-shop": {
+   "shopOpen": true,
+   "mapClosed": true,
+   "toast": ""
+  },
+  "5b_hv-quest": {
+   "shopOpen": true,
+   "mapClosed": true,
+   "toast": ""
+  }
+ }
+}
+PASS_COUNT: 5/5

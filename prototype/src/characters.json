@@ -1,0 +1,6 @@
+{
+  "player": {
+    "img": "player_shoot.png",
+    "muzzle": [0.9989, 0.2908]
+  }
+}

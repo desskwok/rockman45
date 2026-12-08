@@ -1,0 +1,5 @@
+[sha] build=ce1399ac45b75953c1a99468832ccef76f4cd820bda83ac33acfae5c527068a2
+[sha] index=bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e
+[sha] server=bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e (http=http://localhost:8000/ bytes=202714)
+[stat] bytes=202714 crlf=4100 bareLF=0 bom=True orig_sha256(stored)=bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e
+[build] gate=FAIL — 唔寫正式檔；build/index.html 保持原狀

@@ -1,0 +1,31 @@
+{
+ "pass": 6,
+ "total": 6,
+ "R": {
+  "1_兩級傷害": {
+   "ok": true,
+   "extra": "{\"setup\":{\"defId\":\"met\",\"eC\":5,\"ready\":false},\"r1\":{\"before\":790,\"after\":780,\"last\":{\"dmg\":10,\"hp\":780,\"pRow\":0,\"eRow\":0,\"pC\":4,\"eC\":5,\"t\":1978,\"type\":\"hurtE\"}},\"r2\":{\"before\":780,\"after\":740,\"last\":{\"dmg\":40,\"hp\":740,\"pRow\":0,\"eRow\":0,\"pC\":4,\"eC\":5,\"t\":4176,\"type\":\"hurtE\"}},\"d1\":10,\"d2\":40}"
+  },
+  "2_充能提示": {
+   "ok": true,
+   "extra": "{\"tipA\":{\"tip\":\"⚡充能中…\",\"chargeCells\":1,\"ready\":false},\"tipB\":{\"tip\":\"⚡集氣完成（Z=40 傷）\",\"chargeCells\":0,\"ready\":true}}"
+  },
+  "3_護盾視覺": {
+   "ok": true,
+   "extra": "{\"shOn\":{\"navi\":true,\"cellShielded\":1,\"st\":true},\"consumed\":true,\"shOff\":{\"navi\":false,\"cellShielded\":0},\"blockedLog\":{\"dmg\":0,\"absorbed\":10,\"hp\":1000,\"blocked\":true,\"pRow\":2,\"eRow\":0,\"pC\":4,\"eC\":5,\"t\":3255,\"type\":\"hurtP\"}}"
+  },
+  "4_射程格5": {
+   "ok": true,
+   "extra": "{\"rangeHit\":{\"dmg\":10,\"hp\":790,\"pRow\":1,\"eRow\":1,\"pC\":4,\"eC\":5,\"t\":4758,\"type\":\"hurtE\"},\"missSeen\":{\"sm\":{\"row\":0,\"eRow\":1,\"c\":4.59,\"t\":6016,\"type\":\"shotMissRow\"},\"tl\":null}}"
+  },
+  "5_help文案": {
+   "ok": true,
+   "extra": "{\"snippet\":\" 1-5 揀 chip｜X 出 chip｜Z/Buster：普通射擊 10 傷（0.7s 冷卻）｜停手 1.5 秒先集到氣 → 40 傷大彈｜C Custom｜R 重開 手機：chip 點揀再點出｜Buster 鈕＝普通射／集氣炮｜（移動自動） 🗺️ 地圖：前進探險、遇事件揀選項（扣血會帶傷出戰）；輸咗會滿血重試 \"}"
+  },
+  "6_零error": {
+   "ok": true,
+   "extra": "{\"errs\":0}"
+  }
+ }
+}
+

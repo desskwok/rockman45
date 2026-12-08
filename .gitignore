@@ -23,6 +23,15 @@ node_modules/
 *.7z
 *.rar
 
+# === 瀏覽器 profile（私隱 + 檔案被 Chrome 鎖住 → git add 會 fatal） ===
+profile-*/
+**/profile-*/
+Cookies
+Login Data
+Local State
+*.sqlite
+*.sqlite-journal
+
 # === 系統/編輯器 ===
 Thumbs.db
 desktop.ini

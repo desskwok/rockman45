@@ -1,0 +1,146 @@
+[1] .gitignore 寫好
+$ git init
+  rc=0
+  Initialized empty Git repository in C:/Users/kwoky/Temp/rockman45/.git/
+$ git add -A
+  rc=128
+  [err] warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of 'PROGRESS.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_charge_unify.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_charge_unify_v2.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_enemy_movestyle.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_fx_install.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_muzzle_anchor.md', LF will be replaced by CRLF the next time Git touches it
+ 
+$ git ls-files
+  rc=0
+[3] 已 add 0 個檔
+[3] ✅ 冇版權物/垃圾檔
+[3] 合計 0.0 MB
+$ git config user.email >/dev/null 2>&1 || git config user.email "sucrose@local"
+  rc=0
+  [err] �t�Χ䤣����w�����|�C
+$ git config user.name >/dev/null 2>&1 || git config user.name "sucrose"
+  rc=0
+  [err] �t�Χ䤣����w�����|�C
+$ git commit -m "Initial commit: rockman45 prototype + acceptance tools"
+  rc=1
+  On branch master
+  
+  Initial commit
+  
+  Untracked files:
+    (use "git add <file>..." to include in what will be committed)
+  	.gitignore
+  	PROGRESS.md
+  	_brief_charge_unify.md
+  	_brief_charge_unify_v2.md
+  	_brief_enemy_movestyle.md
+  	_brief_fx_install.md
+  	_brief_muzzle_anchor.md
+  	_brief_muzzle_anchor_v4.md
+  	_brief_player_death_fx.md
+  	_brief_player_fx_y.md
+  	_brief_qteacher.md
+  	_charge_fx_newold_report.md
+  	_check.js
+  	_chk_extract.js
+  	_chk_p8.js
+  	_chkbtn.js
+  	_corner_home.png
+  	_corner_home_zoom.png
+  	_corner_opp.png
+  	_corner_shop.png
+  	_critique_charge_unify.md
+  	_critique_enemy_movestyle.md
+  	_critique_moveA_diff.md
+  	_critique_moveA_fix2_diff.md
+  	_critique_moveA_fix2_report.md
+  	_critique_moveA_fix3_diff.md
+  	_critique_moveA_report.md
+  	_critique_muzzlev4_report.md
+  	_critique_spreadfix_report.md
+  	_critique_spreadfix_task.md
+  	_d_css.txt
+  	_d_js.txt
+  	_diff_ms_current.txt
+  	_diff_v4.txt
+  	_dl.html
+  	_edit_bga.py
+  	_edit_checks.py
+  	_edit_dual.py
+  	_edit_dual_checks.py
+  	_extracted.js
+  	_fix_deck320.py
+  	_found.txt
+  	_fxjs.js
+  	_gh_setup.log
+  	_gh_setup.py
+  	_handoff_enemy_movestyle.md
+  	_inst.py
+  	_kb_update.py
+  	_mb45.py
+  	_mb_check.js
+  	_ms_check_build.py
+  	_ms_check_served.py
+  	_ms_diag.py
+  	_ms_fixverify.log
+  	_ms_fixverify.py
+  	_ms_fxfix_verify.log
+  	_ms_fxfix_verify.py
+  	_ms_rebuild_verify.py
+  	_muzzle_cal_mobile.png
+  	_muzzle_cal_shot.png
+  	_p4_scout_report.md
+  	_p7c_last.js
+  	_patch_tests_autofire.py
+  	_poll.log
+  	_q_charge.py
+  	_retry.sh
+  	_send.js
+  	_shot_bullets.mjs
+  	_shot_bullets.png
+  	_spec_moveA_brief.md
+  	_spec_moveA_goldfish.md
+  	_sugar11.xml
+  	_sync_manifest_autofire.py
+  	_sync_manifest_fxpack.py
+  	_syncheck7.py
+  	_syntax.js
+  	_t0.txt
+  	_teacher2_code_excerpt.txt
+  	_vision_run.py
+  	b.png
+  	base_a.json
+  	battle_after.png
+  	battle_now.png
+  	beval.sh
+  	bevalu.sh
+  	big_compare.png
+  	big_compare_result.md
+  	brief-battle-fix.md
+  	brief-fx4.md
+  	brief-
+$ gh auth status
+  rc=0
+  github.com
+    ✓ Logged in to github.com account desskwok (keyring)
+    - Active account: true
+    - Git operations protocol: https
+    - Token: gho_************************************
+    - Token scopes: 'gist', 'read:org', 'repo'
+$ gh api user --jq .login
+  rc=0
+  desskwok
+[5] owner = desskwok
+$ gh repo create rockman45 --public --source . --remote origin --push
+  rc=1
+  [err] `--push` enabled but no commits found in C:\Users\kwoky\Temp\rockman45
+$ gh api -X POST repos/desskwok/rockman45/pages -f source[branch]=main -f source[path]=/ || gh api repos/desskwok/rockman45/pages
+  rc=1
+  {"message":"Not Found","documentation_url":"https://docs.github.com/rest/pages/pages#create-a-apiname-pages-site","status":"404"}{"message":"Not Found","documentation_url":"https://docs.github.com/rest/pages/pages#get-a-apiname-pages-site","status":"404"}
+  [err] gh: Not Found (HTTP 404)
+  gh: Not Found (HTTP 404)
+
+[8] Pages URL: https://desskwok.github.io/rockman45/
+[8] 直達 game: https://desskwok.github.io/rockman45/prototype/

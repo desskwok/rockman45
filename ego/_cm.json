@@ -1,0 +1,57 @@
+{
+ "test": "15_star_meteor_regress",
+ "pass": 10,
+ "total": 10,
+ "R": [
+  {
+   "n": "iter0",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter1",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter2",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter3",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter4",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter5",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter6",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter7",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter8",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  },
+  {
+   "n": "iter9",
+   "ok": true,
+   "extra": "{\"st1\":{\"meteor\":true,\"last\":\"meteor:warn\",\"hp\":1000},\"st2\":{\"d\":30,\"last\":\"meteor:hit\"}}"
+  }
+ ]
+}

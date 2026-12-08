@@ -1,0 +1,177 @@
+{
+ "pass": 13,
+ "total": 13,
+ "fails": [],
+ "R": {
+  "1_default_A_canvas": {
+   "ok": true,
+   "extra": {
+    "cfg": {
+     "mode": "A",
+     "p": true,
+     "r": true
+    },
+    "w": 390,
+    "h": 683,
+    "disp": "block",
+    "fxz": "0",
+    "pe": "none",
+    "sceneBg": "url(\"http://localhost:8000/assets/navi_bg.png\")",
+    "sceneCls": "hv-scene in",
+    "bDisp": "block",
+    "bInScene": true,
+    "bw": 360,
+    "bh": 279
+   }
+  },
+  "2_fps_cap": {
+   "ok": true,
+   "extra": {
+    "delta": 15
+   }
+  },
+  "3_mode_B": {
+   "ok": true,
+   "extra": {
+    "cfg": {
+     "mode": "B",
+     "p": true,
+     "r": true
+    },
+    "bDisp": "block",
+    "bw": 360,
+    "bh": 279,
+    "aDisp": "none",
+    "sceneBg": "none",
+    "hasB": true,
+    "bInScene": true,
+    "onBtn": true
+   }
+  },
+  "3b_B_frames": {
+   "ok": true,
+   "extra": {
+    "delta": 9
+   }
+  },
+  "4_particle_off": {
+   "ok": true,
+   "extra": {
+    "sP": {
+     "cfg": {
+      "mode": "B",
+      "p": false,
+      "r": true
+     },
+     "pressed": "false",
+     "raf": true
+    },
+    "delta": 9
+   }
+  },
+  "4b_all_fx_off_stops": {
+   "ok": true,
+   "extra": {
+    "sR": {
+     "cfg": {
+      "mode": "B",
+      "p": false,
+      "r": false
+     },
+     "raf": false
+    },
+    "delta": 0
+   }
+  },
+  "5_persist": {
+   "ok": true,
+   "extra": {
+    "cfg": {
+     "mode": "B",
+     "p": false,
+     "r": false
+    },
+    "raw": "{\"mode\":\"B\",\"p\":false,\"r\":false}",
+    "save": true
+   }
+  },
+  "6_battle_stops": {
+   "ok": true,
+   "extra": {
+    "before": {
+     "f": 7,
+     "raf": true,
+     "vis": true
+    },
+    "battle": {
+     "raf": false,
+     "vis": false,
+     "battle": true,
+     "homeopen": false
+    },
+    "frozenDelta": 0
+   }
+  },
+  "7_home_resume": {
+   "ok": true,
+   "extra": {
+    "home": {
+     "raf": true,
+     "vis": true,
+     "mode": "A"
+    },
+    "delta": 11
+   }
+  },
+  "8_mode_static": {
+   "ok": true,
+   "extra": {
+    "cfg": {
+     "mode": "S",
+     "p": true,
+     "r": true
+    },
+    "raf": false,
+    "aDisp": "none",
+    "bDisp": "none",
+    "hasB": false,
+    "hasA": false,
+    "sceneBg": "url(\"http://localhost:8000/assets/navi_bg.png\")",
+    "homeBg": "radial-gradient(circle at 50% "
+   }
+  },
+  "9_ctl_stable": {
+   "ok": true,
+   "extra": {
+    "r1": {
+     "x": 246,
+     "y": 105,
+     "w": 136,
+     "h": 30
+    },
+    "r2": {
+     "x": 246,
+     "y": 105,
+     "w": 136,
+     "h": 30
+    },
+    "hitCtl": true,
+    "pe": "auto"
+   }
+  },
+  "10_home_btn_ok": {
+   "ok": true,
+   "extra": {
+    "map": true,
+    "home": false
+   }
+  },
+  "11_shots": {
+   "ok": true,
+   "extra": {
+    "before": 389877,
+    "after": 414211
+   }
+  }
+ }
+}

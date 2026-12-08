@@ -1,0 +1,221 @@
+{
+ "total": 19,
+ "pass": 0,
+ "bad": [
+  "ic-sword",
+  "ic-map",
+  "ic-deck",
+  "ic-shop",
+  "ic-quest",
+  "ic-trophy",
+  "ic-signal",
+  "ic-coin",
+  "ic-gem",
+  "ic-bolt",
+  "ic-shield",
+  "ic-wave",
+  "ic-star",
+  "ic-home",
+  "ic-cart",
+  "ic-gear",
+  "ic-chip",
+  "ic-lock",
+  "ic-play"
+ ],
+ "badDetail": [
+  {
+   "id": "ic-sword",
+   "w": 64,
+   "h": 80,
+   "x": 16,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-map",
+   "w": 80,
+   "h": 64,
+   "x": 8,
+   "y": 16,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-deck",
+   "w": 40,
+   "h": 72,
+   "x": 28,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-shop",
+   "w": 48,
+   "h": 72,
+   "x": 24,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-quest",
+   "w": 40,
+   "h": 76,
+   "x": 28,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-trophy",
+   "w": 48,
+   "h": 68,
+   "x": 24,
+   "y": 16,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-signal",
+   "w": 72,
+   "h": 72,
+   "x": 12,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-coin",
+   "w": 80,
+   "h": 80,
+   "x": 8,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-gem",
+   "w": 72,
+   "h": 72,
+   "x": 12,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-bolt",
+   "w": 56,
+   "h": 80,
+   "x": 16,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-shield",
+   "w": 64,
+   "h": 80,
+   "x": 16,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-wave",
+   "w": 80,
+   "h": 80,
+   "x": 8,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-star",
+   "w": 80,
+   "h": 76,
+   "x": 8,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-home",
+   "w": 80,
+   "h": 72,
+   "x": 8,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-cart",
+   "w": 76,
+   "h": 76,
+   "x": 8,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-gear",
+   "w": 72,
+   "h": 72,
+   "x": 12,
+   "y": 20,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-chip",
+   "w": 80,
+   "h": 80,
+   "x": 8,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-lock",
+   "w": 56,
+   "h": 80,
+   "x": 20,
+   "y": 8,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  },
+  {
+   "id": "ic-play",
+   "w": 60,
+   "h": 72,
+   "x": 24,
+   "y": 12,
+   "fill": "rgb(0, 0, 0)",
+   "err": ""
+  }
+ ],
+ "missing": [],
+ "homeSvgUse": 10,
+ "icons": [
+  "ic-sword:64x80",
+  "ic-map:80x64",
+  "ic-deck:40x72",
+  "ic-shop:48x72",
+  "ic-quest:40x76",
+  "ic-trophy:48x68",
+  "ic-signal:72x72",
+  "ic-coin:80x80",
+  "ic-gem:72x72",
+  "ic-bolt:56x80",
+  "ic-shield:64x80",
+  "ic-wave:80x80",
+  "ic-star:80x76",
+  "ic-home:80x72",
+  "ic-cart:76x76",
+  "ic-gear:72x72",
+  "ic-chip:80x80",
+  "ic-lock:56x80",
+  "ic-play:60x72"
+ ]
+}

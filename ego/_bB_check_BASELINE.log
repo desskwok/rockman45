@@ -1,0 +1,12 @@
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at <anonymous>:1:73
+    at <anonymous>:1:148
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async hoverTF (file:///C:/Users/kwoky/Temp/rockman45/ego/bB-check.mjs:32:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/bB-check.mjs:40:14
+
+Node.js v24.13.0

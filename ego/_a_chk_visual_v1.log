@@ -1,0 +1,14 @@
+PASS pose_dom_idle :: {"ok":true,"tag":"IMG","src":"assets/poses/player_idle.png","pe":"none","h":124,"w":93,"pos":"absolute"}
+PASS pose_shoot_200ms :: {"ok":true,"sawAt":25,"idleAt":211,"log":[[25,"_shoot.png"],[36,"_shoot.png"],[40,"_shoot.png"],[211,"r_idle.png"]]}
+PASS pose_hit_350ms :: {"ok":true,"sawAt":15,"idleAt":363,"log":[[15,"er_hit.png"],[21,"er_hit.png"],[32,"er_hit.png"],[363,"r_idle.png"]]}
+PASS pose_hit_priority :: {"duringHit_shootIgnored":"assets/poses/player_hit.png","shootThenHit":"assets/poses/player_hit.png"}
+PASS pose_retrigger_resets :: {"at250":"assets/poses/player_shoot.png","at330":"assets/poses/player_idle.png"}
+PASS pose_zero_new_keyframes :: {"n":6,"names":["chgPulse","hv-scanline","hv-streammove","hv-sweep","hv-pulse","hv-float"]}
+PASS deck_thumb_8of8 :: {"rows":8,"thumbs":8,"srcs":["assets/chips/chip_cannon.svg","assets/chips/chip_wide.svg","assets/chips/chip_bomb.svg","assets/chips/chip_recover.svg","assets/chips/chip_widesword.svg","assets/chips/chip_spread.svg","assets/chips/chip_homing.svg","assets/chips/chip_barrier.svg"],"shown":[true,true,true,true,true,true,true,true],"rowH":[80,80,80,80,80,80,80,80]}
+PASS deck_320_no_hscroll :: {"scrollW":305,"innerW":320,"listScrollW":270,"listW":270,"maxRowH":100}
+PASS hand_chip_art_8keys :: {"ok":{"cannon":true,"wide":true,"bomb":true,"recover":true,"widesword":true,"spread":true,"homing":true,"barrier":true},"bad":[]}
+PASS chip_text_readable :: []
+PASS info_modal_art :: {"shown":true,"big":true,"src":"assets/chips/chip_homing.svg","nm":"Homing","closed":true,"hidden":"true"}
+PASS assets_http_200_bytes :: 11/11 match
+
+[chk_visual_v1] 12/12

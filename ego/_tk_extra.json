@@ -1,0 +1,128 @@
+{
+ "arrows": {
+  "idleControl": {
+   "start": "0,1",
+   "after800ms": "0,1"
+  },
+  "ArrowLeft": {
+   "before": "0,1",
+   "after": "0,1",
+   "changed": false
+  },
+  "ArrowRight": {
+   "before": "0,1",
+   "after": "0,1",
+   "changed": false
+  },
+  "ArrowUp": {
+   "before": "0,1",
+   "after": "0,2",
+   "changed": true
+  },
+  "ArrowDown": {
+   "before": "0,2",
+   "after": "0,2",
+   "changed": false
+  },
+  "sourceGrep": {
+   "hasArrowWord": false,
+   "arrowHandlers": 0
+  }
+ },
+ "keyC_full": {
+  "gaugeLog": [
+   30,
+   30,
+   40,
+   50,
+   60,
+   70,
+   70,
+   80,
+   90,
+   100
+  ],
+  "before": {
+   "gauge": 100,
+   "hand": [
+    "spread",
+    "widesword",
+    "wide",
+    "widesword",
+    "recover"
+   ]
+  },
+  "after": {
+   "gauge": 0,
+   "hand": [
+    "spread",
+    "widesword",
+    "wide",
+    "widesword",
+    "recover"
+   ]
+  },
+  "ok": true
+ },
+ "mobile": {
+  "dock": [
+   {
+    "t": "⚡ 出招",
+    "x": 10,
+    "y": 780,
+    "w": 118,
+    "h": 56,
+    "inView": true
+   },
+   {
+    "t": "Buster",
+    "x": 136,
+    "y": 780,
+    "w": 118,
+    "h": 56,
+    "inView": true
+   },
+   {
+    "t": "♻ Custom",
+    "x": 262,
+    "y": 780,
+    "w": 118,
+    "h": 56,
+    "inView": true
+   }
+  ],
+  "tapAttack": {
+   "rect": {
+    "x": 69,
+    "y": 808
+   },
+   "handBefore": [
+    "spread",
+    "widesword",
+    "wide",
+    "widesword",
+    "recover"
+   ],
+   "handAfter": [
+    null,
+    "widesword",
+    "wide",
+    "widesword",
+    "recover"
+   ],
+   "projsBefore": 1,
+   "projsAfter": 2,
+   "reaction": true
+  },
+  "tapBuster": {
+   "rect": {
+    "x": 195,
+    "y": 808
+   },
+   "projsBefore": 2,
+   "projsAfter": 9,
+   "cdb": "Buster 冷卻中",
+   "reaction": true
+  }
+ }
+}

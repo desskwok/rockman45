@@ -1,0 +1,276 @@
+{
+ "buttons": {
+  "出招": {
+   "rect": [
+    "415x56"
+   ],
+   "before": {
+    "hand": [
+     "wide",
+     "widesword",
+     "homing",
+     "widesword",
+     "homing"
+    ],
+    "sel": 0,
+    "projs": 0,
+    "cdB": "Buster 就緒"
+   },
+   "after": {
+    "hand": [
+     null,
+     "widesword",
+     "homing",
+     "widesword",
+     "homing"
+    ],
+    "sel": -1,
+    "projs": 1,
+    "cdB": "Buster 就緒"
+   },
+   "reaction": true
+  },
+  "Buster": {
+   "rect": [
+    "415x56"
+   ],
+   "before": {
+    "projs": 1,
+    "cdB": "Buster 就緒",
+    "gauge": 10
+   },
+   "after": {
+    "projs": 2,
+    "cdB": "Buster 冷卻中",
+    "gauge": 20,
+    "fxs": [
+     "-20",
+     "集氣!"
+    ]
+   },
+   "reaction": true
+  },
+  "Custom": {
+   "rect": [
+    "415x56"
+   ],
+   "lowGauge": {
+    "before": 30,
+    "after": 30,
+    "toasts": [],
+    "reaction": false
+   },
+   "gaugeProgression": [
+    40,
+    40,
+    50,
+    60,
+    70,
+    70,
+    80,
+    90,
+    100
+   ],
+   "fullGauge": {
+    "before": {
+     "gauge": 100,
+     "hand": [
+      null,
+      "widesword",
+      "homing",
+      "widesword",
+      "homing"
+     ]
+    },
+    "after": {
+     "gauge": 0,
+     "hand": [
+      "barrier",
+      "widesword",
+      "homing",
+      "widesword",
+      "homing"
+     ],
+     "toasts": []
+    }
+   },
+   "reaction": true
+  }
+ },
+ "keys": {
+  "arrays": {
+   "ArrowUp": {
+    "before": "0,2",
+    "after": "0,2",
+    "pChanged": false,
+    "handled": "無 keydown 綁定（程式源頭無 Arrow 處理；移動自動）"
+   },
+   "ArrowDown": {
+    "before": "0,2",
+    "after": "0,1",
+    "pChanged": true,
+    "handled": "無 keydown 綁定（程式源頭無 Arrow 處理；移動自動）"
+   },
+   "ArrowLeft": {
+    "before": "0,1",
+    "after": "0,1",
+    "pChanged": false,
+    "handled": "無 keydown 綁定（程式源頭無 Arrow 處理；移動自動）"
+   },
+   "ArrowRight": {
+    "before": "0,1",
+    "after": "0,1",
+    "pChanged": false,
+    "handled": "無 keydown 綁定（程式源頭無 Arrow 處理；移動自動）"
+   }
+  },
+  "numbers": {
+   "1": {
+    "selBefore": 0,
+    "selAfter": 0,
+    "selInfo": "已選：Barrier（擋下一擊（吸收傷害））",
+    "ok": true
+   },
+   "2": {
+    "selBefore": 0,
+    "selAfter": 1,
+    "selInfo": "已選：Wide Sword（斬擊 30（面前 1-2 格×3 行，即時））",
+    "ok": true
+   },
+   "3": {
+    "selBefore": 1,
+    "selAfter": 2,
+    "selInfo": "已選：Homing（追蹤彈 25（行自動收斂追敵））",
+    "ok": true
+   },
+   "4": {
+    "selBefore": 2,
+    "selAfter": 3,
+    "selInfo": "已選：Wide Sword（斬擊 30（面前 1-2 格×3 行，即時））",
+    "ok": true
+   },
+   "5": {
+    "selBefore": 3,
+    "selAfter": 4,
+    "selInfo": "已選：Homing（追蹤彈 25（行自動收斂追敵））",
+    "ok": true
+   }
+  },
+  "z": {
+   "projsBefore": 8,
+   "fxs": [
+    "集氣!"
+   ],
+   "cdB": "Buster 冷卻中",
+   "reaction": true
+  },
+  "Space": {
+   "projsBefore": 0,
+   "fxs": [
+    "-16",
+    "-16",
+    "-16",
+    "-16",
+    "射擊"
+   ],
+   "cdB": "Buster 冷卻中",
+   "reaction": true
+  },
+  "x": {
+   "handBefore": [
+    "barrier",
+    "widesword",
+    "homing",
+    "widesword",
+    "homing"
+   ],
+   "handAfter": [
+    null,
+    "widesword",
+    "homing",
+    "widesword",
+    "homing"
+   ],
+   "cdB": "Buster 就緒",
+   "reaction": true
+  },
+  "Enter": {
+   "handBefore": [
+    null,
+    "widesword",
+    "homing",
+    "widesword",
+    "homing"
+   ],
+   "handAfter": [
+    null,
+    null,
+    "homing",
+    "widesword",
+    "homing"
+   ],
+   "reaction": true
+  },
+  "c_lowGauge": {
+   "gauge": 60,
+   "expect": "gauge<100 時 doCustom 直接 return（無反應，設計）"
+  },
+  "r": {
+   "ehpBefore": 1890,
+   "ehpAfter": 2000,
+   "hpAfter": 1000,
+   "reaction": true
+  },
+  "charge": {
+   "chargeReadyBefore": true,
+   "fxs": [
+    "集氣!"
+   ],
+   "projs": 2,
+   "charged": true
+  },
+  "other": {
+   "w": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   },
+   "a": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   },
+   "s": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   },
+   "d": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   },
+   "q": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   },
+   "e": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   },
+   "f": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   },
+   "g": {
+    "pChanged": false,
+    "ehpChanged": false,
+    "handChanged": false
+   }
+  }
+ },
+ "note": ""
+}

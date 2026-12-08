@@ -1,0 +1,16 @@
+{
+  "build": {
+    "path": "C:\\Users\\kwoky\\Temp\\rockman45\\prototype\\build\\index.html",
+    "sha": "bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e"
+  },
+  "index": {
+    "path": "C:\\Users\\kwoky\\Temp\\rockman45\\prototype\\index.html",
+    "sha": "bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e"
+  },
+  "server": {
+    "url": "http://localhost:8000/",
+    "note": "http=200 bytes=202714",
+    "sha": "bf8339c28b8feed6753bdd1d619189405c5ecf9cfbfe8a2436ec4b68cad0582e"
+  }
+}
+VERIFY_SHAS=OK

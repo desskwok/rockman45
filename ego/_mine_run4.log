@@ -1,0 +1,9 @@
+round-06: 13/13 FAIL=[] (11s)
+round-07: 6/6 FAIL=[] (14s)
+round-08: 13/13 FAIL=[] (15s)
+round-09: 11/13 FAIL=['1_觸控列＋互斥', '5_atk乘算'] (66s)
+    "ok": false,
+    "ok": false,
+round-10: 20/21 FAIL=['20_guards_4cards'] (17s)
+    "ok": false,
+round-11: 6/6 FAIL=[] (6s)

@@ -1,0 +1,64 @@
+=== build --check ===
+[sha] index=2a0598e6f6261496fc4148df032ffed60b38824dd41b4ad97987b67eca2ed985
+[sha] server=2a0598e6f6261496fc4148df032ffed60b38824dd41b4ad97987b67eca2ed985 (http=http://localhost:8000/ bytes=243955)
+[stat] bytes=243955 crlf=4867 bareLF=0 bom=True orig_sha256(stored)=2a0598e6f6261496fc4148df032ffed60b38824dd41b4ad97987b67eca2ed985
+[check] gate=OK three_way=True
+--- chk_visual_v1 exit=0
+
+--- chk-btn exit=0
+"pass": 4 "total": 4 
+--- chk-home exit=0
+"pass": 15 "total": 15 
+--- visual-check exit=0
+"pass": 11 "total": 11 
+--- zz_fixedbar exit=0
+"pass": 8 "total": 8 
+--- zz_railfit exit=1
+"pass": 3 "total": 4 
+=== run4 ===
+    "ok": false,
+round-10: 21/21 FAIL=[] (17s)
+round-11: 6/6 FAIL=[] (6s)
+=== rt ===
+"pass": 39
+"total": 39
+"fails": []
+=== http ===
+code=200 bytes=243955
+sha256sum: /c/Users/kwoky/Temp/acc2.html: No such file or directory
+2a0598e6f6261496fc4148df032ffed60b38824dd41b4ad97987b67eca2ed985 */c/Users/kwoky/Temp/rockman45/prototype/index.html
+=== fps子AI 痕跡 ===
+71:  .navi.player { display: block; filter: drop-shadow(0 0 6px #3d8bff); }
+72:  .navi.enemy  { display: block; filter: drop-shadow(0 0 7px var(--e)); }
+95:    filter: drop-shadow(0 0 6px var(--pc, #7df9ff)) drop-shadow(0 0 4px rgba(255,255,255,.5)); }
+112:    filter: drop-shadow(0 0 5px var(--tc, rgba(0,240,255,.6))); }
+126:  .proj.charged::before { filter: drop-shadow(0 0 12px #ffd94a) drop-shadow(0 0 6px #fff); }
+145:    filter: drop-shadow(0 0 6px var(--chg-col, #35d6ff)); }
+282:    filter: drop-shadow(0 0 6px rgba(255, 217, 74, .55)); /* clip 後補返金暈（挑刺#2） */ }
+369:    letter-spacing: .5px; filter: drop-shadow(0 0 5px rgba(255,217,74,.55)); }
+374:    filter: drop-shadow(0 0 3px #00f0ff); }
+377:    filter: drop-shadow(0 0 4px #00f0ff); opacity: 1;
+381:    border: 1px solid #00f0ff; position: relative; filter: drop-shadow(0 0 3px #00f0ff); }
+403:    filter: drop-shadow(0 0 10px rgba(0,240,255,.35));
+406:  /* 對話框：切角＋外發光（drop-shadow，非 box-shadow）*/
+411:    filter: drop-shadow(0 0 6px #00f0ff); }
+417:    filter: drop-shadow(0 0 6px #00f0ff); }
+424:    background: linear-gradient(90deg, #00f0ff, #39ffa8); filter: drop-shadow(0 0 5px #00f0ff); }
+430:    filter: drop-shadow(0 0 4px rgba(0,240,255,.55)); }
+444:    filter: drop-shadow(0 0 5px rgba(0,240,255,.6)); }
+599:    filter: drop-shadow(0 0 3px rgba(40, 224, 255, .7));
+622:    filter: drop-shadow(0 0 4px rgba(40, 224, 255, .65));
+660:    filter: drop-shadow(0 0 8px rgba(40, 224, 255, .30)); /* filter 喺 clip 後套用，唔會被裁 */
+677:    filter: drop-shadow(0 0 6px rgba(40, 224, 255, .30));
+691:    filter: drop-shadow(0 0 5px rgba(40, 224, 255, .8));
+736:    filter: drop-shadow(0 0 6px rgba(120,235,255,.75)); }
+802:    filter: drop-shadow(0 0 7px rgba(0, 240, 255, .55)); /* 批 C 修：clip-path 會裁走 box-shadow，改 drop-shadow（clip 後仍生效）*/
+11:  var PROJ_SPEED = 5.5;
+582:  function spawnSlash() {
+974:          spawnProj({ cls: "enemy", c: enemy.c + 0.5, r: rows8[i], dir: -1, side: "e", dmg: enemy.def.dmg, spd: 0.5 });
+1313:      spawnSlash();
+1370:      p.c += p.dir * PROJ_SPEED * (p.spd || 1) * dt;
+2092:    var rs = { hp: 0, atk: 0, spd: 0 };
+2247:      s.navi.roster.rockman = { exp: 0, level: 1, stats: { atk: 0, hp: 0, spd: 0 }, forms: [] };
+2249:    if (!r.stats || typeof r.stats !== "object") r.stats = { atk: 0, hp: 0, spd: 0 };
+3091:        roster: { rockman: { exp: 0, level: 1, stats: { atk: 0, hp: 0, spd: 0 }, forms: [] } }

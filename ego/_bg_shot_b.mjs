@@ -1,0 +1,18 @@
+import fs from "fs";
+const task = await taskSpace("bgs-" + Date.now());
+const page = task.page("p1");
+const ev = (s) => page.evaluate("(" + s + ")()");
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
+await page.goto("http://localhost:8000/");
+await page.waitForLoadState("domcontentloaded");
+await page.waitForTimeout(600);
+await ev("() => { localStorage.removeItem('rm45bg'); location.reload(); }");
+await page.waitForLoadState("domcontentloaded");
+await page.waitForTimeout(900);
+await ev("() => window.__rmBg.setMode('B')");
+await page.waitForTimeout(1200);
+const r = await page.cdp("Page.captureScreenshot", { format: "png" });
+fs.writeFileSync("C:/Users/kwoky/Temp/rockman45/shots/bg_b.png", Buffer.from(r.data, "base64"));
+await ev("() => localStorage.removeItem('rm45bg')");
+console.log("ok", fs.statSync("C:/Users/kwoky/Temp/rockman45/shots/bg_b.png").size);
+process.exit(0);

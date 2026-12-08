@@ -1,0 +1,17 @@
+rockman45 特效改動後全套安全網驗收 — 2026-12-07
+station: http://localhost:8000/ (pid 4209032, 未動)
+sha256 index.html = f3c98b8b498b88c76859cb861533c14c8be3f794c74b5b0bb5603f1acfcd7ce1  bytes=240410
+
+1. chk_visual_v1.mjs   11/12 (5 次) / 曾 1 次 12/12
+   FAIL pose_shoot_200ms :: {"ok":true,"sawAt":81,"idleAt":214,"log":[[81,"_shoot.png"],[96,"_shoot.png"],[103,"_shoot.png"],[214,"r_idle.png"]]}
+   5 次 sawAt = 91,116,59(PASS),81,84；idleAt = 584(1次異常),219,220,214,217
+2. run4.py             72/72  (06:13/13, 07:6/6, 08:13/13, 09:13/13, 10:21/21, 11:6/6)
+3. chk-btn.mjs         4/4
+4. chk-home.mjs        15/15
+5. visual-check.mjs    11/11
+6. zz_fixedbar.mjs     8/8
+7. zz_railfit.mjs      3/4  FAIL fit_320 (已知封頂例外)
+   FAIL fit_320 :: {"W":320,"sw":313,"cw":292,"n":6,"railRight":306,"lastRight":325,"tourneyRight":325,"tourneyW":42,"overflowed":true,"lastFullyVisible":false}
+8. _rt_test.mjs        39/39 fails=[]
+9. build.py --check    gate=OK three_way=True (build/index/server sha 三者一致)
+10. curl :8000         200

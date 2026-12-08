@@ -1,0 +1,25 @@
+// _dbg_start.mjs —— round-09 spdProbe 之前 state.p 點解 null
+const task = await taskSpace("dbg-" + Date.now());
+const page = task.page("p1");
+const ev = (s) => page.evaluate("(" + s + ")()");
+const wait = (ms) => page.waitForTimeout(ms);
+const J = async (e) => JSON.parse(await ev("() => JSON.stringify(" + e + ")"));
+const out = {};
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+await page.goto("http://localhost:8000/");
+await page.waitForLoadState("domcontentloaded");
+await ev("() => { try { localStorage.removeItem('rm45save'); localStorage.removeItem('rm45log'); } catch (e) {} }");
+await page.reload();
+await page.waitForLoadState("domcontentloaded");
+await wait(350);
+out.afterLoad = J("(() => { const s = __t.state(); return { battle: s.battle, p: !!s.p, e: !!s.e, home: s.home, homeOpen: __t.homeOpen() }; })()");
+const started = await ev("() => __t.startBattle()");
+await wait(300);
+out.startRet = started;
+out.afterStart = J("(() => { const s = __t.state(); return { battle: s.battle, p: !!s.p, e: !!s.e, gameOver: s.gameOver }; })()");
+await ev("() => { const k = new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }); window.dispatchEvent(k); }");
+await wait(300);
+out.afterR = J("(() => { const s = __t.state(); return { battle: s.battle, p: !!s.p, e: !!s.e, gameOver: s.gameOver, homeOpen: __t.homeOpen() }; })()");
+out.errs = await ev("() => window.__errs || 0");
+console.log(JSON.stringify(out, null, 1));
+process.exit(0);

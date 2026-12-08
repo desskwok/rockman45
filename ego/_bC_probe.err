@@ -1,0 +1,13 @@
+file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45
+      throw new Error("evaluate exception: " + (d.exception && d.exception.description || d.text));
+            ^
+
+Error: evaluate exception: TypeError: __t.showHome is not a function
+    at <anonymous>:1:117
+    at new Promise (<anonymous>)
+    at <anonymous>:1:92
+    at <anonymous>:1:263
+    at Page.evaluate (file:///C:/Users/kwoky/Temp/rockman45/ego/ego-shim.mjs:45:13)
+    at async file:///C:/Users/kwoky/Temp/rockman45/ego/_bC_probe.mjs:18:13
+
+Node.js v24.13.0
