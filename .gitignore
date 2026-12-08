@@ -1,0 +1,31 @@
+# === 版權物：GBA ROM 同其衍生物（絕不上傳） ===
+*.gba
+*.gbc
+*.bin
+*.4bpp
+*.8bpp
+lz*.png
+seg*.png
+sheet*.png
+
+# === 臨時/掃描垃圾 ===
+_tmp*
+_probe*
+_diag*
+_apply*
+shots/
+*.bak
+*.bak-*
+node_modules/
+
+# === 大檔/壓縮包（唔使入 repo） ===
+*.zip
+*.7z
+*.rar
+
+# === 系統/編輯器 ===
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/
+*.pyc
