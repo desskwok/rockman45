@@ -102,7 +102,9 @@
     widesword: { name: "Wide Sword", kind: "melee", dmg: 30, mb: 16, info: "斬擊 30（面前 1-2 格×3 行，即時）" },
     spread:    { name: "Spread", kind: "spread", dmg: 15, mb: 10, info: "3 發直彈各 15 傷（行夾邊去重）" }, // MB推測
     homing:    { name: "Homing", kind: "homing", dmg: 25, mb: 15, info: "追蹤彈 25（行自動收斂追敵）" }, // MB推測
-    barrier:   { name: "Barrier", kind: "shield", mb: 7, info: "擋下一擊（吸收傷害）" }
+    barrier:   { name: "Barrier", kind: "shield", mb: 7, info: "擋下一擊（吸收傷害）" },
+    panelgrab: { name: "Panel Grab", kind: "panelgrab", mb: 6, info: "搶對手 1 格變己方（可走入敵半場）" },
+    panelout:  { name: "Panel Out", kind: "panelout", mb: 6, info: "破壞面前 1 格變禁行（雙方不可行）" }
   };
 
   // P6 任務表：只讀常數；type 對應 progress.counts 嘅欄
@@ -115,8 +117,8 @@
     { id: "q6", title: "五勝", type: "wins", target: 5, reward: { z: 500 } }
   ];
 
-  // P6 對換表：2 碎片 → 1 張（8 款全換）
-  var EXCHANGE = ["cannon", "wide", "bomb", "recover", "widesword", "spread", "homing", "barrier"];
+  // P6 對換表：2 碎片 → 1 張（10 款全換，含地形 chip）
+  var EXCHANGE = ["cannon", "wide", "bomb", "recover", "widesword", "spread", "homing", "barrier", "panelgrab", "panelout"];
 
   // P6 強化表：上限／每級價（價 = cost × 下一級）
   var SHOP = {
@@ -130,6 +132,103 @@
   var projs = [], burns = [];
   var timers = [];
   var cells = [];
+  // 地形權屬 state：0 無主／1 己方／2 禁行（平行陣列；restart 重建）
+  var terrain = [];
+  var terrainUntil = []; // F4：每格地形到期時刻（0＝唔到期）；與 terrain 平行
+  var TERRAIN_BLOCK_MS = 5000; // F4：panelout 禁行／panelgrab 己方格一律 5 秒（防敵永久卡死）
+  function resetTerrain() {
+    var r, c;
+    terrain = [];
+    terrainUntil = [];
+    for (r = 0; r < ROWS; r++) {
+      terrain[r] = [];
+      terrainUntil[r] = [];
+      for (c = 0; c < COLS; c++) { terrain[r][c] = 0; terrainUntil[r][c] = 0; }
+    }
+  }
+  // F4：到期同步——到點就清返 0 並 re-apply class（blockedAt／ownedAt／terrainTick 共用）
+  function syncTerrainAt(r, c) {
+    if (!(terrain[r] && terrain[r][c])) return;
+    var u = (terrainUntil[r] && terrainUntil[r][c]) || 0;
+    if (u && Date.now() >= u) {
+      terrain[r][c] = 0;
+      terrainUntil[r][c] = 0;
+      applyTerrainClass(r, c);
+    }
+  }
+  // F4：每幀掃到期（就算冇人 query 該格，class 都會即時 re-apply）
+  function terrainTick() {
+    var r, c;
+    for (r = 0; r < ROWS; r++) {
+      if (!terrain[r]) continue;
+      for (c = 0; c < COLS; c++) if (terrain[r][c]) syncTerrainAt(r, c);
+    }
+  }
+  function blockedAt(r, c) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+    syncTerrainAt(r, c); // F4：到期當 0
+    return !!(terrain[r] && terrain[r][c] === 2);
+  }
+  function ownedAt(r, c) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+    syncTerrainAt(r, c); // F4：玩家格同款，到期當 0
+    return !!(terrain[r] && terrain[r][c] === 1);
+  }
+  function applyTerrainClass(r, c) {
+    var el = cells[r] && cells[r][c];
+    if (!el) return;
+    el.classList.remove("terr-p", "terr-b");
+    var t = terrain[r] && terrain[r][c];
+    if (t === 1) el.classList.add("terr-p");
+    else if (t === 2) el.classList.add("terr-b");
+  }
+  function applyAllTerrain() {
+    var r, c;
+    for (r = 0; r < ROWS; r++)
+      for (c = 0; c < COLS; c++) applyTerrainClass(r, c);
+  }
+  // 玩家可否踏入：敵半場只准入己方格；禁行一律唔得
+  function playerCanEnter(r, c) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+    if (blockedAt(r, c)) return false;
+    if (c <= 2) return true;
+    return ownedAt(r, c);
+  }
+  function filterPlayerDirs(dirs) {
+    var out = [], i, d;
+    for (i = 0; i < dirs.length; i++) {
+      d = dirs[i];
+      // F5：同行 up/down（唔跨欄）只攔禁行、唔要求己方格；只對 c+1 跨欄入敵半場要求權屬
+      if (d.c > player.c) { if (playerCanEnter(d.r, d.c)) out.push(d); }
+      else if (!blockedAt(d.r, d.c)) out.push(d);
+    }
+    return out;
+  }
+  function filterBlockedDirs(dirs) {
+    var out = [], i;
+    for (i = 0; i < dirs.length; i++)
+      if (!blockedAt(dirs[i].r, dirs[i].c)) out.push(dirs[i]);
+    return out;
+  }
+  // load clamp：目標格唔合法（禁行／半場權屬唔啱）→ 沿行搵最近合法格；
+  // F1：玩家只可落 c<=2 或 ownedAt 格、敵人只可落 c>=3 格；一個都冇 → 翻返原位（唔亂搬）
+  function clampOffBlocked(pos, fallbackC, fallbackR) {
+    var d, nc, origC = pos.c, origR = pos.r, isP = (pos === player);
+    function legal(c) {
+      if (blockedAt(pos.r, c)) return false;
+      if (isP) return c <= 2 || ownedAt(pos.r, c);
+      return c >= 3;
+    }
+    if (legal(pos.c)) return pos;
+    for (d = 1; d <= COLS; d++) {
+      nc = pos.c - d;
+      if (nc >= 0 && legal(nc)) { pos.c = nc; return pos; }
+      nc = pos.c + d;
+      if (nc < COLS && legal(nc)) { pos.c = nc; return pos; }
+    }
+    pos.c = origC; pos.r = origR; // 都唔得：翻返原位（fallback 參數保留相容，但唔跨半場硬搬）
+    return pos;
+  }
   var _cellXYCache = null; // 批 C 修：格中心相對 #grid-wrap 快取（入戰/resize 建一次，避每幀 getBoundingClientRect）
   var lastCC = -1, lastSC = -1; // 上次加 charge／shielded 嘅玩家格 index（免每幀全掃 DOM）
   var lastPoseIdx = -1; // 上次立繪擺位格 index（變格先寫 style）
@@ -202,12 +301,16 @@
       }
       return valid;
     }
-    // fallback：舊邏輯生成 36 張（4×5＋4×4＝DECK_SIZE；壞檔／手改檔保底）
+    // fallback：補返舊 8 款原有張數（5/4/4/4/4/3/3/4＝31 張，唔好削）；
+    // 新 2 款（panelgrab/panelout）嘅額外張數用抽卡池補夠 DECK_SIZE（36）
     var f = [];
-    var oldTypes = ["cannon", "wide", "bomb", "recover"];
-    var newTypes = ["widesword", "spread", "homing", "barrier"];
-    for (i = 0; i < oldTypes.length; i++) for (j = 0; j < 5; j++) f.push(oldTypes[i]);
-    for (i = 0; i < newTypes.length; i++) for (j = 0; j < 4; j++) f.push(newTypes[i]);
+    var oldDeck = [["cannon", 5], ["wide", 4], ["bomb", 4], ["recover", 4],
+                   ["widesword", 4], ["spread", 3], ["homing", 3], ["barrier", 4]];
+    var terrPool = ["panelgrab", "panelout"];
+    for (i = 0; i < oldDeck.length; i++)
+      for (j = 0; j < oldDeck[i][1]; j++) f.push(oldDeck[i][0]);
+    for (j = 0; j < terrPool.length; j++) f.push(terrPool[j]); // 新 2 款各 1
+    while (f.length < DECK_SIZE) f.push(terrPool[Math.floor(Math.random() * terrPool.length)]);
     for (i = f.length - 1; i > 0; i--) {
       var k = Math.floor(Math.random() * (i + 1));
       var t = f[i]; f[i] = f[k]; f[k] = t;
@@ -244,6 +347,7 @@
         cells[r][c] = d;
       }
     }
+    applyAllTerrain(); // buildGrid 尾段統一 re-apply（restart 重建後地形 class 唔流失）
   }
 
   function cellSize() {
@@ -263,6 +367,11 @@
   function chipCells(type) {
     var pr = player.r, pc = player.c, out = [], rr, cc, btc, rows, i;
     if (type === "recover" || type === "barrier") return [{ r: pr, c: pc }];
+    if (type === "panelgrab") return [{ r: enemy.r, c: enemy.c }]; // 目標格定死：搶對手脚下
+    if (type === "panelout") {
+      if (pc >= COLS - 1) return []; // F2：面前冇格（c=5）→ 唔 clamp 落自己脚下；highlight 唔好誤導
+      return [{ r: pr, c: pc + 1 }]; // 目標格定死：面前 1 格
+    }
     if (type === "widesword") {
       for (rr = Math.max(0, pr - 1); rr <= Math.min(2, pr + 1); rr++)
         for (cc = pc + 1; cc <= Math.min(5, pc + 2); cc++) out.push({ r: rr, c: cc });
@@ -397,7 +506,14 @@
       if (type) {
         d.dataset.chip = type;
         // 卡面：深色遮罩 + SVG 原比例（contain），文字仍可讀
-        d.style.backgroundImage = 'linear-gradient(rgba(6,9,15,.74), rgba(6,9,15,.74)), url("assets/chips/chip_' + type + '.svg")';
+        // 地形 chip 冇新 SVG → renderHand 特判 CSS 漸變 fallback（唔准空白卡）
+        if (type === "panelgrab" || type === "panelout") {
+          d.style.backgroundImage = (type === "panelgrab")
+            ? "linear-gradient(135deg, rgba(61,139,255,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #1a3a6b, #0d1f3c)"
+            : "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)";
+        } else {
+          d.style.backgroundImage = 'linear-gradient(rgba(6,9,15,.74), rgba(6,9,15,.74)), url("assets/chips/chip_' + type + '.svg")';
+        }
       }
       h.appendChild(d);
     }
@@ -1223,11 +1339,12 @@
     else if (skill.fx === "slow") { slowUntil = now + 2000; skill.last = "slow"; fx("SLOW!", player.c, player.r, "#81d4fa"); }
     else if (skill.fx === "push") {
       skill.pushAcc += 0.5; // 推力 0.5 格（累積滿 1 格先實際推）
-      skill.last = "push";
+      var _pn = Math.min(COLS - 1, player.c + 1);
+      var _pblk = blockedAt(player.r, _pn); // 禁行格唔准入（穿模攔截）
+      if (!_pblk) skill.last = "push"; // F6：目的地禁行 → 人冇郁，唔寫 s.last
       if (skill.pushAcc >= 1) {
         skill.pushAcc -= 1;
-        player.c = Math.min(COLS - 1, player.c + 1);
-        fx("推!", player.c, player.r, "#1e88e5");
+        if (!_pblk) { player.c = _pn; fx("推!", player.c, player.r, "#1e88e5"); } // F6：唔出 fx
       }
     }
   }
@@ -1282,9 +1399,13 @@
         if (now >= vacuum.until) vacuum = null;
         else if (now >= vacuum.tickAt) {
           vacuum.tickAt = now + 500;
-          player.c = Math.max(0, Math.min(COLS - 1, player.c + vacuum.dir));
-          s.last = "vacuum:tick";
-          fx("風 -8", player.c, player.r, "#26c6da");
+          var _vn = Math.max(0, Math.min(COLS - 1, player.c + vacuum.dir));
+          var _vblk = blockedAt(player.r, _vn); // 禁行格唔准入
+          if (!_vblk) {
+            player.c = _vn;
+            s.last = "vacuum:tick"; // F6：目的地禁行 → 人冇郁，唔寫 s.last／唔出 fx
+            fx("風 -8", player.c, player.r, "#26c6da");
+          }
           hurtPlayer(8);
         }
       }
@@ -1619,6 +1740,7 @@
         // 同行必避：每 tick 必郁（豁免行動率閘，維持現狀）；up/down 優先安全行（A）
         if (player.r > 0) dirs.push({ c: player.c, r: player.r - 1 });
         if (player.r < ROWS - 1) dirs.push({ c: player.c, r: player.r + 1 });
+        dirs = filterPlayerDirs(dirs); // 禁行攔截＋己方格放寬
         cand = pickMove(dirs);
         if (cand) { player.c = cand.c; player.r = cand.r; }
       }
@@ -1626,8 +1748,12 @@
       dirs = [];
       if (player.c > 0) dirs.push({ c: player.c - 1, r: player.r });
       if (player.c < 2) dirs.push({ c: player.c + 1, r: player.r });
+      // 抢格放寬：連續己方格可走入敵半場（c≥3 只准入己方）
+      if (player.c >= 2 && player.c < COLS - 1 && ownedAt(player.r, player.c + 1))
+        dirs.push({ c: player.c + 1, r: player.r });
       if (player.r > 0) dirs.push({ c: player.c, r: player.r - 1 });
       if (player.r < ROWS - 1) dirs.push({ c: player.c, r: player.r + 1 });
+      dirs = filterPlayerDirs(dirs); // 禁行攔截＋己方格放寬（一刀過濾）
       cand = pickMove(dirs);
       if (cand && !(cand.c === enemy.c && cand.r === enemy.r)) {
         player.c = cand.c;
@@ -1679,8 +1805,8 @@
     if (style === "rhythm") {
       if (!enemy.rhythmDir) enemy.rhythmDir = Math.random() < 0.5 ? -1 : 1;
       var nr = enemy.r + enemy.rhythmDir;
-      if (nr < 0 || nr >= ROWS) { enemy.rhythmDir = -enemy.rhythmDir; nr = enemy.r + enemy.rhythmDir; }
-      enemy.r = nr;
+      if (nr < 0 || nr >= ROWS || blockedAt(nr, enemy.c)) { enemy.rhythmDir = -enemy.rhythmDir; nr = enemy.r + enemy.rhythmDir; }
+      if (nr >= 0 && nr < ROWS && !blockedAt(nr, enemy.c)) enemy.r = nr;
       render();
       return;
     }
@@ -1690,12 +1816,14 @@
     if (enemy.r < ROWS - 1) dirs.push({ c: enemy.c, r: enemy.r + 1 });
     // rush 額外前壓格（brief「額外加分：多郁一步向前」）— 受 2×pushRate 機率，唔好每 tick 必加（否則 2 秒釘死 c=3）
     if (style === "rush" && enemy.c > 3 && Math.random() < Math.min(1, enemy.def.pushRate * 2)) dirs.push({ c: enemy.c - 1, r: enemy.r });
+    dirs = filterBlockedDirs(dirs); // 禁行攔截（enemyAI 一刀過濾）
     var _cBefore = enemy.c;
     var pick = enemyPick(dirs, style);
     if (pick) { enemy.c = pick.c; enemy.r = pick.r; }
     // baseline 前壓（brief 明文「嗰行保留做 baseline」）：獨立執行、唔經候選格評分 → turtle 都會郁（挑刺 P1-1 修）
-    // 前壓格必先過避彈評估（挑刺 C1 修）：唔好喺避完彈後行入玩家彈道
+    // 前壓格必先過避彈評估（挑刺 C1 修）：唔好喺避完彈後行入玩家彈道；禁行格唔准入（baseline 攔截）
     if (enemy.c === _cBefore && enemy.c > 3 && Math.random() < enemy.def.pushRate &&
+        !blockedAt(enemy.r, enemy.c - 1) &&
         moveThreatSide(enemy.c - 1, enemy.r, style === "turtle" ? 1.2 : 0.4, "p") === Infinity) enemy.c--;
     render();
   }
@@ -1751,6 +1879,13 @@
     if (selected < 0 || !hand[selected]) return;
     var type = hand[selected];
     var def = CHIP_DEFS[type];
+    // F2/F3：唔合法目標 → 唔消耗 chip、唔入冷卻、唔出招，只提示
+    if (def.kind === "panelout" && player.c >= COLS - 1) {
+      glogEv("paneloutBlocked", { msg: "前面冇格" }); toast("前面冇格"); return;
+    }
+    if (def.kind === "panelgrab" && blockedAt(enemy.r, enemy.c)) {
+      glogEv("panelgrabDead", { msg: "嗰格已毀" }); toast("嗰格已毀"); return;
+    }
     var mul = atkMul(loadGame()); // P6 M9：呼叫側乘（p.dmg 位唔再乘）
     hand[selected] = null;
     chipUntil = Date.now() + CHIP_CD;
@@ -1780,6 +1915,24 @@
     } else if (def.kind === "shield") {
       if (player.shield) { hand[selected] = type; chipUntil = 0; fx("Shield up!", player.c, player.r, "#6ec1ff"); }
       else { player.shield = true; fx("BARRIER", player.c, player.r, "#6ec1ff"); glogEv("shieldOn", {}); }
+    } else if (def.kind === "panelgrab") {
+      var pgr = enemy.r, pgc = enemy.c;
+      if (pgr >= 0 && pgr < ROWS && pgc >= 0 && pgc < COLS) {
+        terrain[pgr][pgc] = 1;
+        terrainUntil[pgr][pgc] = Date.now() + TERRAIN_BLOCK_MS; // F4：時限 5s（玩家格同款）
+        applyTerrainClass(pgr, pgc);
+        fx("搶格!", pgc, pgr, "#4da3ff");
+        glogEv("panelgrab", { r: pgr, c: pgc });
+      }
+    } else if (def.kind === "panelout") {
+      var por = player.r, poc = player.c + 1; // F2：c=5 已被前置 guard 攔（前面冇格），唔會 clamp 落自己脚下
+      if (por >= 0 && por < ROWS && poc >= 0 && poc < COLS) {
+        terrain[por][poc] = 2;
+        terrainUntil[por][poc] = Date.now() + TERRAIN_BLOCK_MS; // F4：時限 5s（防敵永久卡死）
+        applyTerrainClass(por, poc);
+        fx("破格!", poc, por, "#ff6b7a");
+        glogEv("panelout", { r: por, c: poc });
+      }
     } else {
       spawnProj({ cls: type === "cannon" ? "cannon" : "wide", c: player.c + 0.3,
         r: player.r, dir: 1, side: "p", dmg: Math.max(1, Math.round(def.dmg * mul)), kind: type });
@@ -1891,6 +2044,7 @@
         if (!manualSkillTick) updateSkills(dt);
       } // 組牌／揀對手／地圖／商店／撤退確認期間零推進
       var now = Date.now(), i;
+      terrainTick(); // F4：每幀掃地形時限，到期即清 0＋re-apply class（唔靠 query 先同步）
       for (i = burns.length - 1; i >= 0; i--) {
         if (burns[i].until <= now) burns.splice(i, 1);
       }
@@ -1955,6 +2109,7 @@
     player = { c: 0, r: 1, hp: hpVal(sv && sv.progress ? sv.progress.hp : curMaxHp, curMaxHp), shield: false };
     enemy = { c: 5, r: 1, hp: oppDef.hp, maxHp: oppDef.hp, def: oppDef, wave: 1, moveAt: Date.now() + 2500 };
     resetSkill(oppDef); // P8 D：每次開戰重置 skillFx 計時
+    resetTerrain(); applyAllTerrain(); // 地形：每局清零並 re-apply class（restart 重建唔流失）
     document.documentElement.style.setProperty("--e", oppDef.color);
     document.documentElement.style.setProperty("--e2", oppDef.color);
     var eLbl = $("e-hp-label");
@@ -2184,10 +2339,29 @@
     if (!id || !CHIP_DEFS[id]) return false;
     var m = $("chipInfo"), img = $("ci-img"), nm = $("ci-nm"), inf = $("ci-info");
     if (!m || !img) return false;
-    img.style.display = "";
-    img.onerror = function () { this.style.display = "none"; }; // SVG 欠一：隱藏圖，不出 broken icon
-    img.src = "assets/chips/chip_" + id + ".svg";
-    img.alt = CHIP_DEFS[id].name;
+    var fb = $("ci-fb");
+    if (id === "panelgrab" || id === "panelout") {
+      // F8：地形 chip 冇新 SVG → CSS 漸變＋文字 fallback（同 renderHand 同款），唔准指 chip_<id>.svg
+      img.style.display = "none";
+      img.removeAttribute("src");
+      if (!fb) {
+        fb = document.createElement("div");
+        fb.id = "ci-fb";
+        fb.className = "ci-fb";
+        img.parentNode.insertBefore(fb, img);
+      }
+      fb.style.display = "";
+      fb.style.backgroundImage = (id === "panelgrab")
+        ? "linear-gradient(135deg, rgba(61,139,255,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #1a3a6b, #0d1f3c)"
+        : "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)";
+      fb.textContent = CHIP_DEFS[id].name;
+    } else {
+      if (fb) fb.style.display = "none";
+      img.style.display = "";
+      img.onerror = function () { this.style.display = "none"; }; // SVG 欠一：隱藏圖，不出 broken icon
+      img.src = "assets/chips/chip_" + id + ".svg";
+      img.alt = CHIP_DEFS[id].name;
+    }
     if (nm) nm.textContent = CHIP_DEFS[id].name;
     if (inf) inf.textContent = CHIP_DEFS[id].info;
     m.classList.add("show");
@@ -3344,11 +3518,22 @@
       row.innerHTML = '<div class="dv-nm">' + def.name + '</div>' +
         '<div class="dv-info">' + def.info + ' · MB ' + def.mb + '</div>' +
         '<div class="dv-owned">擁有 ' + owned[id] + '</div>';
-      var thumb = document.createElement("img");
-      thumb.className = "dv-thumb";
-      thumb.alt = def.name;
-      thumb.src = "assets/chips/chip_" + id + ".svg";
-      thumb.onerror = function () { this.style.display = "none"; }; // 無 SVG：退回文字行，不露白
+      var thumb;
+      if (id === "panelgrab" || id === "panelout") {
+        // F8：地形 chip 冇新 SVG → div fallback（CSS 漸變＋文字，同 renderHand 同款），唔准指 chip_<id>.svg
+        thumb = document.createElement("div");
+        thumb.className = "dv-thumb dv-thumb-fb";
+        thumb.style.backgroundImage = (id === "panelgrab")
+          ? "linear-gradient(135deg, rgba(61,139,255,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #1a3a6b, #0d1f3c)"
+          : "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)";
+        thumb.textContent = def.name;
+      } else {
+        thumb = document.createElement("img");
+        thumb.className = "dv-thumb";
+        thumb.alt = def.name;
+        thumb.src = "assets/chips/chip_" + id + ".svg";
+        thumb.onerror = function () { this.style.display = "none"; }; // 無 SVG：退回文字行，不露白
+      }
       row.insertBefore(thumb, row.firstChild);
       var star = document.createElement("button");
       star.className = "dv-star" + (deckReg === id ? " on" : "") + (def.mb > REG_CAP ? " over" : "");
@@ -3703,6 +3888,8 @@
         gauge: gauge, hand: hand.slice(), deck: deck.length,
         gameOver: gameOver, projs: projs.length, burns: burns.length,
         shield: !!player.shield,
+        // F10豁免：terrain 唔入 save（saveGame 唔存 terrain；現時無續戰，reload 後全 0）
+        terrain: (function () { var t = [], r, c; for (r = 0; r < ROWS; r++) { t[r] = []; for (c = 0; c < COLS; c++) t[r][c] = (terrain[r] && terrain[r][c]) || 0; } return t; })(),
         chargeReady: (Date.now() - chargeStart >= CHARGE_MS) && (Date.now() >= busterUntil) && chargeStart > 0 };
     },
     startBattle: function () {
@@ -3728,8 +3915,16 @@
       chipUntil = 0; selected = -1; render();
     },
     setPos: function (p, e) {
-      if (p) { player.c = Math.max(0, Math.min(COLS - 1, p.c | 0)); player.r = Math.max(0, Math.min(ROWS - 1, p.r | 0)); }
-      if (e) { enemy.c = Math.max(0, Math.min(COLS - 1, e.c | 0)); enemy.r = Math.max(0, Math.min(ROWS - 1, e.r | 0)); }
+      if (p) {
+        player.c = Math.max(0, Math.min(COLS - 1, p.c | 0));
+        player.r = Math.max(0, Math.min(ROWS - 1, p.r | 0));
+        clampOffBlocked(player, 0, 1); // load clamp：禁行格唔准入
+      }
+      if (e) {
+        enemy.c = Math.max(0, Math.min(COLS - 1, e.c | 0));
+        enemy.r = Math.max(0, Math.min(ROWS - 1, e.r | 0));
+        clampOffBlocked(enemy, COLS - 1, 1); // load clamp：禁行格唔准入
+      }
       render();
     },
     shield: function () { return !!player.shield; },
@@ -4201,6 +4396,7 @@
       try { saveGame(loadGame()); } catch (e1) {}
     }
   } catch (e0) {}
+  resetTerrain();
   buildGrid();
   // P7a／M1：boot 永遠返主頁，唔讀任何 sessionStorage 標記、唔自動開戰
   battleActive = false;
