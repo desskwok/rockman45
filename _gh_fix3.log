@@ -1,0 +1,47 @@
+$ git add -A
+  rc=0
+  [err] warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_charge_unify.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_charge_unify_v2.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_enemy_movestyle.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '_brief_fx_install.md', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of '
+[1] staged = 894
+[2] ✅ 冇版權物/垃圾 — 894 檔 / 32.1 MB
+$ git commit -m Add prototype, assets, acceptance tools, docs
+  rc=0
+  [main 3f26c62] Add prototype, assets, acceptance tools, docs
+   894 files changed, 133077 insertions(+)
+   create mode 100644 PROGRESS.md
+   create mode 100644 _brief_charge_unify.md
+   create mode 100644 _brief_charge_unify_v2.md
+   create mode 100644 _brief_enemy_movestyle.md
+   create mode 100644 _brief_fx_install.md
+   create mode 100644 _brief_muzzle_anchor.md
+   create mode 100644 _brief_muzzle_anchor_v4.md
+   create mode 100644 _brief_player_death_fx.md
+   create mode 100644 _brief_player_fx_y.md
+   create mode 100644 _brief_qteacher.md
+   create mode 100644 _charge_fx_newold_report.md
+   create mode 100644 _check.js
+   create mode 100644 _chk_extract.js
+   create mode 100644 _chk_p8.js
+   create mode 100644 _chkbtn.js
+   create mode 100644 _corner_home.png
+   create mode 100644 _corner_home_zoom.png
+   create mode 100644 _corner_opp.png
+   create mode 100644 _corner_shop.png
+   create mode 100644 _critique_charge_unify.md
+   create mode 100644 _critique_enemy_movestyle.md
+   create mode 100644 _critique_moveA_diff.md
+   create mode 100644 _critique_moveA_fix2_diff.md
+   create mode 100644 _critique_moveA_fix2_report.md
+   create mode 100644 _critique_moveA_fix3_diff.md
+   create mode 100644 _critique_moveA_report.md
+   create mo
+$ git push origin main
+  rc=0
+  [err] To https://github.com/desskwok/rockman45.git
+     4c1a5a1..3f26c62  main -> main
+[4] remote refs: 3f26c62dd7a52498739e06a92684d1451b21035d	refs/heads/main
+[4] ✅ push 完成

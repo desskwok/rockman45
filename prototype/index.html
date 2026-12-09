@@ -1613,7 +1613,7 @@
      characters.json 只服務標定工具；fetch 到就覆寫（server root = prototype/ → 路徑必須 src/characters.json，P1-3）。 */
   var MUZZLE_DEF = { player: [0.9989, 0.2908] };   // 0.9989 = 895/896（PNG 最右實心 column）；0.2908 = 349/1200
   var MUZZLE = { player: MUZZLE_DEF.player.slice() };
-  var poseRectCache = null, muzzleReady = false, posePlaced = false, muzzleWarned = false;
+  var poseRectCache = null, muzzleReady = false, posePlaced = false, muzzleWarned = false, cuReadyShown = false;
   try {
     fetch("src/characters.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j) return;
@@ -2018,7 +2018,11 @@
         any = true;
         var x, y, op, sc = q.s0 + (q.s1 - q.s0) * t, rot = q.rot || 0;
         if (q.collect) {
-          if (q.followFn) { var _f = q.followFn(); if (_f) { q.tx = _f.x; q.ty = _f.y; } } // 終點每幀追目標（角色移動唔甩粒子）
+          if (q.followFn) { var _f = q.followFn(); if (_f) {
+          // 挑刺 A1 修：起終點一齊平移 — 只搬 tx 會令 sx 凍結、角色移格時粒子硬跳一格
+          var _fdx = _f.x - q.tx, _fdy = _f.y - q.ty;
+          q.tx += _fdx; q.ty += _fdy; q.sx += _fdx; q.sy += _fdy;
+        } } // 終點每幀追目標（角色移動唔甩粒子），起點同步搬 → 保持環繞偏移（A2）
           var e = t * t; // 加速入中心
           x = q.sx + (q.tx - q.sx) * e;
           y = q.sy + (q.ty - q.sy) * e;
@@ -2172,8 +2176,8 @@
     var cs = Math.max(26, s.w * 0.5);
     var _cuY = q.y + playerFxDY();   // 立繪矩形中心 Y
     cuCore.style.left = q.x + "px"; cuCore.style.top = _cuY + "px";
-    cuCore.style.width = cuCore.style.height = cs + "px"; cuCore.style.opacity = ".92";
-    cuHalo.style.left = q.x + "px"; cuHalo.style.top = _cuY + "px";
+    cuCore.style.visibility = "visible"; cuCore.style.width = cuCore.style.height = cs + "px"; cuCore.style.opacity = ".92";
+    cuHalo.style.visibility = "visible"; cuHalo.style.left = q.x + "px"; cuHalo.style.top = _cuY + "px";
     cuHalo.style.width = cuHalo.style.height = (cs * 1.5) + "px"; cuHalo.style.opacity = ".85";
     if (!cuCore._anim && cuCore.animate) {
       try { cuCore._anim = cuCore.animate([{ transform: "translate(-50%,-50%) scale(.9)" }, { transform: "translate(-50%,-50%) scale(1.06)" }, { transform: "translate(-50%,-50%) scale(.9)" }], { duration: 760, iterations: Infinity, easing: "ease-in-out" }); } catch (e) {}
@@ -2181,16 +2185,21 @@
     }
   }
   function fxChargeHideReady() {
-    if (cuCore) cuCore.style.opacity = "0";
-    if (cuHalo) cuHalo.style.opacity = "0";
+    // visibility 隱形（挑刺 F1-F3/F6/F10 方案）：WAAPI opacity 動畫係 animation origin 蓋過 inline opacity；cancel 雖隱到但令 halo 每次由 ct=0 重播、同 core free-run 反相。visibility 不郁動畫相位、唔跳位、devtools 改返 opacity 都照 hidden
+    if (cuCore) { cuCore.style.opacity = "0"; cuCore.style.visibility = "hidden"; }
+    if (cuHalo) { cuHalo.style.opacity = "0"; cuHalo.style.visibility = "hidden"; }
   }
   function fxChargeUpdate(now) {
-    if (!battleActive || !player || !enemy) { fxChargeHideReady(); return; }
+    if (!battleActive || !player || !enemy) { cuReadyShown = false; fxChargeHideReady(); return; }   // 離戰清旗（主頁→開戰，防殘留令第一鋪唔補讀 cache）
     if (deckOpen || oppOpen || mapOpen || shopOpen || rtOpen) { fxChargeHideReady(); return; }
-    if (!chargeStart) { fxChargeHideReady(); return; }
+    if (!chargeStart) { cuReadyShown = false; fxChargeHideReady(); return; }   // 射擊/reset 後清旗，下次現身先會補讀 cache
     var el = now - chargeStart;
-    if (el >= CHARGE_MS) { fxChargeShowReady(); }
+    if (el >= CHARGE_MS) {
+      if (!cuReadyShown) { cuReadyShown = true; cachePoseRect(); }   // 剛現身嗰刻先補讀立繪 rect 一次（一次性）：防用舊 poseRectCache 致球/halo top lag 100-250ms
+      fxChargeShowReady();
+    }
     else {
+      cuReadyShown = false;
       fxChargeHideReady();
       if (el > 60 && now - cuLast >= CU_EMIT_MS) { cuLast = now; fxChargeEmit(); }
     }
@@ -2847,7 +2856,9 @@
     var pick = enemyPick(dirs, style);
     if (pick) { enemy.c = pick.c; enemy.r = pick.r; }
     // baseline 前壓（brief 明文「嗰行保留做 baseline」）：獨立執行、唔經候選格評分 → turtle 都會郁（挑刺 P1-1 修）
-    if (enemy.c === _cBefore && enemy.c > 3 && Math.random() < enemy.def.pushRate) enemy.c--;
+    // 前壓格必先過避彈評估（挑刺 C1 修）：唔好喺避完彈後行入玩家彈道
+    if (enemy.c === _cBefore && enemy.c > 3 && Math.random() < enemy.def.pushRate &&
+        moveThreatSide(enemy.c - 1, enemy.r, style === "turtle" ? 1.2 : 0.4, "p") === Infinity) enemy.c--;
     render();
   }
 
