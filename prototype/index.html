@@ -58,10 +58,20 @@
     box-shadow: inset 0 0 14px #000, inset 0 0 0 1px rgba(255,80,80,.45);
     border-color: #6a3038;
     background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,70,70,.22) 6px 12px); }
+  /* L2 裂格：獨立 ::after overlay（只用 background-image longhand ＋ box-shadow，
+     唔郁 background 簡寫、唔用 !important → 同 terr-p／terr-b／burning／seedcell 共存） */
+  .cell.terr-c::after { content: ""; position: absolute; inset: 0; z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(52deg, transparent 0 34%, rgba(255,240,175,.92) 34% 37%, transparent 37% 63%,
+        rgba(255,206,80,.8) 63% 66%, transparent 66%),
+      linear-gradient(128deg, transparent 0 50%, rgba(255,255,255,.62) 50% 52.5%, transparent 52.5% 76%,
+        rgba(255,226,135,.6) 76% 78.5%, transparent 78.5%);
+    box-shadow: inset 0 0 12px rgba(255, 196, 64, .42), inset 0 0 0 1px rgba(255, 224, 130, .38); }
   .cell.burning { background: rgba(255, 150, 30, .55); box-shadow: inset 0 0 12px #ff9500; }
   /* 機甲 sprite：純 CSS 零件（頭盔／面罩／核心／手／腳），底色唔再用色塊 */
   .navi { width: 76%; height: 82%; border-radius: 8px; display: none;
-    position: relative; background: transparent; border: 0; }
+    position: relative; z-index: 1; background: transparent; border: 0; } /* z-index：機甲壓住 .cell.terr-c::after 裂紋 */
   .navi i { position: absolute; display: block; }
   .navi .sp-helm { left: 16%; top: 2%; width: 68%; height: 42%;
     border-radius: 50% 50% 34% 34% / 64% 64% 36% 36%;
@@ -100,6 +110,15 @@
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 0 6px var(--e); }
   .navi.enemy .sp-leg { background: linear-gradient(180deg, #4a2733, #20101a); }
   .navi.enemy.invis { opacity: .22; }
+  /* 影子人三態戰鬥圖：img 蓋過 CSS 機甲零件（只限 has-sprite 嘅 enemy 格；玩家格零影響） */
+  .navi img.spr-shadow { position: absolute; left: 50%; top: 0; height: 106%;
+    width: auto; max-width: none; object-fit: contain; object-position: bottom center;
+    image-rendering: auto; display: none; pointer-events: none; }
+  .navi.has-sprite { border-radius: 0; }
+  .navi.has-sprite > i { display: none; }
+  .navi.has-sprite.enemy > img.spr-shadow { display: block; }
+  /* brief-size-calibrator v5：底邊釘住 → scale 縮放時腳唔離地、唔穿頂（定位屬性一律不動） */
+  .navi.has-sprite > img.spr-shadow { transform-origin: bottom center; }
   .cell.seedcell { background: rgba(46, 125, 50, .45); box-shadow: inset 0 0 10px #2e7d32; }
   .navi.player.shielded { box-shadow: 0 0 0 3px #6ec1ff, 0 0 18px #6ec1ff, inset 0 0 10px #6ec1ff; }
 
@@ -120,9 +139,22 @@
   .proj.charged { width: 26px; height: 26px; --pc: #bfefff; --tc: #8fe4ff; }
   .proj.spread { --pc: #9ef0ff; --tc: #9ef0ff; width: 10px; height: 10px; }
   .proj.homing { --pc: #ff5fd0; --tc: #ff5fd0; }
+  /* T4 Phase 1 B 招：影子人手裏劍（形狀／顏色抄 fx-gallery .shadow-shuriken；命中判定同傷害
+     仍然行 .proj.enemy 現有管線，呢度純外觀） */
+  .proj.shuriken { width: 26px; height: 26px; --pc: #7df9ff; --tc: #7df9ff; }
+  .proj.shuriken::before {
+    clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+    background: radial-gradient(circle, #ffffff 15%, #7df9ff 48%, #48249c 85%);
+    filter: drop-shadow(0 0 10px #7df9ff); }
+  .proj.shuriken::after { width: 34px; opacity: .55; }
+  /* 半透明青藍影分身（純 overlay：pointer-events none、唔參與任何判定） */
+  .shadow-clone { position: absolute; height: auto; pointer-events: none; z-index: 4;
+    transform: translate(-50%, -50%); opacity: 0;
+    filter: brightness(1.4) sepia(1) hue-rotate(175deg) saturate(4) drop-shadow(0 0 10px #38d9ff); }
   /* 彈道拖尾（純視覺：::after 殘影；速度／座標／命中邏輯零改） */
   .proj { --tc: #7df9ff; }
   .proj.enemy { --tc: #ff4d5e; }
+  .proj.enemy.shuriken { --tc: #5ce8ff; } /* F4：特異度 (0,3,0) 贏 .proj.enemy，拖尾返青色 */
   .proj::after { content: ""; position: absolute; top: 50%; right: calc(100% - 6px);
     width: 58px; height: 66%; transform: translateY(-50%); border-radius: 999px;
     background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.3) 55%, var(--tc) 100%);
@@ -231,20 +263,44 @@
   #deckview .dv-star.on { background: #4a3f12; border-color: #ffd94a; }
   #deckview .dv-star.over { opacity: .4; }
   #deckview .dv-regmsg { min-height: 17px; margin-top: 2px; font-size: 13px; color: #ff6b7a; }
-  #deckview .dv-row { display: flex; align-items: center; gap: 8px; margin-top: 8px;
+  /* ===== 組牌子分頁 tab（使用中／我有／圖鑑）===== */
+  #deckview .dv-tabs { display: flex; gap: 6px; margin: 0 0 4px;
+    position: sticky; top: var(--dv-head-h, 0px); z-index: 1; background: var(--bg); padding: 6px 0 6px; }
+  #deckview .dv-tab { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 4px 6px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 12px; font-weight: 700; line-height: 1.2; color: #a7b3c6; cursor: pointer;
+    border: 1px solid var(--line); border-bottom: 3px solid transparent;
+    border-radius: 8px 8px 4px 4px; background: #1b2231; white-space: normal;
+    word-break: break-word; overflow-wrap: anywhere; overflow: hidden;
+    -webkit-tap-highlight-color: transparent; }
+  #deckview .dv-tab.on { color: #fff; background: #26324a; border-bottom-color: #3d8bff; }
+  #deckview .dv-tab:focus-visible { outline: 2px solid #3d8bff; outline-offset: 2px; }
+  /* ===== 卡牌行三層：上（縮圖＋名／右＝擁有＋★）中（效果全闊）下（－數＋靠右）===== */
+  #deckview .dv-row { display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: "thumb nm owned star" "info info info info" "ctrl ctrl ctrl ctrl";
+    align-items: center; gap: 6px 8px; margin-top: 8px;
+    /* scroll-margin-top 由 JS 逐次量度 dv-head+tab 高度寫入 inline，唔寫死（見 brief v3.1 第 2 點） */
     background: var(--panel); border: 1px solid var(--line);
-    border-radius: 6px; padding: 7px 9px; }
-  #deckview .dv-nm { flex: none; width: 84px; font-size: 13px; font-weight: bold; color: #fff; }
-  #deckview .dv-info { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35;
-    color: #8fa0bd; overflow-wrap: break-word; }
-  #deckview .dv-owned { flex: none; font-size: 12px; color: #ffd94a; }
-  #deckview .dv-ctrl { flex: none; display: flex; align-items: center; gap: 6px; }
+    border-radius: 6px; padding: 8px 10px; }
+  #deckview .dv-thumb { grid-area: thumb; }
+  #deckview .dv-nm { grid-area: nm; min-width: 0; font-size: 13px; font-weight: bold;
+    color: #fff; overflow-wrap: break-word; }
+  #deckview .dv-info { grid-area: info; min-width: 0; font-size: 12px; line-height: 1.5;
+    color: #8fa0bd; overflow-wrap: break-word; word-break: normal; }
+  #deckview .dv-owned { grid-area: owned; font-size: 12px; color: #ffd94a; white-space: nowrap; }
+  #deckview .dv-star { grid-area: star; justify-self: end; }
+  #deckview .dv-ctrl { grid-area: ctrl; justify-self: end; display: flex; align-items: center;
+    gap: 6px; min-height: 36px; }
   #deckview .dv-step { width: 38px; min-height: 36px; font-size: 17px; font-weight: 700;
     border: 1px solid #4a5165; border-radius: 8px; background: var(--panel);
     color: #e8ecf4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   #deckview .dv-step[disabled] { opacity: .35; cursor: not-allowed; }
   #deckview .dv-num { width: 26px; text-align: center; font-size: 15px; font-weight: bold;
     color: #ffd94a; }
+  #deckview .dv-empty { margin-top: 10px; padding: 14px 12px; text-align: center;
+    font-size: 13px; color: #8fa0bd; background: var(--panel); border: 1px dashed var(--line);
+    border-radius: 6px; }
 
   /* ===== 揀對手頁（P3）===== */
   #oppview { position: fixed; inset: var(--ab-h, 0px) 0 0 0; z-index: 100; display: none;
@@ -752,6 +808,19 @@
     background: linear-gradient(116deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 70%);
     clip-path: polygon(6% 96%, 30% 68%, 50% 48%, 70% 24%, 98% 4%, 86% 20%, 68% 44%, 46% 70%, 20% 98%);
     mix-blend-mode: screen; opacity: .9; }
+  /* ===== 斬擊特效 v2：canvas overlay（樣板間 slash 卡同款；只震特效層，唔震棋盤）===== */
+  .slash-fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 6; transform-origin: 50% 50%; }
+  .slash-fx-canvas.slash-fx-dim { opacity: .62; }
+  .slash-fx-canvas.shaking { animation: slash-fx-shake .42s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes slash-fx-shake {
+    0%,100% { transform: translate(0,0); }
+    10% { transform: translate(-7px,3px); } 20% { transform: translate(6px,-4px); }
+    30% { transform: translate(-6px,-3px); } 40% { transform: translate(5px,4px); }
+    50% { transform: translate(-4px,2px); } 60% { transform: translate(4px,-2px); }
+    70% { transform: translate(-3px,2px); } 80% { transform: translate(2px,-1px); }
+    90% { transform: translate(-1px,1px); }
+  }
   /* ===== 批 B：玩家受擊全屏紅暈（pointer-events:none，唔截 click；只過渡 opacity）===== */
   #hit-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 8;
     opacity: 0;
@@ -789,6 +858,44 @@
   .fxp-footglow { position: absolute; left: 0; top: 0; height: 22px; transform: translate(-50%,-50%);
     border-radius: 50%; opacity: 0; pointer-events: none; z-index: 4;
     background: radial-gradient(ellipse at center,#35ffa0 0%,rgba(53,255,160,0) 72%); }
+
+  /* ===== 集氣炮炮口爆發（主人原稿 9·集氣炮發射：白熱核心／兩層同心環／穿透光束）===== */
+  .whiteflash { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; z-index: 8;
+    background: radial-gradient(circle,#fff 0%,rgba(255,255,255,.92) 38%,rgba(255,255,255,0) 72%); }
+  .muzzleRing { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; z-index: 7;
+    border: 2px solid #7df9ff;
+    box-shadow: 0 0 12px rgba(0,216,255,.9), inset 0 0 8px rgba(180,248,255,.75);
+    will-change: transform, opacity; }
+  .busterBeam { position: absolute; left: 0; top: 0; height: calc(var(--cell, 48px) * 0.25); border-radius: 0 99px 99px 0; /* F2：光束高度跟格高比例 */
+    pointer-events: none; z-index: 8; transform-origin: 0 50%;
+    background: linear-gradient(90deg,#ffffff 0%,rgba(120,240,255,.92) 32%,rgba(0,185,255,.6) 76%,rgba(0,185,255,0) 100%);
+    box-shadow: 0 0 18px rgba(41,224,255,.85); will-change: transform, opacity; }
+  .busterBeam::after { content: ""; position: absolute; left: 0; top: 30%; right: 12%; height: 40%;
+    border-radius: 99px; background: #fff; }
+
+  /* ===== 影子人 A/C 招演出（2026-12-11 由 fx-gallery.html 搬入；純 overlay，JS 內聯 left/top/width）===== */
+  /* A 影縫：影池（遁地）／尖刺／十字斬痕 */
+  .shadow-pool { position: absolute; height: 22px; border-radius: 50%; pointer-events: none; z-index: 9;
+    background: radial-gradient(ellipse at center, #090612 35%, #3b1c6e 72%, rgba(88, 40, 168, 0) 100%);
+    box-shadow: 0 0 14px #6a28d9, inset 0 0 8px #000; }
+  .shadow-spike { position: absolute; bottom: 0; width: 16px; pointer-events: none; z-index: 9;
+    transform-origin: bottom center;
+    clip-path: polygon(50% 0%, 100% 85%, 75% 100%, 25% 100%, 0% 85%);
+    background: linear-gradient(180deg, #b8f2ff 0%, #6328d9 45%, #120826 100%);
+    filter: drop-shadow(0 0 8px #7df9ff); }
+  .shadow-cross { position: absolute; width: 64px; height: 10px; border-radius: 99px; pointer-events: none; z-index: 9;
+    background: linear-gradient(90deg, rgba(125,249,255,0), #fff 50%, rgba(125,249,255,0));
+    box-shadow: 0 0 12px #7df9ff, 0 0 22px #7832ff; }
+  /* C 百鬼夜行：全屏暗影結界／Z 字斬痕／四手裏劍影之紋 */
+  .shadow-domain { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 8;
+    background: radial-gradient(circle at 65% 55%, rgba(28, 12, 56, 0.45) 10%, rgba(6, 3, 14, 0.88) 90%); }
+  .hyakki-slash { position: absolute; height: 8px; border-radius: 99px; pointer-events: none; z-index: 10;
+    background: linear-gradient(90deg, rgba(90,30,180,0), #9b5cff 30%, #ffffff 55%, #7df9ff 80%, rgba(125,249,255,0));
+    box-shadow: 0 0 14px #8a3ffc, 0 0 6px #7df9ff; }
+  .hyakki-emblem { position: absolute; width: 96px; height: 96px; pointer-events: none; z-index: 10;
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    background: radial-gradient(circle, #ffffff 12%, #7df9ff 42%, #591ec2 78%, rgba(25,10,55,0) 100%);
+    filter: drop-shadow(0 0 18px #7df9ff); }
 
   /* ===== 批 C：面板角括號（14×14 / 2px 青；只落無 ::before／::after 佔用嘅面板）=====
      ::before 用 4 條漸變拼 4 個角，::after 保持空閒；hv-card／dv-row／hv-scene／hv-btn.primary 已佔用，唔搶 */
@@ -919,7 +1026,7 @@
   @media (max-width: 380px) {
     #deckview .dv-row { gap: 5px; padding: 6px 7px; }
     #deckview .dv-thumb { height: 52px; }
-    #deckview .dv-nm { width: 50px; font-size: 12px; }
+    #deckview .dv-nm { font-size: 12px; }
     #deckview .dv-owned { display: none; }
     #deckview .dv-info { font-size: 11px; line-height: 1.3; }
     #deckview .dv-star { width: 26px; min-height: 30px; font-size: 14px; }
@@ -1100,7 +1207,7 @@
     </div>
     <div class="hv-say">「準備好就出發，主人！今日都一齊加油。」</div>
     <div class="hv-card">
-      <div class="hv-nm" id="hv-name">Rockman</div>
+      <div class="hv-nm" id="hv-name">Ã¦Â´ÂÃ¥ÂÂÃ¤ÂºÂº</div>
       <div class="hv-hpbar"><div class="hv-hpfill"></div></div>
       <div class="hv-badges">
         <div class="hv-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shield"/></svg><span class="hv-bi">HP</span><span class="hv-bv" data-k="hp">Lv0</span></div>
@@ -1196,25 +1303,27 @@
   var REG_CAP = 10;   // Regular 起步容量 10 MB（MMKB 4.5 起步值來源未記載，照 brief 寫死）
   var booms = [], chargeStart = 0, pauseAt = 0; // pauseAt：組牌／揀對手頁開頁時間（暫停期間凍結充能同冷卻）
   var PROJ_SPEED = 5.5;
-  var PLAYER_PROJ_MUL = 1.5;   // C：玩家側彈速 ×1.5（乘性；敵側唔郁）
+  var PLAYER_PROJ_MUL = 1.5;   // A：玩家側彈速 ×1.5（主人 2026-12-11：去返 1.5；史：1.5→2.0 太快→1.7→回 1.5；乘性；敵側唔跟呢個）
+  var ENEMY_PROJ_MUL = 1.3;    // 敵「普通彈」（spd===1）＋30%；boss 專屬彈（shuriken spd1.4／慢彈 spd0.5）零改
+  var HOLD_SAFE_S = 0.62;      // 對行持槍安全窗＝AI tick 0.5s＋120ms 抖動（moveThreat 門檻推導用）
   var HOMING_TRACK = 2.2 * PLAYER_PROJ_MUL;  // homing 追蹤率跟住倍率（挑刺 fix）
 
   // P3 對手庫：只讀常數，唔准 mutate（AI 參數差異＝技能）
   // P8 D：12 對手＝2 保留（met/quick）＋8 新＋2 升級（guts/shadow）；skillFx 驅動行為、skill＝顯示標籤
   // tourneyOnly＝只經比賽路線出場，唔入自由對戰清單（保持舊四卡 UI 不變）
   var OPPONENTS = [
-    { id: "met", name: "Met", color: "#ff4d5e", hp: 800, moveMs: 900, fireMs: 1800, pushRate: 0.2, aim: "random", dmg: 10, skill: "", skillFx: "", moveStyle: "turtle" },
-    { id: "guts", name: "GutsMan", color: "#ff9c40", hp: 1400, moveMs: 1100, fireMs: 2000, pushRate: 0.35, aim: "playerRow", dmg: 16, skill: "前壓猛", skillFx: "hammer", moveStyle: "rush" },
-    { id: "quick", name: "QuickMan", color: "#4da3ff", hp: 1000, moveMs: 500, fireMs: 1000, pushRate: 0.1, aim: "random", dmg: 8, skill: "快", skillFx: "", moveStyle: "rhythm" },
-    { id: "shadow", name: "ShadowMan", color: "#a06bff", hp: 1200, moveMs: 700, fireMs: 1400, pushRate: 0.3, aim: "playerRow", dmg: 14, skill: "隱身", skillFx: "invisible", moveStyle: "rush" },
-    { id: "fire", name: "FireMan", color: "#ff6a00", hp: 1100, moveMs: 900, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "大火柱", skillFx: "bigshot", moveStyle: "rhythm", tourneyOnly: true },
-    { id: "aqua", name: "AquaMan", color: "#1e88e5", hp: 1200, moveMs: 1000, fireMs: 1700, pushRate: 0.5, aim: "playerRow", dmg: 14, skill: "強推", skillFx: "push", moveStyle: "rush", tourneyOnly: true },
-    { id: "wood", name: "WoodMan", color: "#2e7d32", hp: 1300, moveMs: 1300, fireMs: 2000, pushRate: 0.3, aim: "random", dmg: 10, skill: "種子", skillFx: "seed", moveStyle: "turtle", tourneyOnly: true },
-    { id: "elec", name: "ElecMan", color: "#fdd835", hp: 1100, moveMs: 900, fireMs: 1400, pushRate: 0.2, aim: "random", dmg: 10, skill: "麻痺", skillFx: "stun", moveStyle: "turtle", tourneyOnly: true },
-    { id: "ice", name: "IceMan", color: "#81d4fa", hp: 1200, moveMs: 900, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "冰緩", skillFx: "slow", moveStyle: "turtle", tourneyOnly: true },
-    { id: "star", name: "StarMan", color: "#ffd700", hp: 1000, moveMs: 800, fireMs: 1200, pushRate: 0.2, aim: "random", dmg: 10, skill: "隕石", skillFx: "meteor", moveStyle: "rhythm", tourneyOnly: true },
-    { id: "wind", name: "WindMan", color: "#26c6da", hp: 1200, moveMs: 1000, fireMs: 1500, pushRate: 0.4, aim: "playerRow", dmg: 12, skill: "吸風", skillFx: "vacuum", moveStyle: "rush", tourneyOnly: true },
-    { id: "forte", name: "Forte", color: "#b71c1c", hp: 2000, moveMs: 800, fireMs: 1800, pushRate: 0.3, aim: "playerRow", dmg: 16, skill: "黑暗彈幕", skillFx: "darkness", moveStyle: "rush", tourneyOnly: true }
+    { id: "met", name: "金屬帽", color: "#ff4d5e", hp: 800, moveMs: 1080, fireMs: 1800, pushRate: 0.2, aim: "random", dmg: 10, skill: "", skillFx: "", moveStyle: "turtle" },
+    { id: "guts", name: "力量人", color: "#ff9c40", hp: 1400, moveMs: 1320, fireMs: 2000, pushRate: 0.35, aim: "playerRow", dmg: 16, skill: "前壓猛", skillFx: "hammer", moveStyle: "rush" },
+    { id: "quick", name: "快速人", color: "#4da3ff", hp: 1000, moveMs: 600, fireMs: 1000, pushRate: 0.1, aim: "random", dmg: 8, skill: "快", skillFx: "", moveStyle: "rhythm" },
+    { id: "shadow", name: "影子人", color: "#a06bff", hp: 1200, moveMs: 840, fireMs: 1400, pushRate: 0.3, aim: "playerRow", dmg: 14, skill: "隱身", skillFx: "invisible", moveStyle: "rush" },
+    { id: "fire", name: "火焰人", color: "#ff6a00", hp: 1100, moveMs: 1080, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "大火柱", skillFx: "bigshot", moveStyle: "rhythm", tourneyOnly: true },
+    { id: "aqua", name: "水中人", color: "#1e88e5", hp: 1200, moveMs: 1200, fireMs: 1700, pushRate: 0.5, aim: "playerRow", dmg: 14, skill: "強推", skillFx: "push", moveStyle: "rush", tourneyOnly: true },
+    { id: "wood", name: "木頭人", color: "#2e7d32", hp: 1300, moveMs: 1560, fireMs: 2000, pushRate: 0.3, aim: "random", dmg: 10, skill: "種子", skillFx: "seed", moveStyle: "turtle", tourneyOnly: true },
+    { id: "elec", name: "電擊人", color: "#fdd835", hp: 1100, moveMs: 1080, fireMs: 1400, pushRate: 0.2, aim: "random", dmg: 10, skill: "麻痺", skillFx: "stun", moveStyle: "turtle", tourneyOnly: true },
+    { id: "ice", name: "冰人", color: "#81d4fa", hp: 1200, moveMs: 1080, fireMs: 1600, pushRate: 0.25, aim: "random", dmg: 12, skill: "冰緩", skillFx: "slow", moveStyle: "turtle", tourneyOnly: true },
+    { id: "star", name: "星星人", color: "#ffd700", hp: 1000, moveMs: 960, fireMs: 1200, pushRate: 0.2, aim: "random", dmg: 10, skill: "隕石", skillFx: "meteor", moveStyle: "rhythm", tourneyOnly: true },
+    { id: "wind", name: "疾風人", color: "#26c6da", hp: 1200, moveMs: 1200, fireMs: 1500, pushRate: 0.4, aim: "playerRow", dmg: 12, skill: "吸風", skillFx: "vacuum", moveStyle: "rush", tourneyOnly: true },
+    { id: "forte", name: "佛魯迪", color: "#b71c1c", hp: 2000, moveMs: 960, fireMs: 1800, pushRate: 0.3, aim: "playerRow", dmg: 16, skill: "黑暗彈幕", skillFx: "darkness", moveStyle: "rush", tourneyOnly: true }
   ];
 
   // P8 比賽路線（固定序、逐場解鎖）：12 對手全落路線；won 存 oppId
@@ -1278,17 +1387,90 @@
 
   // mb＝Regular 容量式 MB（MMKB 4.5 初始 folder 表）；// MB推測＝同名表推算，未核實
   var CHIP_DEFS = {
-    cannon: { name: "Cannon", kind: "shot", dmg: 30, mb: 8, info: "傷害 30（直線到敵半場盡頭）" },
-    wide:   { name: "Wide Shot", kind: "shot", dmg: 20, mb: 20, info: "傷害 20（命中 ±1 行擴散）" }, // MB推測
-    bomb:   { name: "Bomb", kind: "bomb", dmg: 40, mb: 11, info: "傷害 40（3×3 範圍，燒 1 秒）" }, // MB推測
-    recover:{ name: "Recovery", kind: "heal", heal: 50, mb: 24, info: "回復 50 HP" },
-    widesword: { name: "Wide Sword", kind: "melee", dmg: 30, mb: 16, info: "斬擊 30（面前 1-2 格×3 行，即時）" },
-    spread:    { name: "Spread", kind: "spread", dmg: 15, mb: 10, info: "3 發直彈各 15 傷（行夾邊去重）" }, // MB推測
-    homing:    { name: "Homing", kind: "homing", dmg: 25, mb: 15, info: "追蹤彈 25（行自動收斂追敵）" }, // MB推測
-    barrier:   { name: "Barrier", kind: "shield", mb: 7, info: "擋下一擊（吸收傷害）" },
-    panelgrab: { name: "Panel Grab", kind: "panelgrab", mb: 6, info: "搶對手 1 格變己方（可走入敵半場）" },
-    panelout:  { name: "Panel Out", kind: "panelout", mb: 6, info: "破壞面前 1 格變禁行（雙方不可行）" }
+    cannon: { name: "加農炮", kind: "shot", dmg: 30, mb: 8, info: "傷害 30（直線到敵半場盡頭）" },
+    wide:   { name: "廣角射擊", kind: "shot", dmg: 20, mb: 20, info: "傷害 20（命中 ±1 行擴散）" }, // MB推測
+    bomb:   { name: "炸彈", kind: "bomb", dmg: 40, mb: 11, info: "傷害 40（3×3 範圍，燒 1 秒）" }, // MB推測
+    recover:{ name: "回復", kind: "heal", heal: 50, mb: 24, info: "回復 50 HP" },
+    widesword: { name: "廣角劍", kind: "melee", dmg: 30, mb: 16, info: "斬擊 30（面前 1-2 格×3 行，即時）" },
+    spread:    { name: "散彈", kind: "spread", dmg: 15, mb: 10, info: "3 發直彈各 15 傷（行夾邊去重）" }, // MB推測
+    homing:    { name: "追蹤彈", kind: "homing", dmg: 25, mb: 15, info: "追蹤彈 25（行自動收斂追敵）" }, // MB推測
+    barrier:   { name: "防護罩", kind: "shield", mb: 7, info: "擋下一擊（吸收傷害）" },
+    panelgrab: { name: "搶地", kind: "panelgrab", mb: 6, info: "搶對手 1 格變己方（可走入敵半場）" },
+    panelout:  { name: "破地", kind: "panelout", mb: 6, info: "破壞面前 1 格變禁行（雙方不可行）" },
+    panelcrack:{ name: "裂地", kind: "panelcrack", mb: 6, info: "打裂面前 1 格（踩穿即變禁行，永久）" }
   };
+
+  // A 層（MMBN6）：28 個系列 × 3 張 = 84 張。dmg 由 ego/a_layer_full.json 抄，全部為正整數。
+  // 剔走：GunDelS1/2/3（dmg=-）、SumnBlk1/2/3（召喚 Nightmare＝C 層）。
+  // mb 依 brief v2 公式 clamp(round(mb_ref × dmg_new / dmg_ref), 1, 30)；ref：shot→cannon(30/8)、
+  // melee→widesword(30/16)、bomb→bomb(40/11)、spread→spread(15/10)、homing→homing(25/15)、
+  // shield→barrier(7，1:1)。逐張標 // MB推測，未經原作核實。
+  var CHIP_SERIES = [
+    { key: "Vulcan", kind: "spread", names: ["火神炮Ⅰ", "火神炮Ⅱ", "火神炮Ⅲ"], dmg: [10, 15, 20], mb: [7, 10, 13], desc: "3-shot to pierce 1 panel!" }, // MB推測
+    { key: "Spreadr", kind: "spread", names: ["擴散彈Ⅰ", "擴散彈Ⅱ", "擴散彈Ⅲ"], dmg: [30, 60, 90], mb: [20, 30, 30], desc: "Spreads damg to adj panels" }, // MB推測
+    { key: "TankCan", kind: "bomb", names: ["坦克炮Ⅰ", "坦克炮Ⅱ", "坦克炮Ⅲ"], dmg: [120, 160, 200], mb: [30, 30, 30], desc: "3sqr blst if hits end row" }, // MB推測
+    { key: "FireBrn", kind: "bomb", names: ["火焰柱Ⅰ", "火焰柱Ⅱ", "火焰柱Ⅲ"], dmg: [70, 110, 150], mb: [19, 30, 30], desc: "Crcks 3 sqrs ahd with fire" }, // MB推測
+    { key: "TrnArrw", kind: "shot", names: ["轉向箭Ⅰ", "轉向箭Ⅱ", "轉向箭Ⅲ"], dmg: [30, 40, 50], mb: [8, 11, 13], desc: "Hits enmy w/arrow. Use dstnc" }, // MB推測
+    { key: "BblStar", kind: "shot", names: ["泡封星Ⅰ", "泡封星Ⅱ", "泡封星Ⅲ"], dmg: [60, 80, 100], mb: [16, 21, 27], desc: "Seals an enemy in a bubble." }, // MB推測
+    { key: "DolThdr", kind: "shot", names: ["玩偶雷Ⅰ", "玩偶雷Ⅱ", "玩偶雷Ⅲ"], dmg: [120, 150, 180], mb: [30, 30, 30], desc: "A piercng thunder attack!" }, // MB推測
+    { key: "ElcPuls", kind: "spread", names: ["電脈衝Ⅰ", "電脈衝Ⅱ", "電脈衝Ⅲ"], dmg: [100, 120, 140], mb: [30, 30, 30], desc: "Sprd elec puls that paralyzes" }, // MB推測
+    { key: "CornSht", kind: "shot", names: ["玉米彈Ⅰ", "玉米彈Ⅱ", "玉米彈Ⅲ"], dmg: [50, 60, 70], mb: [13, 16, 19], desc: "Damages enemies w/corn" }, // MB推測
+    { key: "RskyHny", kind: "homing", names: ["蜂巢彈Ⅰ", "蜂巢彈Ⅱ", "蜂巢彈Ⅲ"], dmg: [10, 15, 20], mb: [6, 9, 12], desc: "Bees attk whle hive defending" }, // MB推測
+    { key: "RlngLog", kind: "shot", names: ["滾木Ⅰ", "滾木Ⅱ", "滾木Ⅲ"], dmg: [50, 70, 90], mb: [13, 19, 24], desc: "Send out 2 logs 2pnl fwd" }, // MB推測
+    { key: "IronShl", kind: "shot", names: ["鐵殼彈Ⅰ", "鐵殼彈Ⅱ", "鐵殼彈Ⅲ"], dmg: [70, 100, 130], mb: [19, 27, 30], desc: "Fire off piercing shell." }, // MB推測
+    { key: "AuraHed", kind: "homing", names: ["靈氣頭Ⅰ", "靈氣頭Ⅱ", "靈氣頭Ⅲ"], dmg: [130, 150, 170], mb: [30, 30, 30], desc: "A flying head with 2spc tail" }, // MB推測
+    { key: "MachGun", kind: "shot", names: ["機槍Ⅰ", "機槍Ⅱ", "機槍Ⅲ"], dmg: [30, 50, 70], mb: [8, 13, 19], desc: "Fire 9sts at row w/clst enmy" }, // MB推測
+    { key: "FlshBom", kind: "bomb", names: ["閃光彈Ⅰ", "閃光彈Ⅱ", "閃光彈Ⅲ"], dmg: [40, 70, 100], mb: [11, 19, 28], desc: "Thrw dlyd stun bomb 3sq fwd" }, // MB推測
+    { key: "Rflectr", kind: "shield", names: ["反射鏡Ⅰ", "反射鏡Ⅱ", "反射鏡Ⅲ"], dmg: [60, 120, 200], mb: [7, 7, 7], desc: "Bounce an attk back at them!" }, // MB推測
+    { key: "WaveArm", kind: "homing", names: ["波動臂Ⅰ", "波動臂Ⅱ", "波動臂Ⅲ"], dmg: [80, 120, 160], mb: [30, 30, 30], desc: "Fllw enemy and fire trap wave" }, // MB推測
+    { key: "SandWrm", kind: "melee", names: ["沙蟲Ⅰ", "沙蟲Ⅱ", "沙蟲Ⅲ"], dmg: [130, 150, 170], mb: [30, 30, 30], desc: "Attk enmy from rear w/snakarm" }, // MB推測
+    { key: "FireHit", kind: "melee", names: ["烈火擊Ⅰ", "烈火擊Ⅱ", "烈火擊Ⅲ"], dmg: [60, 120, 180], mb: [30, 30, 30], desc: "Slams closest enemy" }, // MB推測
+    { key: "BurnSqr", kind: "bomb", names: ["燃燒格Ⅰ", "燃燒格Ⅱ", "燃燒格Ⅲ"], dmg: [100, 120, 140], mb: [28, 30, 30], desc: "Press A to burn a 4pnl sqr" }, // MB推測
+    { key: "AquaNdl", kind: "homing", names: ["水針Ⅰ", "水針Ⅱ", "水針Ⅲ"], dmg: [40, 60, 80], mb: [24, 30, 30], desc: "Target 3 needles at enemy!" }, // MB推測
+    { key: "Sensor", kind: "shot", names: ["感應炮Ⅰ", "感應炮Ⅱ", "感應炮Ⅲ"], dmg: [100, 130, 160], mb: [27, 30, 30], desc: "Hit enmy with beam from snsr" }, // MB推測
+    { key: "GolmHit", kind: "bomb", names: ["魔像擊Ⅰ", "魔像擊Ⅱ", "魔像擊Ⅲ"], dmg: [140, 190, 250], mb: [30, 30, 30], desc: "Hit 3pnl area arnd clst enmy" }, // MB推測
+    { key: "AirSpin", kind: "shot", names: ["旋風Ⅰ", "旋風Ⅱ", "旋風Ⅲ"], dmg: [50, 50, 50], mb: [13, 13, 13], desc: "Spits out hurricane attack" }, // MB推測
+    { key: "LilBolr", kind: "melee", names: ["小鍋爐Ⅰ", "小鍋爐Ⅱ", "小鍋爐Ⅲ"], dmg: [100, 140, 180], mb: [30, 30, 30], desc: "3pnl fwd Kttl attk Attack+" }, // MB推測
+    { key: "AirRaid", kind: "homing", names: ["空襲Ⅰ", "空襲Ⅱ", "空襲Ⅲ"], dmg: [10, 10, 10], mb: [6, 6, 6], desc: "Attk enmy w/flying FgtrPlne." }, // MB推測
+    { key: "TimeBom", kind: "bomb", names: ["定時彈Ⅰ", "定時彈Ⅱ", "定時彈Ⅲ"], dmg: [150, 190, 230], mb: [30, 30, 30], desc: "Explodes 3 seconds later" }, // MB推測
+    { key: "Roll", kind: "melee", names: ["蘿露Ⅰ", "蘿露Ⅱ", "蘿露Ⅲ"], dmg: [20, 40, 60], mb: [11, 21, 30], desc: "Attacks enmy, then heals you" }, // MB推測
+  ];
+  var CHIP_NEW_IDS = [];
+  (function () {
+    for (var si = 0; si < CHIP_SERIES.length; si++) {
+      var sr = CHIP_SERIES[si];
+      for (var sj = 0; sj < 3; sj++) {
+        var nid = sr.key.toLowerCase() + (sj + 1);
+        if (CHIP_DEFS[nid]) continue; // 防撞舊 id（正常唔會）
+        CHIP_DEFS[nid] = {
+          name: sr.names[sj],
+          kind: sr.kind,
+          dmg: sr.dmg[sj],
+          mb: sr.mb[sj],
+          info: sr.desc + "（傷害 " + sr.dmg[sj] + "）"
+        };
+        CHIP_NEW_IDS.push(nid);
+      }
+    }
+  })();
+
+  // 卡面 fallback：新 chip 冇 chip_<id>.svg（亦冇 chip_<kind>.svg）→ 用 kind 漸變做底，
+  // 保證唔空白、唔用新 id 做 projectile class。呢個 map 只供卡面／縮圖用。
+  var KIND_BG = {
+    shot:   "linear-gradient(135deg, rgba(80,200,255,.35), rgba(6,9,15,.92) 58%), linear-gradient(180deg, #14324a, #0a1622)",
+    spread: "linear-gradient(135deg, rgba(120,255,160,.32), rgba(6,9,15,.92) 58%), linear-gradient(180deg, #123a24, #0a1c12)",
+    bomb:   "linear-gradient(135deg, rgba(255,150,60,.4), rgba(6,9,15,.92) 58%), linear-gradient(180deg, #4a2a10, #1c1006)",
+    melee:  "linear-gradient(135deg, rgba(255,90,90,.36), rgba(6,9,15,.92) 58%), linear-gradient(180deg, #3a1414, #180808)",
+    homing: "linear-gradient(135deg, rgba(180,140,255,.36), rgba(6,9,15,.92) 58%), linear-gradient(180deg, #2a2050, #120c28)",
+    shield: "linear-gradient(135deg, rgba(110,193,255,.4), rgba(6,9,15,.92) 58%), linear-gradient(180deg, #142a44, #08121f)"
+  };
+  var CHIP_SVG_IDS = { cannon: 1, wide: 1, bomb: 1, recover: 1, widesword: 1, spread: 1, homing: 1, barrier: 1 };
+  function chipHasSvg(id) { return !!CHIP_SVG_IDS[id]; }
+  function chipFaceBg(id) {
+    var def = CHIP_DEFS[id] || {};
+    var grad = KIND_BG[def.kind] || KIND_BG.shot;
+    return 'linear-gradient(rgba(6,9,15,.74), rgba(6,9,15,.74)), url("assets/chips/chip_' + id + '.svg"), ' + grad;
+  }
 
   // P6 任務表：只讀常數；type 對應 progress.counts 嘅欄
   var QUESTS = [
@@ -1296,12 +1478,12 @@
     { id: "q2", title: "三勝", type: "wins", target: 3, reward: { z: 300 } },
     { id: "q3", title: "探險家（清 3 節點）", type: "mapcleared", target: 3, reward: { s: 2 } },
     { id: "q4", title: "事件處理（完成 2 事件）", type: "events", target: 2, reward: { z: 200 } },
-    { id: "q5", title: "Boss 獵人（贏 2 Boss）", type: "bosses", target: 2, reward: { s: 3, card: { id: "bomb", n: 1 } } },
+    { id: "q5", title: "首領獵人（贏 2 個首領）", type: "bosses", target: 2, reward: { s: 3, card: { id: "bomb", n: 1 } } },
     { id: "q6", title: "五勝", type: "wins", target: 5, reward: { z: 500 } }
   ];
 
   // P6 對換表：2 碎片 → 1 張（10 款全換，含地形 chip）
-  var EXCHANGE = ["cannon", "wide", "bomb", "recover", "widesword", "spread", "homing", "barrier", "panelgrab", "panelout"];
+  var EXCHANGE = ["cannon", "wide", "bomb", "recover", "widesword", "spread", "homing", "barrier", "panelgrab", "panelout", "panelcrack"];
 
   // P6 強化表：上限／每級價（價 = cost × 下一級）
   var SHOP = {
@@ -1318,15 +1500,18 @@
   // 地形權屬 state：0 無主／1 己方／2 禁行（平行陣列；restart 重建）
   var terrain = [];
   var terrainUntil = []; // F4：每格地形到期時刻（0＝唔到期）；與 terrain 平行
+  var cracked = [];      // L2：裂格獨立 boolean 陣列（唔加第 4 個 terrain 值；terrain 0/1/2 零改動）
   var TERRAIN_BLOCK_MS = 5000; // F4：panelout 禁行／panelgrab 己方格一律 5 秒（防敵永久卡死）
   function resetTerrain() {
     var r, c;
     terrain = [];
     terrainUntil = [];
+    cracked = [];
     for (r = 0; r < ROWS; r++) {
       terrain[r] = [];
       terrainUntil[r] = [];
-      for (c = 0; c < COLS; c++) { terrain[r][c] = 0; terrainUntil[r][c] = 0; }
+      cracked[r] = [];
+      for (c = 0; c < COLS; c++) { terrain[r][c] = 0; terrainUntil[r][c] = 0; cracked[r][c] = false; }
     }
   }
   // F4：到期同步——到點就清返 0 並 re-apply class（blockedAt／ownedAt／terrainTick 共用）
@@ -1360,10 +1545,27 @@
   function applyTerrainClass(r, c) {
     var el = cells[r] && cells[r][c];
     if (!el) return;
-    el.classList.remove("terr-p", "terr-b");
+    el.classList.remove("terr-p", "terr-b", "terr-c"); // I11：restart／到期 re-apply 一律清 terr-c（唔准殘留）
     var t = terrain[r] && terrain[r][c];
     if (t === 1) el.classList.add("terr-p");
     else if (t === 2) el.classList.add("terr-b");
+    if (cracked[r] && cracked[r][c]) el.classList.add("terr-c"); // 裂紋疊加喺權屬底色之上
+  }
+  function crackedAt(r, c) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+    return !!(cracked[r] && cracked[r][c]);
+  }
+  // L2 踩穿：唯一真正 commit 前嘅閘 —— 目標格有裂紋 → 塌成禁行（terrain=2、5 秒）＋清裂紋；
+  // 回傳 false＝移動取消（留原位）；回傳 true＝冇裂紋，照移。全部移動入口必經呢個 function。
+  function stepInto(r, c) {
+    if (!crackedAt(r, c)) return true;
+    cracked[r][c] = false;
+    terrain[r][c] = 2;
+    terrainUntil[r][c] = Date.now() + TERRAIN_BLOCK_MS;
+    applyTerrainClass(r, c);
+    glogEv("stepCrack", { r: r, c: c, msg: "踩穿！" });
+    toast("踩穿！");
+    return false;
   }
   function applyAllTerrain() {
     var r, c;
@@ -1419,6 +1621,7 @@
   var _lastPHp = -1, _lastEHp = -1; // FX4-B：HP 閃追蹤
   function hitstop(ms) { _hitstopUntil = Date.now() + Math.min(ms || 90, 130); } // 挑刺#4: 封頂130ms，防意外每幀 call 致 loop 長停
   var rafLast = 0;
+  var frameLast = 0; // 30fps 封頂（2026-12-11 降熱）
   var deckOpen = false, deckDraft = null;
   // P4 地圖狀態
   var mapOpen = false, mapFromOpp = false;
@@ -1427,6 +1630,10 @@
   var mapResult = "";
   var ownedCache = null, deckCorrupt = false;
   var deckReg = "", regMsg = ""; // 組牌頁草稿 Regular id／紅字提示（跨 render 保留，唔靠 DOM）
+  // 組牌頁子分頁：當前 tab（s1 使用中／s2 我有／s3 圖鑑；唔入 save）＋上一輪每張卡所屬段（跨段移動偵測）＋手動切 tab 歸零捲動旗標
+  var deckActiveSec = "s1";
+  var deckPrevSec = {};
+  var deckScrollReset = false;
   var shopOpen = false, curMaxHp = PLAYER_MAX; // P6：商店開關＋per-frame 用嘅 HP 上限快取
   var homeOpen = false, battleActive = false; // P7a：Pet 主頁開關＋是否有戰局進行中
   var testForceView = false; // P8：test-only 逃生門（__t.openX(true) 專用），正常入口唔會 bypass guard
@@ -1485,14 +1692,14 @@
       return valid;
     }
     // fallback：補返舊 8 款原有張數（5/4/4/4/4/3/3/4＝31 張，唔好削）；
-    // 新 2 款（panelgrab/panelout）嘅額外張數用抽卡池補夠 DECK_SIZE（36）
+    // 新 3 款（panelgrab/panelout/panelcrack）嘅額外張數用抽卡池補夠 DECK_SIZE（36）
     var f = [];
     var oldDeck = [["cannon", 5], ["wide", 4], ["bomb", 4], ["recover", 4],
                    ["widesword", 4], ["spread", 3], ["homing", 3], ["barrier", 4]];
-    var terrPool = ["panelgrab", "panelout"];
+    var terrPool = ["panelgrab", "panelout", "panelcrack"];
     for (i = 0; i < oldDeck.length; i++)
       for (j = 0; j < oldDeck[i][1]; j++) f.push(oldDeck[i][0]);
-    for (j = 0; j < terrPool.length; j++) f.push(terrPool[j]); // 新 2 款各 1
+    for (j = 0; j < terrPool.length; j++) f.push(terrPool[j]); // 新 3 款各 1
     while (f.length < DECK_SIZE) f.push(terrPool[Math.floor(Math.random() * terrPool.length)]);
     for (i = f.length - 1; i > 0; i--) {
       var k = Math.floor(Math.random() * (i + 1));
@@ -1524,7 +1731,8 @@
         n.className = "navi";
         n.innerHTML = '<i class="sp-fin"></i><i class="sp-helm"></i><i class="sp-visor"></i>' +
           '<i class="sp-core"></i><i class="sp-arm l"></i><i class="sp-arm r"></i>' +
-          '<i class="sp-leg l"></i><i class="sp-leg r"></i>';
+          '<i class="sp-leg l"></i><i class="sp-leg r"></i>' +
+          '<img class="spr-shadow" alt="" draggable="false">';
         d.appendChild(n);
         grid.appendChild(d);
         cells[r][c] = d;
@@ -1536,6 +1744,14 @@
   function cellSize() {
     var g = $("grid");
     return { w: g.clientWidth / COLS, h: g.clientHeight / ROWS };
+  }
+
+  /* 挑刺#2：格 px 喺 layout 時記落，render 熱路徑零 clientWidth/Height 讀取；0 值唔覆蓋舊值 */
+  var _cellPx = { w: 0, h: 0 };
+  function syncCellPx() {
+    var cs = cellSize();
+    if (cs.w > 0 && cs.h > 0) { _cellPx.w = cs.w; _cellPx.h = cs.h; }
+    return cs;
   }
 
   function spreadRows(pr) {
@@ -1554,6 +1770,10 @@
     if (type === "panelout") {
       if (pc >= COLS - 1) return []; // F2：面前冇格（c=5）→ 唔 clamp 落自己脚下；highlight 唔好誤導
       return [{ r: pr, c: pc + 1 }]; // 目標格定死：面前 1 格
+    }
+    if (type === "panelcrack") {
+      if (pc >= COLS - 1) return []; // I13：mirror panelout 嘅 c=5 guard（唔准跌落預設 wide）
+      return [{ r: pr, c: pc + 1 }]; // I13：目標格定死＝玩家面前 1 格
     }
     if (type === "widesword") {
       for (rr = Math.max(0, pr - 1); rr <= Math.min(2, pr + 1); rr++)
@@ -1593,6 +1813,72 @@
     return false;
   }
 
+  /* ===== 影子人三態戰鬥圖（brief-shadow-sprites v2）：只喺 enemy 格 has-sprite 蓋過 CSS 機甲 ===== */
+  var _SHADOW_SRC = { idle: "assets/shadow_idle.png", attack: "assets/shadow_attack.png", hit: "assets/shadow_hit.png" };
+  // 原圖尺寸（px）：idle 128×159 / attack 172×159 / hit 128×158
+  var _SHADOW_NAT = { idle: [128, 159], attack: [172, 159], hit: [128, 158] };
+  // 人物中心基準：三態 alpha 主體（≥35% 覆蓋率）中心量得 62/64/62 → 統一定喺自然 px 63.5。
+  // （三態 canvas 闊度唔同：attack 172 係右手伸出嚟，主體仍然貼左 → 對齊點必須用絕對 px，唔可以用盒中心。）
+  var _SHADOW_FOOT_X = 63.5;
+  function shadowImgReady(img) {
+    if (!img) return false;
+    if (img._shadowBad) return false;                       // 明確 404／損檔 → 回落 CSS 機甲
+    if (img.complete && img.naturalWidth > 0) { img._shadowOk = true; return true; }
+    // 換 src 嘅載入空窗（complete 會 flip false 一兩幀）：沿用舊幀顯示，
+    // 唔准收 has-sprite／清 transform —— 舊版就係呢兩件事造成「時大時細」。
+    return !!img._shadowOk || _shadowPreloaded;
+  }
+  var _shadowPreloaded = false;  // 需先宣告（上面 shadowImgReady 會參考）
+
+  var _shadowHitUntil = 0, _shadowAtkUntil = 0, _shadowPreloadStarted = false;
+  var _shadowImgs = [];  // 保留 Image reference 防 GC：預載圖一放就會被回收，冷快取第二局又空白
+  var _shadowLayoutStamp = 0;  // 版面變（resize／入戰）遞增；transform 唔再讀 layout，保留舊掛鈎
+  var _simgCache = { key: "", el: null, tf: "", ml: "", mt: "" };  // [gamebug v1] 只快取 態｜size｜flip｜pos → transform／margin 字串（唔再存 k）
+  function shadowPreload() {
+    if (_shadowPreloadStarted) return;
+    _shadowPreloadStarted = true;
+    var _total = 0, _done = 0, _k;
+    for (_k in _SHADOW_SRC) { if (_SHADOW_SRC.hasOwnProperty(_k)) _total++; }
+    for (_k in _SHADOW_SRC) {
+      if (!_SHADOW_SRC.hasOwnProperty(_k)) continue;
+      var _si = new Image();
+      _shadowImgs.push(_si);  // 防 GC
+      _si.onload = _si.onerror = function () {
+        _done++;
+        if (_done >= _total) _shadowPreloaded = true; // 全部載完（或失敗）先鎖，避免半載就當完成
+      };
+      _si.src = _SHADOW_SRC[_k];
+    }
+  }
+  function shadowIsActive() { return !!(enemy && enemy.def && enemy.def.id === "shadow"); }
+  function shadowState(now) {
+    if (now < _shadowHitUntil) return "hit";       // hit 最優先（唔靠 render：hitstop 期間 render 停）
+    if (now < _shadowAtkUntil) return "attack";     // 開火 350ms 窗
+    return "idle";                                  // 其餘 idel
+  }
+  function shadowAimImg(naviEl) {
+    if (!naviEl) return;
+    var img = naviEl.querySelector("img.spr-shadow");
+    if (!img) return;
+    var st = shadowState(Date.now());
+    if (!img._shadowBound) { // 圖載好先補 render，防冷快取首幀 has-sprite 未加而留空白
+      img._shadowBound = true;
+      img.onload = img.onerror = function () { render(); };
+    }
+    if (img.getAttribute("data-spr") !== st) { img.src = _SHADOW_SRC[st]; img.setAttribute("data-spr", st); }
+  }
+  function shadowHitStamp() {  // hurtEnemy 直寫：hitstop 停 render 都要即刻見 hit，並設 450ms 定時
+    if (!shadowIsActive() || !cells || !cells.length) return;
+    _shadowHitUntil = Date.now() + 450;
+    var el = cells[enemy.r] && cells[enemy.r][enemy.c];
+    var navi = el && el.querySelector(".navi");
+    var img = navi && navi.querySelector("img.spr-shadow");
+    if (img) { img.src = _SHADOW_SRC.hit; img.setAttribute("data-spr", "hit"); }
+  }
+  function shadowAtkStamp() {  // 開火標 350ms attack 窗（低過 hit：render 揀 hit 先）
+    if (shadowIsActive()) _shadowAtkUntil = Date.now() + 350;
+  }
+
   function render() {
     var r, c, i, rr, cc;
     for (r = 0; r < ROWS; r++) {
@@ -1602,7 +1888,55 @@
       }
     }
     cells[player.r][player.c].querySelector(".navi").className = "navi player" + (player.shield ? " shielded" : "");
-    cells[enemy.r][enemy.c].querySelector(".navi").className = "navi enemy" + (invisUntil > Date.now() ? " invis" : "");
+    var _enNavi = cells[enemy.r][enemy.c].querySelector(".navi");
+    var _shadowOn = shadowIsActive();
+    var _shadowReady = false;
+    var _simg = _enNavi.querySelector("img.spr-shadow");
+    if (_shadowOn) {
+      shadowAimImg(_enNavi);
+      // guard：圖載好（complete 且 naturalWidth>0）先斬 CSS 機甲，否則 404/損檔會變全格空白無 fallback
+      _shadowReady = !!(_simg && _simg.complete && _simg.naturalWidth > 0);
+    }
+    _enNavi.className = "navi enemy" + (invisUntil > Date.now() ? " invis" : "") + (_shadowReady ? " has-sprite" : "");
+    // [gamebug v1] size／flip 只寫 transform scale，k 固定 1：三態原圖人物 bbox 高一律 3..155（同一自然 px 比例），
+    // 唔需要 per-state 縮放；亦唔再讀 clientWidth/Height —— 舊版就係 layout 讀取時序（display:none 時 clientWidth=0 →
+    // k 塌成 1 → 1.35⇄1.68 兩值跳）造成「時大時細」。key 只含 態／size／flip，純字串，唔會無效化漏。
+    // 水平：人物中心定喺自然 px 63.5（三態量得 62/63.5/64），scale 以 bottom center 為軸 → translateX 要按 flip 反號；
+    // 所以轉態時「人物中心 x」同「腳底 y」都釘死（attack 172px 闊圖多出嚟嘅手部只係向右伸出，唔再推走人物）。
+    if (_shadowOn && _shadowReady && _simg) {
+      var _sz = (SIZE.hasOwnProperty("shadow") && +SIZE.shadow > 0) ? +SIZE.shadow : 1;
+      var _fp = (FLIP.hasOwnProperty("shadow") && FLIP.shadow < 0) ? -1 : 1;
+      var _st = _simg.getAttribute("data-spr") || "idle";
+      var _pz = (POS.hasOwnProperty("shadow") && POS.shadow) ? POS.shadow : null;
+      var _pdx = _pz ? +_pz[0] || 0 : 0, _pdy = _pz ? +_pz[1] || 0 : 0;
+      // 挑刺#2：格 px 只用 layout 時記落嘅值（_cellPx），熱路徑唔讀 clientWidth/Height；未 layout 時重試一次，唔快取 0px
+      if ((_pdx || _pdy) && !(_cellPx.w > 0 && _cellPx.h > 0)) syncCellPx();
+      var _pw = _cellPx.w > 0 ? _cellPx.w.toFixed(2) : "-";
+      var _ph = _cellPx.h > 0 ? _cellPx.h.toFixed(2) : "-";
+      // 挑刺#1：key 加 layout stamp ＋ 格 px，resize／入戰（390⇄780、手機旋轉）即失效重算，唔會停留舊格寬
+      var _key = _shadowLayoutStamp + "|" + _st + "|" + _sz + "|" + _fp + "|" + _pdx + "," + _pdy + "|" + _pw + "x" + _ph;
+      if (_key !== _simgCache.key || _simgCache.el !== _simg) {
+        var _nat = _SHADOW_NAT[_st] || _SHADOW_NAT.idle;
+        var _fb = _SHADOW_FOOT_X / _nat[0];              // 人物中心喺 img 盒內嘅比例（盒闊＝高×原圖闊高比）
+        var _tx = _fp > 0 ? (-0.5 - _sz * (_fb - 0.5)) : (-0.5 + _sz * (_fb - 0.5));
+        _simgCache.key = _key; _simgCache.el = _simg;
+        _simgCache.tf = "translateX(" + (_tx * 100).toFixed(3) + "%) scale(" + (_sz * _fp) + "," + _sz + ")";
+        // 格內位移用獨立 margin（唔入 transform matrix，e／f 保持 0）；px＝格小數×格邊長，dy 正＝上移
+        if ((_pdx || _pdy) && _cellPx.w > 0 && _cellPx.h > 0) {
+          _simgCache.ml = (_pdx * _cellPx.w) + "px";
+          _simgCache.mt = (-_pdy * _cellPx.h) + "px";
+        } else {
+          _simgCache.ml = ""; _simgCache.mt = "";
+        }
+      }
+      if (_simgCache.tf !== _simg.style.transform) _simg.style.transform = _simgCache.tf;
+      if (_simgCache.ml !== _simg.style.marginLeft) _simg.style.marginLeft = _simgCache.ml;
+      if (_simgCache.mt !== _simg.style.marginTop) _simg.style.marginTop = _simgCache.mt;
+    } else if (_simg) {
+      _simg.style.transform = "";          // 非 shadow／未 ready：清殘留 scale，免下次變身帶住舊變換
+      _simg.style.marginLeft = ""; _simg.style.marginTop = "";
+      _simgCache.key = ""; _simgCache.tf = ""; _simgCache.ml = ""; _simgCache.mt = "";
+    }
 
     for (r = 0; r < ROWS; r++) {
       for (c = 0; c < COLS; c++) {
@@ -1690,12 +2024,17 @@
         d.dataset.chip = type;
         // 卡面：深色遮罩 + SVG 原比例（contain），文字仍可讀
         // 地形 chip 冇新 SVG → renderHand 特判 CSS 漸變 fallback（唔准空白卡）
-        if (type === "panelgrab" || type === "panelout") {
+        if (type === "panelgrab" || type === "panelout" || type === "panelcrack") {
           d.style.backgroundImage = (type === "panelgrab")
             ? "linear-gradient(135deg, rgba(61,139,255,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #1a3a6b, #0d1f3c)"
-            : "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)";
-        } else {
+            : (type === "panelout")
+              ? "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)"
+              : "linear-gradient(135deg, rgba(255,214,80,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #4a3a12, #1a1406)";
+        } else if (chipHasSvg(type)) {
           d.style.backgroundImage = 'linear-gradient(rgba(6,9,15,.74), rgba(6,9,15,.74)), url("assets/chips/chip_' + type + '.svg")';
+        } else {
+          // A 層新 chip 冇專屬 SVG → 用 kind 漸變 fallback（chip_<id>.svg 缺圖都唔會空白）
+          d.style.backgroundImage = chipFaceBg(type);
         }
       }
       h.appendChild(d);
@@ -1750,14 +2089,38 @@
      characters.json 只服務標定工具；fetch 到就覆寫（server root = prototype/ → 路徑必須 src/characters.json，P1-3）。 */
   var MUZZLE_DEF = { player: [0.9989, 0.2908] };   // 0.9989 = 895/896（PNG 最右實心 column）；0.2908 = 349/1200
   var MUZZLE = { player: MUZZLE_DEF.player.slice() };
+  /* ===== brief-size-calibrator v5：角色大小／鏡像（工具寫入 characters.json；serve fetch 覆寫，file:// 用內嵌）===== */
+  var SIZE_DEF = { shadow: 1.83 };   // 整體倍率（主人調好值；1 = idle 現狀可見高 0.869 cell）
+  var FLIP_DEF = { shadow: -1 };   // 水平鏡像：1 正常／-1 反轉
+  /* 格內位置：dx/dy 單位＝格小數（0,0＝現狀；dy 正＝上移）。px＝值×格邊長，獨立 margin 實作 */
+  var POS_DEF = { shadow: [-0.06, -0.07] };
+  var SIZE = {}, FLIP = {}, POS = {};
+  (function () { for (var _sk in SIZE_DEF) { SIZE[_sk] = +SIZE_DEF[_sk]; FLIP[_sk] = +FLIP_DEF[_sk] < 0 ? -1 : 1; } })();
+  (function () { for (var _pk in POS_DEF) { var _pv = POS_DEF[_pk] || [0, 0]; POS[_pk] = [+_pv[0] || 0, +_pv[1] || 0]; } })();
   var poseRectCache = null, muzzleReady = false, posePlaced = false, muzzleWarned = false, cuReadyShown = false;
   try {
     fetch("src/characters.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j) return;
+      var _chg = false;
       for (var k in j) {
         var mm = j[k] && j[k].muzzle;
         if (mm && mm.length === 2 && isFinite(mm[0]) && isFinite(mm[1])) MUZZLE[k] = [+mm[0], +mm[1]];
+        var sz = j[k] && j[k].size;
+        if (sz != null && isFinite(sz) && +sz > 0) {   // clamp 0.1–2 對齊滑桿上限
+          var _csv = Math.max(0.1, Math.min(2, +sz));
+          if (SIZE[k] !== _csv) { SIZE[k] = _csv; _chg = true; }
+        }
+        if (j[k] && j[k].flip === -1) { if (FLIP[k] !== -1) { FLIP[k] = -1; _chg = true; } }
+        else if (j[k] && j[k].flip === 1) { if (FLIP[k] !== 1) { FLIP[k] = 1; _chg = true; } }
+        var _ps = j[k] && j[k].pos;
+        if (_ps && _ps.length === 2 && isFinite(_ps[0]) && isFinite(_ps[1])) {
+          var _px = Math.max(-1, Math.min(1, +_ps[0])), _py = Math.max(-1, Math.min(1, +_ps[1]));
+          if (!POS[k]) POS[k] = [0, 0];
+          if (POS[k][0] !== _px || POS[k][1] !== _py) { POS[k] = [_px, _py]; _chg = true; }
+        }
       }
+      // fetch resolve 後值有變 → 即刻重繪，防「開戰先 render 咗預設值」之後 pop 一下
+      if (_chg) { try { if (cells && cells.length) render(); } catch (e) {} }
     }).catch(function () {});
   } catch (e) {}   // file:// 單檔 build：fetch 被 CORS 擋 → 用內嵌常量（唔會 fallback 舊路）
   // P1-1：只喺 render 轉格／resize／img load 讀 rect，唔准每幀讀；P1-2：width===0（src 未 decode）唔覆寫
@@ -1814,6 +2177,8 @@
     _cellXYCache = ok ? arr : null; // 有任何格未 render → 整份 cache 作廢，行退化公式
     lastPoseIdx = -1; // 格座標變咗（入戰／resize）→ 下一幀重擺立繪
     poseRectCache = null; // resize：立繪矩形一併作廢（下一幀 render 331 分支重讀）
+    _shadowLayoutStamp++; // resize／入戰：版面變 → shadow k 下幀重算
+    syncCellPx();         // 挑刺#2：格 px 喺呢個 layout 時點一次過記落（render 熱路徑唔再讀 clientWidth）
   }
   function cellXY(c, r) {
     // FX-smooth：保留小數，唔再 Math.round 到整數格；喺相鄰格中心之間雙線性插值（純繪製，狀態層 c/r 不變）
@@ -1938,44 +2303,246 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 380);
   }
   /* spawnMuzzle 已刪：無 call site（死碼），射擊視覺靠 .proj 拖尾 */
-  /* ===== 斬擊視覺：近戰刀斬弧光（向寬劍判定格掃一刀；WAAPI、per-element timer、0 新 keyframes）===== */
-  function spawnSlash() {
-    var gw = $("grid-wrap");
-    if (!gw) return;
-    var list = chipCells("widesword"), i;
-    if (!list.length) return;
-    var s = cellSize();
-    if (!s.w || !s.h) return;
-    var minR = 99, maxR = -1, minC = 99, maxC = -1;
-    for (i = 0; i < list.length; i++) {
-      if (list[i].r < minR) minR = list[i].r;
-      if (list[i].r > maxR) maxR = list[i].r;
-      if (list[i].c < minC) minC = list[i].c;
-      if (list[i].c > maxC) maxC = list[i].c;
-    }
-    var q0 = cellXY(minC, minR), q1 = cellXY(maxC, maxR);
-    var left = q0.x - s.w / 2, top = q0.y - s.h / 2 + playerFxDY();   // 對齊立繪矩形中心 Y（框高唔改）
-    var w = (q1.x + s.w / 2) - left, h = (q1.y + s.h / 2) - top;
+  /* ===== 斬擊特效 v2：樣板間 fx-gallery slash 卡同款（兩方案＋canvas 劍光＋16 火花＋hit 徑向光爆＋震）
+     純視覺 overlay：只 append 一個 canvas 落 #grid，唔碰傷害／冷卻／glogEv／spawnProj／玩家輸入 ===== */
+  var SLASH_BLADE = { normal: { length: 108, width: 14, coreRatio: 0.42 } }; // 主人原稿數字，唔准改
+  var _slashSeq = 0, _slashPrev = null;
 
-    var el = document.createElement("div"); el.className = "slash";
-    el.style.left = left + "px";
-    el.style.top = top + "px";
-    el.style.width = w + "px";
-    el.style.height = h + "px";
-    gw.appendChild(el);
-    if (el.animate) {
-      try {
-        el.animate([
-          { opacity: 0, transform: "translate(-22%, 5%) rotate(-20deg) scale(.84, 1.05)" },
-          { opacity: 1, transform: "translate(0%, 0%) rotate(-20deg) scale(1, 1)", offset: .34 },
-          { opacity: .8, transform: "translate(9%, -3%) rotate(-20deg) scale(1.04, 1)", offset: .6 },
-          { opacity: 0, transform: "translate(24%, -8%) rotate(-20deg) scale(1.08, 1)" }
-        ], { duration: 300, easing: "cubic-bezier(.22,.7,.18,1)", fill: "forwards" });
-      } catch (e) {}
-    }
-    if (el._slashT) clearTimeout(el._slashT);
-    el._slashT = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 340);
+  function slashFxClear() { // 連環命中：清走上一次 canvas，同時令舊 rAF 自我停止
+    _slashSeq++;
+    if (_slashPrev && _slashPrev.parentNode) _slashPrev.parentNode.removeChild(_slashPrev);
+    _slashPrev = null;
   }
+
+  /* 對位：用玩家立繪矩形（同 poseAnchor／playerFxDY 一致），唔另設一套座標 */
+  function slashGeom() {
+    var s = syncCellPx();
+    if (!s.w || !s.h || typeof player === "undefined" || !player) return null;
+    var q = cellXY(player.c, player.r);
+    var vh = s.h * 0.82, cy = q.y + playerFxDY();
+    // cellXY() 用 #grid-wrap 座標（buildCellXYCache 讀 grid-wrap rect），但 slash canvas 掛喺 #grid；
+    // 兩者原點差 grid-vs-wrap（實測 70x/9.6y）→ 唔校正就會成把劍光偏右/偏落一截。減返個 offset 令劍光貼實玩家格。
+    var _gd = $("grid"), _gw = $("grid-wrap");
+    if (_gd && _gw) {
+      var _gdr = _gd.getBoundingClientRect(), _gwr = _gw.getBoundingClientRect();
+      q.x -= (_gdr.left - _gwr.left);
+      cy  -= (_gdr.top  - _gwr.top);
+    }
+    // P1：右緣裁切保護。近右牆（player.c=5）時劍尖本會衝出 canvas；維持右向（melee 判定只向右，見 chipCells("widesword")），
+    // 只按可用寬度等比收短＋左移整把刀，令最遠劍尖留喺界內。正常格 xs=1、ox=0，畫面同舊版一致。
+    var span = 48 + SLASH_BLADE.normal.length;   // 舊版最遠劍尖距玩家中心（frontSweep 錨點 +48 ＋ 刃長 108）
+    var W = $("grid").clientWidth || s.w * COLS; // 挑刺 P1：room 要用整塊 canvas 寬度（s.w 只係一格闊，用錯會連正常格都縮短）
+    var room = (W - 4) - q.x;
+    var xs = room < span ? Math.max(0.55, room / span) : 1;
+    var ox = span * xs > room ? room - span * xs : 0;
+    return { vcx: q.x, vTop: cy - vh / 2, vh: vh, xs: xs, ox: ox };
+  }
+
+  function paintBladeShape(ctx, len, halfW, coreRatio) {
+    var tipInset = Math.min(24, len * 0.24);
+    var bladeGrad = ctx.createLinearGradient(0, 0, len, 0);
+    bladeGrad.addColorStop(0, "rgba(220,252,255,0.96)");
+    bladeGrad.addColorStop(0.45, "rgba(64,226,255,0.92)");
+    bladeGrad.addColorStop(1, "rgba(220,252,255,0.99)");
+    ctx.fillStyle = bladeGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -halfW * 0.72);
+    ctx.lineTo(len - tipInset, -halfW);
+    ctx.lineTo(len, 0);
+    ctx.lineTo(len - tipInset, halfW);
+    ctx.lineTo(0, halfW * 0.72);
+    ctx.closePath();
+    ctx.fill();
+
+    var coreHalfW = Math.max(2, halfW * coreRatio);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(2, -coreHalfW * 0.65);
+    ctx.lineTo(len - tipInset * 0.65, -coreHalfW * 0.85);
+    ctx.lineTo(len - 1.5, 0);
+    ctx.lineTo(len - tipInset * 0.65, coreHalfW * 0.85);
+    ctx.lineTo(2, coreHalfW * 0.65);
+    ctx.closePath();
+    ctx.fill();
+
+    var hiltGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, halfW * 1.65);
+    hiltGlow.addColorStop(0, "#ffffff");
+    hiltGlow.addColorStop(0.5, "rgba(125,249,255,0.88)");
+    hiltGlow.addColorStop(1, "rgba(0,195,255,0)");
+    ctx.fillStyle = hiltGlow;
+    ctx.beginPath();
+    ctx.arc(0, 0, halfW * 1.65, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* 方案一：前方突現橫劈（ang −0.55→+0.70） */
+  function renderFrontSweep(ctx, p, g, cfg) {
+    if (p <= 0 || p > 1) return;
+    var appear = Math.min(1, p / 0.20);
+    var fade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
+    var hx = (g.vcx + g.ox + 48 * g.xs) - p * 24 * g.xs;
+    var hy = (g.vTop + 0.28 * g.vh) + p * 32;
+    var ang = -0.55 + p * 1.25;
+    var len = cfg.length * g.xs * (0.62 + 0.38 * appear);
+    var halfW = (cfg.width / 2) * (0.52 + 0.48 * appear);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(hx, hy);
+    ctx.rotate(ang);
+    ctx.shadowColor = "#00d8ff";
+    ctx.shadowBlur = 22;
+    paintBladeShape(ctx, len, halfW, cfg.coreRatio);
+    ctx.restore();
+  }
+
+  /* 方案二：低位拉長上挑（ang 0.72→−0.96） */
+  function renderRisingSlash(ctx, p, g, cfg) {
+    if (p <= 0 || p > 1) return;
+    var stretch = Math.min(1, p / 0.32);
+    var fade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
+    var hx = (g.vcx + g.ox + 24 * g.xs) + p * 22 * g.xs;
+    var hy = (g.vTop + 0.72 * g.vh) - p * 46;
+    var ang = 0.72 - p * 1.68;
+    var len = cfg.length * g.xs * (0.28 + 0.72 * stretch);
+    var halfW = (cfg.width / 2) * (0.75 + 0.25 * stretch);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(hx, hy);
+    ctx.rotate(ang);
+    ctx.shadowColor = "#00d8ff";
+    ctx.shadowBlur = 22;
+    paintBladeShape(ctx, len, halfW, cfg.coreRatio);
+    ctx.restore();
+  }
+
+  function slashHitPoint(g, cfg, mode) {
+    var hx, hy, ang;
+    if (mode === "risingSlash") { hx = g.vcx + g.ox + 42 * g.xs; hy = g.vTop + 0.36 * g.vh; ang = -0.62; }
+    else { hx = g.vcx + g.ox + 34 * g.xs; hy = g.vTop + 0.48 * g.vh; ang = 0.45; }
+    return { x: hx + Math.cos(ang) * cfg.length * g.xs * 0.85, y: hy + Math.sin(ang) * cfg.length * g.xs * 0.85 };
+  }
+
+  /* 主體：mode = "frontSweep"（預設，玩家普攻）／"risingSlash"（上挑，hook 可切換）
+     dim = true 時整層半透明（boss 打中玩家用，避免搶過玩家自己出刀） */
+  function fxSlashArt(mode, dim) {
+    var grid = $("grid");
+    if (!grid || !battleActive || typeof player === "undefined" || !player) return false;
+    var g = slashGeom();
+    if (!g) return false;
+    var m = mode === "risingSlash" ? "risingSlash" : "frontSweep";
+    var cfg = SLASH_BLADE.normal;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = grid.clientWidth, h = grid.clientHeight;
+    if (!w || !h) return false;
+    slashFxClear();
+    var run = _slashSeq;
+    var cv = document.createElement("canvas");
+    cv.className = "slash-fx-canvas" + (dim ? " slash-fx-dim" : "");
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.width = w + "px";
+    cv.style.height = h + "px";
+    var ctx = cv.getContext("2d");
+    if (!ctx) return false;
+    grid.appendChild(cv);
+    _slashPrev = cv;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [], fired = false, slashLast = 0;
+    var startTs = (window.performance && performance.now) ? performance.now() : Date.now();
+    var stats = { mode: m, dim: !!dim, frames: 0, drawn: 0, sparksPeak: 0, hitBurst: 0, shake: 0, cleanup: 0 };
+    window.__slashStats = stats;
+
+    function addBurstSparks(x, y, count) {
+      for (var i = 0; i < count; i++) {
+        var ang = -2.5 + Math.random() * 3.15;   // rnd(-2.5, 0.65)
+        var spd = 105 + Math.random() * 160;     // rnd(105, 265)
+        sparks.push({ x: x, y: y,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          life: 0, maxLife: 0.26 + Math.random() * 0.19,
+          len: 9 + Math.random() * 8,
+          color: i % 2 === 0 ? "#ffffff" : "#6eeeff" });
+      }
+    }
+
+    function step(now) {
+      if (run !== _slashSeq) return;             // 已被清／被新一刀取代
+      if (slashLast && now - slashLast < 33) { requestAnimationFrame(step); return; } // 30fps 封頂
+      var elapsed = now - startTs;
+      var p = Math.min(1, Math.max(0, (elapsed - 130) / 360));
+      ctx.clearRect(0, 0, w, h);
+      stats.frames++;
+
+      if (elapsed >= 130 && elapsed <= 520) {
+        if (m === "risingSlash") renderRisingSlash(ctx, p, g, cfg);
+        else renderFrontSweep(ctx, p, g, cfg);
+        stats.drawn++;
+      }
+
+      if (elapsed >= 300 && elapsed <= 450) {
+        var kp = (elapsed - 300) / 150;
+        var pt = slashHitPoint(g, cfg, m);
+        var rad = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, 30 * (0.5 + kp));
+        rad.addColorStop(0, "#ffffff");
+        rad.addColorStop(0.5, "rgba(125,249,255,0.68)");
+        rad.addColorStop(1, "rgba(125,249,255,0)");
+        ctx.save();
+        ctx.globalAlpha = (1 - kp) * 0.88;
+        ctx.fillStyle = rad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 30 * (0.5 + kp), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        stats.hitBurst++;
+      }
+
+      if (elapsed >= 300 && !fired) {            // 300ms 斬中：16 粒火花＋震（只震特效層，唔震棋盤）
+        fired = true;
+        var hp = slashHitPoint(g, cfg, m);
+        addBurstSparks(hp.x, hp.y, 16);
+        stats.sparksPeak = sparks.length;
+        cv.classList.add("shaking");
+        stats.shake = 1;
+      }
+
+      var dt = slashLast ? Math.min(0.1, (now - slashLast) / 1000) : 0, i, s, k, mag; slashLast = now; // 真時間差：30fps 下火花速度唔變慢
+      for (i = sparks.length - 1; i >= 0; i--) {
+        s = sparks[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) { sparks.splice(i, 1); continue; }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += 320 * dt;
+        k = 1 - s.life / s.maxLife;
+        mag = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
+        ctx.save();
+        ctx.globalAlpha = k;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.6 * k;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - (s.vx / mag) * s.len, s.y - (s.vy / mag) * s.len);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (elapsed >= 650 && (sparks.length === 0 || elapsed >= 700)) { // 650ms 收刀，硬上限 700ms 清 0
+        ctx.clearRect(0, 0, w, h);
+        if (cv.parentNode) cv.parentNode.removeChild(cv);
+        if (_slashPrev === cv) _slashPrev = null;
+        _slashSeq++;
+        stats.cleanup = 1;
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    return true;
+  }
+
+  /* 玩家近戰刀斬：維持舊 call site 同名字，內容換成主人新版斬擊特效（方案一） */
+  function spawnSlash() { return fxSlashArt("frontSweep", false); }
 
 
   function hpFlash(fillId) { // FX4-B: HP 面板受擊閃（transition，0 新 keyframes）
@@ -2060,8 +2627,9 @@
     if (brkPool.length < BRK_MAX) brkPool.push(q.el);
   }
   function brkStep(ts) {
+    if (brkLast && ts - brkLast < 33) { brkRaf = requestAnimationFrame(brkStep); return; } // 30fps 封頂
     if (!brkLast) brkLast = ts;
-    var dt = Math.min(0.05, (ts - brkLast) / 1000);
+    var dt = Math.min(0.1, (ts - brkLast) / 1000);
     brkLast = ts;
     for (var i = brkActive.length - 1; i >= 0; i--) {
       var q = brkActive[i];
@@ -2106,7 +2674,7 @@
   }
 
   /* ===== FX pack：6 效果共用粒子引擎（DOM 池重用＋rAF；每效果獨立上限，超限 drop 最舊）===== */
-  var FX_MAX = { spark: 24, boom: 36, chargeup: 26, heal: 22 };
+  var FX_MAX = { spark: 36, boom: 36, chargeup: 26, heal: 22 }; // F3：炮口12＋命中18＝30，24 會砍新火花
   var fxParts = { spark: [], boom: [], chargeup: [], heal: [] };
   var fxPool = [], fxRaf = 0, fxLast = 0, fxPoolMax = 96;
   var FX_DEBRIS_CLIP = [
@@ -2140,11 +2708,13 @@
     if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0; }
     fxLast = 0;
     fxChargeHideReady();
+    slashFxClear(); // 斬擊特效 v2：清殘留 canvas
     var _gw2 = document.getElementById("grid-wrap"); if (_gw2) _gw2.classList.remove("fx-death");   // 批 C：结算提层开关，清场时还原
   }
   function fxStep(ts) {
+    if (fxLast && ts - fxLast < 33) { fxRaf = requestAnimationFrame(fxStep); return; } // 30fps 封頂
     if (!fxLast) fxLast = ts;
-    var dt = Math.min(0.05, (ts - fxLast) / 1000); fxLast = ts;
+    var dt = Math.min(0.1, (ts - fxLast) / 1000); fxLast = ts;
     var any = false;
     for (var k in fxParts) {
       var list = fxParts[k];
@@ -2475,6 +3045,7 @@
     if (enemy.hp <= 0) { sfx("boom"); kickShake(isBossFight() ? 14 : 10); }
     else { sfx("hit"); }
     enemyWhiteFlash();                                    // 批 B：敵人受擊白閃
+    shadowHitStamp();                                     // 影子人：受擊直寫 hit 圖＋450ms 定時（hitstop 停 render 都見到）
     spawnRing(enemy.c, enemy.r);                         // FX5: 衝擊波
     spawnSpark(enemy.c, enemy.r);                        // FX pack：命中火花（18 光條＋碎片）
     if (enemy.hp <= 0) spawnBreak(enemy.c, enemy.r);      // 批 B：擊破粒子＋爆炸光環
@@ -2483,19 +3054,21 @@
   }
 
   function hurtPlayer(dmg) {
-    if (gameOver) return;
+    if (gameOver) return false;
     if (player.shield) {
       player.shield = false;
       fx("BARRIER!", player.c, player.r, "#6ec1ff");
       sfx("shield");
       glogEv("hurtP", { dmg: 0, absorbed: dmg, hp: player.hp, blocked: true, pRow: player.r, eRow: enemy.r, pC: player.c, eC: enemy.c });
+      if (isBossFight()) fxSlashArt("risingSlash", true); // P2：擋格（shield 吸收）都要有 boss 斬光，同無盾命中回饋一致
       render();
-      return;
+      return false;
     }
     player.hp = Math.max(0, player.hp - dmg);
     fx("-" + dmg, player.c, player.r, "#ffda7a", playerFxDY());
     sfx("phit");
     poseHit();
+    if (isBossFight()) fxSlashArt("risingSlash", true); // 斬擊特效 v2：boss 命中瞬間疊光（純 overlay）
     playerHitVignette();                                  // 批 B：玩家受擊紅暈
     if (player.hp <= 0 && enemy.hp > 0) {                 // 批 C：玩家死亡爆炸（spawnBreak 已內含 fxBoomCore，唔好再 call）
       sfx("boom");
@@ -2506,16 +3079,19 @@
     }
     glogEv("hurtP", { dmg: dmg, hp: player.hp, pRow: player.r, eRow: enemy.r, pC: player.c, eC: enemy.c });
     checkEnd();
+    return true;
   }
 
   // ===== P8 D：skillFx（行為只由 skillFx 驅動；計時由 restart 起算、開戰 reset）=====
   function resetSkill(def) {
     skill = { fx: (def && def.skillFx) || "", t: 0, fire: 0, hamWarn: null, meteor: null,
-      hamT: 0, seedT: 0, metT: 0, vacT: 0, invT: 0, invFired: false, pushAcc: 0, last: "" };
+      hamT: 0, seedT: 0, metT: 0, vacT: 0, invT: 0, invFired: false, pushAcc: 0, last: "",
+      volley2: 0, volley2r: 0, knockAt: 0, lastShurikenHit: 0 };
     seeds = []; stunUntil = 0; slowUntil = 0; invisUntil = 0; vacuum = null;
+    shadowAcReset();   // T4 A/C 招：開戰重置節奏（A 4.5s / C 9.5s 首發）
   }
   function isStunned() { return Date.now() < stunUntil; }
-  function applyHitFx() {
+  function applyHitFx(cls) {
     if (!skill) return;
     var now = Date.now();
     if (skill.fx === "stun" && Math.random() < 0.25) { stunUntil = now + 1200; skill.last = "stun"; fx("麻痺!", player.c, player.r, "#fdd835"); }
@@ -2527,9 +3103,305 @@
       if (!_pblk) skill.last = "push"; // F6：目的地禁行 → 人冇郁，唔寫 s.last
       if (skill.pushAcc >= 1) {
         skill.pushAcc -= 1;
-        if (!_pblk) { player.c = _pn; fx("推!", player.c, player.r, "#1e88e5"); } // F6：唔出 fx
+        if (!_pblk && stepInto(player.r, _pn)) { player.c = _pn; fx("推!", player.c, player.r, "#1e88e5"); } // F6：唔出 fx；L2：裂格留原位
       }
     }
+    else if (skill.fx === "invisible") {
+      // T4 B 招「影武者三連射」擊退：只限手裏劍命中（cls 含 shuriken）且喺 1.5s 窗口內；
+      // 普通散彈／護盾吸收（dmg 0）唔擊退。成功後向後（遠離 boss＝細 c）退 1 格，900ms 冷卻防連鎖定身。
+      // 擊退成功會寫 s.last = "invis:knock"（唔係「唔寫 s.last」），並補一條 knockP log（移位後座標）對賬。
+      var _isShu = cls && cls.indexOf("shuriken") >= 0;
+      if (_isShu) skill.lastShurikenHit = now;
+      if (_isShu && now - (skill.lastShurikenHit || 0) <= 1500 && now - (skill.knockAt || 0) >= 900) {
+        var _kn = player.c - 1;
+        if (_kn >= 0 && !blockedAt(player.r, _kn) && stepInto(player.r, _kn)) {
+          var _pc0 = player.c;
+          skill.knockAt = now;
+          player.c = _kn;
+          skill.last = "invis:knock";
+          glogEv("knockP", { from: _pc0, pC: player.c, pRow: player.r, eC: enemy ? enemy.c : 0, eRow: enemy ? enemy.r : 0 });
+          fx("擊退", player.c, player.r, "#7df9ff", playerFxDY());
+        }
+      }
+    }
+  }
+  /* ===== T4 Phase 1：影子人 B 招「虛實・影武者三連射」演出（純視覺 overlay）=====
+     視覺參數搬自 fx-gallery.html 主人原稿（.shadow-clone / .shadow-shuriken），
+     邏輯全用遊戲自己框架：實彈行 spawnProj（stepProjs 判定、hurtPlayer 一條 log），
+     分身只係 grid-wrap 內嘅 WAAPI div，唔參與任何判定／傷害。 */
+  function spawnShadowClones() {
+    var gw = $("grid-wrap");
+    if (!gw || !enemy) return;
+    var navi = cells[enemy.r] && cells[enemy.r][enemy.c] && cells[enemy.r][enemy.c].querySelector(".navi");
+    var img = navi && navi.querySelector("img.spr-shadow");
+    var src = img ? img.src : "";
+    if (!src) return;
+    var q = cellXY(enemy.c, enemy.r), s = _cellPx; // F5：讀 layout 快取，唔再喺呢度 clientWidth/Height
+    if (!s.w) return;
+    var offs = [{ fx: -0.28, fy: -0.40, delay: 0 }, { fx: 0.30, fy: 0.22, delay: 50 }];
+    // 鏡像 fix：分身要同本體同一面向（characters.json shadow.flip=-1）。本體實際 flip 由 render 寫入
+    // transform matrix，呢度直接讀 a（scaleX）符號，讀唔到（未 layout／display:none）才回落 FLIP 表。
+    var flip = 1;
+    try {
+      var _tf = window.getComputedStyle(img).transform;
+      if (_tf && _tf !== "none") {
+        var _mt = _tf.match(/^matrix\(([^)]+)\)/);
+        if (_mt) flip = parseFloat(_mt[1].split(",")[0]) < 0 ? -1 : 1;
+      }
+    } catch (e) {}
+    if (flip === 1 && FLIP.hasOwnProperty("shadow") && FLIP.shadow < 0) flip = -1;
+    for (var i = 0; i < offs.length; i++) {
+      (function (o) {
+        var el = document.createElement("img");
+        el.className = "shadow-clone";
+        el.src = src;
+        el.style.left = (q.x + o.fx * s.w) + "px";
+        el.style.top = (q.y + o.fy * s.h) + "px";
+        el.style.width = Math.round(s.w * 0.9) + "px";
+        el.style.transform = "translate(-50%,-50%) scale(" + flip + ",1)"; // 動畫前已經係正確面向
+        gw.appendChild(el);
+        try {
+          el.animate([
+            { opacity: 0, transform: "translate(-50%,-50%) scale(" + (0.9 * flip) + ",.9)" },
+            { opacity: .72, transform: "translate(-50%,-50%) scale(" + flip + ",1)", offset: .22 },
+            { opacity: .72, transform: "translate(-50%,-50%) scale(" + flip + ",1)", offset: .78 },
+            { opacity: 0, transform: "translate(-50%,-50%) scale(" + (0.95 * flip) + ",.95)" }
+          ], { duration: 540, delay: o.delay, fill: "forwards" });
+        } catch (e) {}
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 620 + o.delay);
+      })(offs[i]);
+    }
+  }
+  // 一波 3 路手裏劍：本體＋2 分身同一招，路＝目標行／±1 行（越界唔生成，同舊 invisible 一致）
+  function shadowVolley(rr0, dmg) {
+    if (rr0 < 0 || rr0 > ROWS - 1) return;
+    // F7：三路各自加垂直視覺偏移（只設 o.ay，r／命中判定零改），避免同列發射時視覺疊成一條
+    var _lane = function (r, vy) {
+      spawnProj({ cls: "enemy shuriken", c: enemy.c + 0.5, r: r, dir: -1, side: "e", dmg: dmg, spd: 1.4 });
+      var pr = projs[projs.length - 1];
+      if (pr && pr.r === r) { pr.ay = (pr.ay || 0) + (_cellPx.h || 0) * vy; placeProj(pr); }
+    };
+    _lane(rr0, 0);
+    if (rr0 > 0) _lane(rr0 - 1, -0.14);
+    if (rr0 < ROWS - 1) _lane(rr0 + 1, 0.14);
+  }
+  /* ===== T4 Phase 1 A/C 招：影縫・暗夜突刺／暗影結界・百鬼夜行斬 =====
+     演出參數搬自 fx-gallery.html（.shadow-pool／.shadow-spike／.shadow-cross／.shadow-domain／.hyakki-*）。
+     純 overlay：div append 落 #grid-wrap，WAAPI 播完自動 remove，唔參與判定、唔改彈道。
+     節奏：A 首次 4.5s 後每 9s；C 首次 9.5s 後每 14s（moveMs 840 嘅 10.7／16.7 倍，同 B 6s 錯開）。*/
+  var _shadowAc = { aAt: 0, cAt: 0, busy: 0, force: "", last: "", aN: 0, cN: 0 };
+  function shadowAcReset() {
+    var now = Date.now();
+    _shadowAc.aAt = now + 4500; _shadowAc.cAt = now + 9500;
+    _shadowAc.busy = 0; _shadowAc.force = ""; _shadowAc.last = ""; _shadowAc.aN = 0; _shadowAc.cN = 0;
+  }
+  function shadowFxEl(host, cls) {
+    var el = document.createElement("div");
+    el.className = cls;
+    host.appendChild(el);
+    return el;
+  }
+  // ── A 招演出：本體腳下影池（遁地）→ 目標格黑影暴起＋3 根尖刺＋十字斬 ──
+  function shadowStitchFx(c, r) {
+    var gw = $("grid-wrap"), s = _cellPx;
+    if (!gw || !s.w || !enemy) return;
+    var q = cellXY(c, r), qe = cellXY(enemy.c, enemy.r);
+    var pw = Math.round(s.w * 0.9);
+    var pool = shadowFxEl(gw, "shadow-pool");
+    pool.style.left = (qe.x - pw / 2) + "px";
+    pool.style.top = (qe.y + s.h * 0.32) + "px";
+    pool.style.width = pw + "px";
+    try {
+      pool.animate([{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .3 }, { transform: "scale(0)", opacity: 0 }], { duration: 480 }).onfinish = function () { if (pool.parentNode) pool.parentNode.removeChild(pool); };
+    } catch (e) { if (pool.parentNode) pool.parentNode.removeChild(pool); }
+
+    setTimeout(function () {
+      if (!gw) return;
+      var pool2 = shadowFxEl(gw, "shadow-pool");
+      pool2.style.left = (q.x - s.w * 0.62) + "px";
+      pool2.style.top = (q.y + s.h * 0.32) + "px";
+      pool2.style.width = Math.round(s.w * 1.24) + "px";
+      try {
+        pool2.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .25 }, { transform: "scale(.8)", opacity: 0 }], { duration: 540 }).onfinish = function () { if (pool2.parentNode) pool2.parentNode.removeChild(pool2); };
+      } catch (e) { if (pool2.parentNode) pool2.parentNode.removeChild(pool2); }
+
+      var dxs = [-0.28, 0, 0.28], j;
+      for (j = 0; j < dxs.length; j++) {
+        (function (dx, idx) {
+          var h = Math.round(s.h * (idx === 1 ? 1.02 : 0.78));
+          var sp = shadowFxEl(gw, "shadow-spike");
+          sp.style.left = (q.x + dx * s.w - 8) + "px";
+          sp.style.top = (q.y - h + s.h * 0.18) + "px";
+          sp.style.height = h + "px";
+          sp.style.transformOrigin = "bottom center";
+          try {
+            sp.animate([
+              { transform: "rotate(" + (dx * 40) + "deg) scaleY(0)", opacity: 0 },
+              { transform: "rotate(" + (dx * 40) + "deg) scaleY(1.12)", opacity: 1, offset: .35 },
+              { transform: "rotate(" + (dx * 40) + "deg) scaleY(1)", opacity: .9, offset: .7 },
+              { transform: "rotate(" + (dx * 40) + "deg) scaleY(0)", opacity: 0 }
+            ], { duration: 420, delay: idx * 35, easing: "cubic-bezier(.15,.85,.3,1)" }).onfinish = function () { if (sp.parentNode) sp.parentNode.removeChild(sp); };
+          } catch (e) { if (sp.parentNode) sp.parentNode.removeChild(sp); }
+        })(dxs[j], j);
+      }
+
+      setTimeout(function () {
+        var angs = [-38, 38], k;
+        for (k = 0; k < angs.length; k++) {
+          (function (ang) {
+            var cr = shadowFxEl(gw, "shadow-cross");
+            cr.style.left = (q.x - 32) + "px";
+            cr.style.top = (q.y - 5) + "px";
+            try {
+              cr.animate([
+                { transform: "rotate(" + ang + "deg) scaleX(.2)", opacity: 0 },
+                { transform: "rotate(" + ang + "deg) scaleX(1.25)", opacity: 1, offset: .35 },
+                { transform: "rotate(" + ang + "deg) scaleX(1.4)", opacity: 0 }
+              ], { duration: 240, easing: "ease-out" }).onfinish = function () { if (cr.parentNode) cr.parentNode.removeChild(cr); };
+            } catch (e) { if (cr.parentNode) cr.parentNode.removeChild(cr); }
+          })(angs[k]);
+        }
+      }, 220);
+    }, 220);
+  }
+  // ── C 招演出：全屏暗影結界 → 5 段 Z 字瞬移斬痕 → 中央四手裏劍影之風暴 ──
+  function shadowHyakkiFx(c, r) {
+    var gw = $("grid-wrap"), s = _cellPx;
+    if (!gw || !s.w) return;
+    var q = cellXY(c, r);
+    var dom = shadowFxEl(gw, "shadow-domain");
+    try {
+      dom.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: 960 }).onfinish = function () { if (dom.parentNode) dom.parentNode.removeChild(dom); };
+    } catch (e) { if (dom.parentNode) dom.parentNode.removeChild(dom); }
+
+    var cuts = [
+      { dx: -0.55, dy: -0.42, w: 1.38, ang: 24, t: 120 },
+      { dx: -0.44, dy: 0.10, w: 1.44, ang: -28, t: 210 },
+      { dx: -0.62, dy: -0.20, w: 1.56, ang: 12, t: 300 },
+      { dx: -0.38, dy: -0.48, w: 1.31, ang: 52, t: 380 },
+      { dx: -0.52, dy: 0.22, w: 1.50, ang: -42, t: 460 }
+    ];
+    cuts.forEach(function (cut) {
+      setTimeout(function () {
+        var sl = shadowFxEl(gw, "hyakki-slash");
+        sl.style.left = (q.x + cut.dx * s.w) + "px";
+        sl.style.top = (q.y + cut.dy * s.h) + "px";
+        sl.style.width = Math.round(cut.w * s.w) + "px";
+        try {
+          sl.animate([
+            { transform: "rotate(" + cut.ang + "deg) scaleX(0)", opacity: 0 },
+            { transform: "rotate(" + cut.ang + "deg) scaleX(1.15)", opacity: 1, offset: .3 },
+            { transform: "rotate(" + cut.ang + "deg) scaleX(1)", opacity: 0 }
+          ], { duration: 240, easing: "ease-out" }).onfinish = function () { if (sl.parentNode) sl.parentNode.removeChild(sl); };
+        } catch (e) { if (sl.parentNode) sl.parentNode.removeChild(sl); }
+      }, cut.t);
+    });
+
+    setTimeout(function () {
+      var emb = shadowFxEl(gw, "hyakki-emblem");
+      emb.style.left = (q.x - 48) + "px";
+      emb.style.top = (q.y - 48) + "px";
+      try {
+        emb.animate([
+          { transform: "scale(.2) rotate(0deg)", opacity: 0 },
+          { transform: "scale(1.25) rotate(135deg)", opacity: 1, offset: .4 },
+          { transform: "scale(1.6) rotate(270deg)", opacity: 0 }
+        ], { duration: 420, easing: "cubic-bezier(.15,.8,.3,1)" }).onfinish = function () { if (emb.parentNode) emb.parentNode.removeChild(emb); };
+      } catch (e) { if (emb.parentNode) emb.parentNode.removeChild(emb); }
+      var rg = shadowFxEl(gw, "ring");
+      rg.style.left = q.x + "px";
+      rg.style.top = q.y + "px";
+      try {
+        rg.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(4.2)", opacity: 0 }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = function () { if (rg.parentNode) rg.parentNode.removeChild(rg); };
+      } catch (e) { if (rg.parentNode) rg.parentNode.removeChild(rg); }
+      kickShake(12);
+    }, 560);
+  }
+  // ── A 招：遁地 → 彈出玩家鄰格 → 定身＋一擊 → 收招回原位 ──
+  function shadowAcStitch() {
+    var a = _shadowAc, now = Date.now();
+    if (!enemy || gameOver) return;
+    a.busy = now + 1050;
+    a.aN++;
+    a.last = "stitch:cast";
+    var oc = enemy.c, orr = enemy.r;
+    var navi = cells[orr] && cells[orr][oc] && cells[orr][oc].querySelector(".navi");
+    var spr = navi && navi.querySelector("img.spr-shadow");
+    if (spr && spr.animate) {
+      try { spr.animate([{ opacity: 1 }, { opacity: .12, offset: .18 }, { opacity: .12, offset: .82 }, { opacity: 1 }], { duration: 1050 }); } catch (e) {}
+    }
+    shadowStitchFx(player.c, player.r);
+    // 200ms：彈出玩家鄰格（避禁行格；stepInto 同 enemyAI 同一 commit 點）
+    setTimeout(function () {
+      if (!enemy || gameOver) return;
+      var cand = [{ r: player.r, c: player.c + 1 }, { r: player.r + 1, c: player.c },
+        { r: player.r - 1, c: player.c }, { r: player.r, c: player.c - 1 }];
+      for (var i = 0; i < cand.length; i++) {
+        var cd = cand[i];
+        if (cd.r < 0 || cd.r > ROWS - 1 || cd.c < 0 || cd.c > COLS - 1) continue;
+        if (blockedAt(cd.r, cd.c)) continue;
+        if (stepInto(cd.r, cd.c)) { enemy.r = cd.r; enemy.c = cd.c; break; }
+      }
+      a.last = "stitch:emerge";
+      render();
+    }, 200);
+    // 460ms：定身 900ms ＋ 一擊
+    setTimeout(function () {
+      if (gameOver) return;
+      stunUntil = Date.now() + 900;
+      a.last = "stitch:hit";
+      fx("定身!", player.c, player.r, "#a06bff");
+      hurtPlayer(Math.round((enemy.def.dmg || 14) * 1.2));
+      kickShake(9);
+    }, 460);
+    // 1050ms：收招遁回原位
+    setTimeout(function () {
+      if (!enemy || gameOver) return;
+      enemy.c = oc; enemy.r = orr;
+      a.busy = 0;
+      a.last = "stitch:done";
+      render();
+    }, 1050);
+  }
+  // ── C 招：全屏暗影 → Z 字斬兩段命中 → 暗影散 ──
+  function shadowAcHyakki() {
+    var a = _shadowAc, now = Date.now();
+    if (!enemy || gameOver) return;
+    a.busy = now + 1450;
+    a.cN++;
+    a.last = "hyakki:cast";
+    var navi = cells[enemy.r] && cells[enemy.r][enemy.c] && cells[enemy.r][enemy.c].querySelector(".navi");
+    var spr = navi && navi.querySelector("img.spr-shadow");
+    if (spr && spr.animate) {
+      try { spr.animate([{ opacity: 1 }, { opacity: .1, offset: .12 }, { opacity: .1, offset: .78 }, { opacity: 1 }], { duration: 1000 }); } catch (e) {}
+    }
+    shadowHyakkiFx(player.c, player.r);
+    var hits = [{ t: 260, d: 10, tag: "hyakki:hit1" }, { t: 560, d: 14, tag: "hyakki:hit2" }];
+    for (var i = 0; i < hits.length; i++) {
+      (function (h) {
+        setTimeout(function () {
+          if (gameOver) return;
+          a.last = h.tag;
+          hurtPlayer(h.d);
+          kickShake(h.d > 12 ? 13 : 8);
+        }, h.t);
+      })(hits[i]);
+    }
+    setTimeout(function () {
+      if (gameOver) { a.busy = 0; return; }
+      a.busy = 0;
+      a.last = "hyakki:done";
+    }, 1450);
+  }
+  // ── 三招共用節奏器：只喺影子人場行；A/C 各自冷卻，busy 期間唔重入 ──
+  function shadowAcTick(now) {
+    if (!enemy || !enemy.def || enemy.def.id !== "shadow" || gameOver || !battleActive) return;
+    var a = _shadowAc;
+    if (a.busy && now < a.busy) return;
+    var f = a.force;
+    a.force = "";
+    if (f === "A" || (now >= a.aAt && !a.busy)) { a.aAt = now + 9000; shadowAcStitch(); return; }
+    if (f === "C" || (now >= a.cAt && !a.busy && enemy.hp <= enemy.maxHp * 0.92)) { a.cAt = now + 14000; shadowAcHyakki(); return; }
   }
   function updateSkills(dt) {
     if (!skill || !battleActive || gameOver) return;
@@ -2584,7 +3456,7 @@
           vacuum.tickAt = now + 500;
           var _vn = Math.max(0, Math.min(COLS - 1, player.c + vacuum.dir));
           var _vblk = blockedAt(player.r, _vn); // 禁行格唔准入
-          if (!_vblk) {
+          if (!_vblk && stepInto(player.r, _vn)) { // L2：裂格留原位
             player.c = _vn;
             s.last = "vacuum:tick"; // F6：目的地禁行 → 人冇郁，唔寫 s.last／唔出 fx
             fx("風 -8", player.c, player.r, "#26c6da");
@@ -2595,15 +3467,23 @@
     } else if (s.fx === "invisible") {
       if (now >= invisUntil) {
         if (invisUntil && !s.invFired) {
-          s.invFired = true; // 出隱即手裏劍 3×8
+          s.invFired = true; // 出隱即手裏劍 3×8（T4 B：第 1 波 = 本體，第 2 波 130ms 後由分身補發）
           var rr0 = player.r;
-          spawnProj({ cls: "enemy", c: enemy.c + 0.5, r: rr0, dir: -1, side: "e", dmg: 8, spd: 1.4 });
-          if (rr0 > 0) spawnProj({ cls: "enemy", c: enemy.c + 0.5, r: rr0 - 1, dir: -1, side: "e", dmg: 8, spd: 1.4 });
-          if (rr0 < ROWS - 1) spawnProj({ cls: "enemy", c: enemy.c + 0.5, r: rr0 + 1, dir: -1, side: "e", dmg: 8, spd: 1.4 });
+          shadowVolley(rr0, 8);
+          spawnShadowClones();
+          s.volley2 = now + 130;
+          s.volley2r = rr0;
         }
         invisUntil = 0;
         s.invT += dt;
         if (s.invT >= 6) { s.invT = 0; s.invFired = false; invisUntil = now + 1500; s.last = "invis"; fx("隱身", enemy.c, enemy.r, "#a06bff"); }
+      }
+      if (s.volley2) {
+        if (now >= s.volley2) {
+          s.volley2 = 0;
+          s.last = "invis:volley2";
+          shadowVolley(typeof s.volley2r === "number" ? s.volley2r : player.r, 8);
+        }
       }
     } else if (s.fx === "darkness") {
       s.t2 = (s.t2 || 0) + dt;
@@ -2730,9 +3610,9 @@
     restart();
     return true;
   }
-  // 派隨機卡：池＝全部 CHIP_DEFS；全擁有 → +500 Z 補償
+  // 派隨機卡：池＝固定 11 款舊卡（唔跟 CHIP_DEFS，防 A 層 84 張稀釋補償、+500 Z 全擁有失效）；全擁有 → +500 Z 補償
   function giveRandomCard(s) {
-    var ids = Object.keys(CHIP_DEFS);
+    var ids = EXCHANGE;
     var owned = (s.collection && s.collection.owned) ? s.collection.owned : {};
     var allOwned = ids.length > 0;
     for (var i = 0; i < ids.length; i++) { if (clampOwned(owned[ids[i]]) <= 0) { allOwned = false; break; } }
@@ -2858,6 +3738,7 @@
       if (p.side !== side || p.r !== rr) continue;
       v = PROJ_SPEED * (p.spd || 1);
       if (side === "p") v *= PLAYER_PROJ_MUL;
+      else if ((p.spd || 1) === 1) v *= ENEMY_PROJ_MUL; // 敵普通彈＋30%；專屬彈 spd≠1 零改（同 stepProjs 一致）
       if (v <= 0) continue;
       if (side === "p") {
         // 對齊 stepProjs 真實判定：玩家彈 p.c+0.15>=enemy.c+0.5 且 p.c-0.15<=enemy.c+1
@@ -2877,6 +3758,76 @@
   }
   // 舊入口封裝（玩家側 call site 全部照舊 → 行為零變化）
   function moveThreat(cc, rr, horizon) { return moveThreatSide(cc, rr, horizon, "e"); }
+
+  // ===== 劍卡行前 AI（2026-12-11）=====
+  // 手上有可用近戰劍（widesword＝面前 1-2 格 × 上下 1 行，見 chipCells；冷卻好＋有次數）
+  // → 主動「先對行、再貼身」；入到劍程即刻出劍。
+  // 鐵律：威脅分壓倒一切 —— 只揀 moveThreat===Infinity 嘅安全格；冇劍卡時全部走舊路徑（行為零分別）。
+  var SWORD_ID = "widesword";
+  function swordSlot() {
+    if (Date.now() < chipUntil || isStunned()) return -1;
+    for (var i = 0; i < hand.length; i++) if (hand[i] === SWORD_ID) return i;
+    return -1;
+  }
+  function swordInReach() { return cellHit(SWORD_ID); }
+  // 離「可斬」嘅距離：0＝已在劍程；>0 越小越好；999＝過龍／企咗喺敵人右邊
+  function swordDist(cc, rr) {
+    var dc = enemy.c - cc, dr = Math.abs(enemy.r - rr);
+    if (dc <= 0) return 999;
+    return (dc > 2 ? dc - 2 : 0) + (dr > 1 ? (dr - 1) * 2 : 0); // 行錯位成本×2 → 先對行
+  }
+  // P1（挑刺 2026-12-11）可達性判定：由玩家現格起、只經 playerCanEnter 格 BFS，
+  // 回傳「此行入得嘅格」入面最細 swordDist。0＝有路入到劍程；>0／999＝敵人根本掂唔到
+  // （例：敵開局 c=5，c>=3 全部要 ownedAt，冇 panelgrab 就永遠入唔到）
+  // → swordStep 直接 return null 交返舊 AI，唔會停喺打唔到嘅格賴死。
+  function minReachableSwordDist() {
+    var seen = {}, q = [{ c: player.c, r: player.r }], i, n, cc, rr, best = 999, k;
+    var NB = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    seen[player.r * COLS + player.c] = 1;
+    for (i = 0; i < q.length; i++) {
+      k = swordDist(q[i].c, q[i].r);
+      if (k < best) { best = k; if (best === 0) return 0; }
+      for (n = 0; n < 4; n++) {
+        cc = q[i].c + NB[n][0]; rr = q[i].r + NB[n][1];
+        if (cc !== player.c || rr !== player.r) { // 起點自己豁免（唔理權屬）
+          if (!playerCanEnter(rr, cc)) continue;
+        }
+        if (cc === enemy.c && rr === enemy.r) continue; // 敵人格唔可入
+        if (seen[rr * COLS + cc]) continue;
+        seen[rr * COLS + cc] = 1;
+        q.push({ c: cc, r: rr });
+      }
+    }
+    return best;
+  }
+  // 喺候選格揀一個「安全＋有進展」嘅行前格；冇 → null（交返原有邏輯，行為零變化）
+  function swordStep(dirs) {
+    if (swordSlot() < 0 || swordInReach()) return null;
+    var cur = swordDist(player.c, player.r), best = cur, pool = [], i, d, dd;
+    if (cur === 999) return null;
+    if (minReachableSwordDist() !== 0) return null; // P1：敵喺可達範圍外 → 交返舊 AI（唔加分）
+    for (i = 0; i < dirs.length; i++) {
+      d = dirs[i];
+      if (d.c === enemy.c && d.r === enemy.r) continue; // 唔踩敵人格
+      if (moveThreat(d.c, d.r, 1.2) !== Infinity) continue; // 有彈威脅 → 唔行前（避彈優先）
+      dd = swordDist(d.c, d.r);
+      if (dd < best) { best = dd; pool = [d]; }
+      else if (dd === best && dd < cur) pool.push(d);
+    }
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  // 入劍程即出劍（近戰瞬發，唔影響避彈）；回傳有冇真係出到
+  function swordStrike() {
+    var i = swordSlot(), prev, before, fired;
+    if (i < 0 || !swordInReach()) return false;
+    prev = selected; before = hand[i];
+    selected = i;
+    fireSelected();
+    fired = (hand[i] !== before);
+    selected = (prev >= 0 && hand[prev]) ? prev : -1;
+    return fired;
+  }
 
   var holdTicks = 0; // A：對行持槍企穩計數（挑刺 P1 修）
 
@@ -2906,28 +3857,38 @@
   function playerAI() {
     if (!player || !enemy) return;
     if (player.r !== enemy.r) holdTicks = 0; // 已離開敵人行：清持槍計數
-    var dirs = [], cand;
+    var dirs = [], cand, sw;
+    swordStrike(); // 劍卡行前 AI：入到劍程即出劍（冇劍卡／未入劍程＝no-op）
     if (player.r === enemy.r) {
       // 持槍例外（挑刺 P1/2a+三輪 P1-2）：手上有 wide/cannon ＋ 敵人未貼身 ＋ 現位 1.2s 內冇威脅
       // → 企穩最多 3 tick（1.5s）俾 autoFire 開到炮。彈一入 1.2s 窗口 moveThreat 即非 Inf → 失效照郁。
-      // 距離門檻推導（PROJ_SPEED=5.5、tick=0.5s、spawn=enemy.c+0.5、帶右緣=player.c+0.62）：
-      //   入帶=(diff-0.12)/v，diff=4 → 0.705s（邊際 155ms）；diff=3 只有 0.523s（邊際 23ms 落喺 timer 抖動內）→ 取 4。
+      // 距離門檻推導（v=PROJ_SPEED×ENEMY_PROJ_MUL=5.5×1.3=7.15 格/秒、tick=0.5s、spawn=enemy.c+0.5、帶右緣=player.c+0.62）：
+      //   最壞情況＝敵彈即刻 spawn：tHit=(diff−0.12)/v；要求 tHit ≥ HOLD_SAFE_S(0.62s＝tick 0.5s＋120ms 抖動)
+      //   → diff ≥ 0.12+0.62×7.15 = 4.55 → 只有玩家 c0／敵 c5 嘅遠距先 hold。
+      //   舊制 diff≥4 喺 PROJ_SPEED 5.5 下＝tHit≥0.705s；新式令「安全窗」唔隨彈速漂移（向後兼容：v=5.5 時仍等於 diff≥4）。
       // 已知限制：未 spawn 嘅突襲彈（ShadowMan 隱身手裏劍 spd=1.4）moveThreat 天生見唔到 —— 唔 hold 都會中（tick 相位決定），策略等價不設防；
       //   見咗嘅彈 moveThreat 按實際 p.spd 計 tIn，必及時中斷 hold。
       if ((hand.indexOf("wide") >= 0 || hand.indexOf("cannon") >= 0) &&
-          enemy.c - player.c >= 4 &&
+          (enemy.c + 0.5 - (player.c + 0.62)) / (PROJ_SPEED * ENEMY_PROJ_MUL) >= HOLD_SAFE_S &&
           moveThreat(player.c, player.r, 1.2) === Infinity && holdTicks < 3) {
         holdTicks++;
       } else {
         holdTicks = 0;
         // 同行必避：每 tick 必郁（豁免行動率閘，維持現狀）；up/down 優先安全行（A）
+        // 劍卡：同行都要可以貼身（原本同行只行上下，永遠貼唔到）；P1：敵唔可達就唔推前，免停喺打唔到嘅危險格
+        if (swordSlot() >= 0 && minReachableSwordDist() === 0 && player.c < COLS - 1) dirs.push({ c: player.c + 1, r: player.r });
         if (player.r > 0) dirs.push({ c: player.c, r: player.r - 1 });
         if (player.r < ROWS - 1) dirs.push({ c: player.c, r: player.r + 1 });
         dirs = filterPlayerDirs(dirs); // 禁行攔截＋己方格放寬
-        cand = pickMove(dirs);
-        if (cand) { player.c = cand.c; player.r = cand.r; }
+        sw = swordStep(dirs); // 劍卡行前（只揀安全＋有進展格；冇劍卡＝null）
+        if (sw && stepInto(sw.r, sw.c)) { player.c = sw.c; player.r = sw.r; }
+        else {
+          // P3（挑刺）：同行分支補敵人格守衛（對齊唔同行分支 L2355 一行）
+          cand = pickMove(dirs.filter(function (d) { return !(d.c === enemy.c && d.r === enemy.r); }));
+          if (cand && stepInto(cand.r, cand.c)) { player.c = cand.c; player.r = cand.r; } // L2：裂格留原位
+        }
       }
-    } else if (Math.random() < Math.min(0.9, 0.3 * spdMul(loadGame()))) {
+    } else {
       dirs = [];
       if (player.c > 0) dirs.push({ c: player.c - 1, r: player.r });
       if (player.c < 2) dirs.push({ c: player.c + 1, r: player.r });
@@ -2937,10 +3898,21 @@
       if (player.r > 0) dirs.push({ c: player.c, r: player.r - 1 });
       if (player.r < ROWS - 1) dirs.push({ c: player.c, r: player.r + 1 });
       dirs = filterPlayerDirs(dirs); // 禁行攔截＋己方格放寬（一刀過濾）
-      cand = pickMove(dirs);
-      if (cand && !(cand.c === enemy.c && cand.r === enemy.r)) {
-        player.c = cand.c;
-        player.r = cand.r;
+      // P2（挑刺）：劍行前唔再豁免行動率閘 —— 同普通移動同一套 22%×spd（0.3→0.22：走位慢一拍）
+      // A+C 2026-12-11：22% 只限制「自發走位」；本格 1.2s 內有敵彈威脅 → 強制行（避彈唔可以被機率閘拖死）
+      var threatNow = moveThreat(player.c, player.r, 1.2) !== Infinity;
+      if (threatNow || Math.random() < Math.min(0.9, 0.22 * spdMul(loadGame()))) {
+        sw = swordStep(dirs); // 劍卡行前（只揀安全＋有進展格；冇劍卡／唔可達＝null）
+        if (sw && stepInto(sw.r, sw.c)) {
+          player.c = sw.c;
+          player.r = sw.r;
+        } else {
+          cand = pickMove(dirs);
+          if (cand && !(cand.c === enemy.c && cand.r === enemy.r) && stepInto(cand.r, cand.c)) {
+            player.c = cand.c;
+            player.r = cand.r;
+          }
+        }
       }
     }
     render();
@@ -2989,7 +3961,7 @@
       if (!enemy.rhythmDir) enemy.rhythmDir = Math.random() < 0.5 ? -1 : 1;
       var nr = enemy.r + enemy.rhythmDir;
       if (nr < 0 || nr >= ROWS || blockedAt(nr, enemy.c)) { enemy.rhythmDir = -enemy.rhythmDir; nr = enemy.r + enemy.rhythmDir; }
-      if (nr >= 0 && nr < ROWS && !blockedAt(nr, enemy.c)) enemy.r = nr;
+      if (nr >= 0 && nr < ROWS && !blockedAt(nr, enemy.c) && stepInto(nr, enemy.c)) enemy.r = nr; // L2：裂格留原位
       render();
       return;
     }
@@ -3002,17 +3974,20 @@
     dirs = filterBlockedDirs(dirs); // 禁行攔截（enemyAI 一刀過濾）
     var _cBefore = enemy.c;
     var pick = enemyPick(dirs, style);
-    if (pick) { enemy.c = pick.c; enemy.r = pick.r; }
+    if (pick && stepInto(pick.r, pick.c)) { enemy.c = pick.c; enemy.r = pick.r; } // L2：裂格留原位
     // baseline 前壓（brief 明文「嗰行保留做 baseline」）：獨立執行、唔經候選格評分 → turtle 都會郁（挑刺 P1-1 修）
     // 前壓格必先過避彈評估（挑刺 C1 修）：唔好喺避完彈後行入玩家彈道；禁行格唔准入（baseline 攔截）
+    // L2：stepInto 放最尾＝真正 commit 前先做（唔准寫入 filter／評估階段）
     if (enemy.c === _cBefore && enemy.c > 3 && Math.random() < enemy.def.pushRate &&
         !blockedAt(enemy.r, enemy.c - 1) &&
-        moveThreatSide(enemy.c - 1, enemy.r, style === "turtle" ? 1.2 : 0.4, "p") === Infinity) enemy.c--;
+        moveThreatSide(enemy.c - 1, enemy.r, style === "turtle" ? 1.2 : 0.4, "p") === Infinity &&
+        stepInto(enemy.r, enemy.c - 1)) enemy.c--;
     render();
   }
 
   function enemyFire() {
     if (gameOver) return;
+    shadowAtkStamp(); // 影子人：開火嗰刻標 350ms attack 窗
     var r = enemy.def.aim === "playerRow" ? player.r : Math.floor(Math.random() * ROWS);
     var dmg = enemy.def.dmg, cls = "enemy", spd = 1;
     if (skill && skill.fx === "bigshot") {
@@ -3032,6 +4007,101 @@
     }
   }
 
+  /* ===== 集氣炮發射炮口爆發（主人原稿 charge 卡）=====
+     白熱核心＋兩層同心能量環＋扇形飛散火花；集氣滿（40 傷）另加穿透光束。
+     純視覺 overlay：唔改 spawnProj／傷害／冷卻／glog。 */
+  function fxMuzzleBurst(charged) {
+    var gw = $("grid-wrap");
+    if (!gw || !player) return;
+    var s = _cellPx; // F1：讀 layout 快取（本檔 L451-462 公約），唔喺每發熱路徑讀 clientWidth/Height
+    if (!(s.w > 0 && s.h > 0)) { syncCellPx(); s = _cellPx; }
+    if (!s.w || !s.h) return;
+    var an = poseAnchor(), q = cellXY(player.c, player.r), mx, my;
+    if (an) { mx = an.mx; my = an.my; }
+    else { mx = q.x + s.w * 0.30; my = q.y + playerFxDY() - s.h * 0.06; } // 未 cache 立繪時退化：炮口≈格中心右前
+    var core = document.createElement("div");
+    core.className = "whiteflash";
+    var cs = charged ? Math.max(26, s.w * 0.52) : Math.max(16, s.w * 0.30);
+    core.style.left = (mx - cs / 2) + "px"; core.style.top = (my - cs / 2) + "px";
+    core.style.width = core.style.height = cs + "px";
+    core.style.zIndex = "8";
+    gw.appendChild(core);
+    try {
+      core.animate([
+        { opacity: 0, transform: "scale(.4)" },
+        { opacity: 1, offset: .25, transform: "scale(1.15)" },
+        { opacity: 0, transform: "scale(1.6)" }
+      ], { duration: charged ? 230 : 160, easing: "ease-out", fill: "both" });
+    } catch (e) {}
+    setTimeout(function () { if (core.parentNode) core.parentNode.removeChild(core); }, charged ? 260 : 190);
+
+    // 兩層同心能量環（charged）／一層（普通彈輕量版）
+    var ringN = charged ? 2 : 1, idx;
+    for (idx = 0; idx < ringN; idx++) {
+      (function (kk) {
+        var rg = document.createElement("div");
+        rg.className = "muzzleRing";
+        var w = s.w * (0.32 + kk * 0.16), h = s.h * (0.62 + kk * 0.30);
+        rg.style.left = (mx + s.w * 0.06 + kk * s.w * 0.10) + "px";
+        rg.style.top = my + "px";
+        rg.style.width = w + "px"; rg.style.height = h + "px";
+        rg.style.margin = (-h / 2) + "px 0 0 " + (-w / 2) + "px";
+        rg.style.zIndex = "7";
+        gw.appendChild(rg);
+        try {
+          rg.animate([
+            { transform: "translateX(0) scale(.45)", opacity: 0 },
+            { transform: "translateX(" + (s.w * 0.07) + "px) scale(1)", opacity: .95, offset: .22 },
+            { transform: "translateX(" + (s.w * (0.22 + kk * 0.14)) + "px) scale(1.48)", opacity: 0 }
+          ], { duration: 280 + kk * 70, delay: kk * 40, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" });
+        } catch (e) {}
+        setTimeout(function () { if (rg.parentNode) rg.parentNode.removeChild(rg); }, 280 + kk * 70 + kk * 40 + 60);
+      })(idx);
+    }
+
+    // 穿透光束：只限集氣滿射（普通彈用現有 .proj 錐形拖尾，避免連射洗版）
+    if (charged) {
+      var ex = cellXY(enemy ? enemy.c : player.c + 6, player.r).x;
+      var dist = Math.max(s.w * 1.4, ex - mx);
+      // FX-SYNC：動畫時長按實際彈速動態計（原本固定 360ms／390ms 清 DOM，同彈速脫節）
+      //   到位時間 = (命中帶入口 target.c+0.35 − 出彈 c player.c+0.3) ÷ (PROJ_SPEED×PLAYER_PROJ_MUL)
+      //   命中帶入口同 stepProjs 一致（p.c+0.15 >= enemy.c+0.5）；動畫同清 DOM 都用同一個 ms → 到位誤差 ≤1 幀
+      var _beamMs = Math.max(120, Math.round(((enemy ? enemy.c : player.c + 6) + 0.35 - (player.c + 0.3)) /
+        (PROJ_SPEED * PLAYER_PROJ_MUL) * 1000));
+      var bm = document.createElement("div");
+      bm.className = "busterBeam";
+      bm.style.left = (mx + 3) + "px";
+      bm.style.top = (my - s.h * 0.125) + "px"; // F2：垂直居中於 0.25×格高光束（原本寫死 20px/-10px）
+      bm.style.width = dist + "px";
+      gw.appendChild(bm);
+      try {
+        bm.animate([
+          { transform: "scaleX(.12) scaleY(.5)", opacity: 0 },
+          { transform: "scaleX(1) scaleY(1.15)", opacity: 1, offset: .18 },
+          { transform: "scaleX(1) scaleY(.85)", opacity: .9, offset: .72 },
+          { transform: "scaleX(1.04) scaleY(.15)", opacity: 0 }
+        ], { duration: _beamMs, easing: "cubic-bezier(.2,.8,.25,1)", fill: "both" });
+      } catch (e) {}
+      setTimeout(function () { if (bm.parentNode) bm.parentNode.removeChild(bm); }, _beamMs + 30);
+    }
+
+    // 扇形飛散火花：白／青雙色，扇形 ±0.95 rad
+    var n = charged ? 12 : 4, i;
+    for (i = 0; i < n; i++) {
+      var col = i % 2 === 0 ? "#ffffff" : "#5ce8ff";
+      var ang = (Math.random() * 2 - 1) * 0.95;
+      var d = s.w * (charged ? (0.68 + Math.random() * 0.85) : (0.45 + Math.random() * 0.5));
+      var life = 220 + Math.random() * 120;
+      fxSpawn("spark", {
+        cls: "fxp-streak", x: mx + s.w * 0.10, y: my, rot: ang * 180 / Math.PI,
+        vx: Math.cos(ang) * d / (life / 1000), vy: Math.sin(ang) * d / (life / 1000),
+        drag: 2.2, spin: 0, life: life, s0: 1.15, s1: 0.3, op0: 1, op1: 0,
+        style: "width:" + (s.w * (0.18 + Math.random() * 0.12)).toFixed(1) + "px;height:" + (2.5 + Math.random() * 1.3).toFixed(1) +
+          "px;background:linear-gradient(90deg,rgba(255,255,255,0)," + col + " 65%,#fff);box-shadow:0 0 7px " + col
+      });
+    }
+  }
+
   function fireBuster(opt) {
     var _auto = !!(opt && opt.auto);
     if (deckOpen || oppOpen || shopOpen || mapOpen) return false; // L1：組牌／揀對手／商店／地圖頁期間唔准射（鍵盤、觸控、__t 一律攔）
@@ -3044,6 +4114,7 @@
     var useCharged = ready && (!_auto || rowMatch); // B-fix3：自動滿氣但唔對行 → 退化普攻，條氣保留，唔浪費 40 傷大彈
     var dmg = Math.max(1, Math.round((useCharged ? 40 : 10) * atkMul(loadGame()))); // P6 M10
     spawnProj({ cls: useCharged ? "buster charged" : "buster", c: player.c + 0.3, r: player.r, dir: 1, side: "p", dmg: dmg });
+    fxMuzzleBurst(useCharged); // 炮口爆發（純 overlay，唔影響彈道／傷害／log）
     if (!useCharged) fx("射擊", player.c + 0.7, player.r, "#ffe27a");
     glogEv("buster", { row: player.r, eRow: enemy.r, eC: enemy.c, dmg: dmg, kind: useCharged ? "charged" : "normal", skipChargedRow: (_auto && ready && !rowMatch) ? 1 : 0 });
     busterUntil = Date.now() + BUSTER_CD;
@@ -3066,8 +4137,14 @@
     if (def.kind === "panelout" && player.c >= COLS - 1) {
       glogEv("paneloutBlocked", { msg: "前面冇格" }); toast("前面冇格"); return;
     }
-    if (def.kind === "panelgrab" && blockedAt(enemy.r, enemy.c)) {
+    if (def.kind === "panelgrab" && (blockedAt(enemy.r, enemy.c) || crackedAt(enemy.r, enemy.c))) { // I6：裂格唔准搶
       glogEv("panelgrabDead", { msg: "嗰格已毀" }); toast("嗰格已毀"); return;
+    }
+    if (def.kind === "panelcrack" && player.c >= COLS - 1) { // I4：面前冇格（c=5）→ 同 panelout
+      glogEv("panelcrackNoCell", { msg: "前面冇格" }); toast("前面冇格"); return;
+    }
+    if (def.kind === "panelcrack" && blockedAt(player.r, player.c + 1)) { // I4：terrain==2 → 唔做
+      glogEv("panelcrackDead", { msg: "嗰格已毀" }); toast("嗰格已毀"); return;
     }
     var mul = atkMul(loadGame()); // P6 M9：呼叫側乘（p.dmg 位唔再乘）
     hand[selected] = null;
@@ -3111,10 +4188,20 @@
       var por = player.r, poc = player.c + 1; // F2：c=5 已被前置 guard 攔（前面冇格），唔會 clamp 落自己脚下
       if (por >= 0 && por < ROWS && poc >= 0 && poc < COLS) {
         terrain[por][poc] = 2;
+        cracked[por][poc] = false; // I6：panelout 打裂格 → 打穿（清裂紋、照變禁行）
         terrainUntil[por][poc] = Date.now() + TERRAIN_BLOCK_MS; // F4：時限 5s（防敵永久卡死）
         applyTerrainClass(por, poc);
         fx("破格!", poc, por, "#ff6b7a");
         glogEv("panelout", { r: por, c: poc });
+      }
+    } else if (def.kind === "panelcrack") {
+      var pcr = player.r, pcc = player.c + 1; // I4：c=5 已被前置 guard 攔（前面冇格）
+      if (pcr >= 0 && pcr < ROWS && pcc >= 0 && pcc < COLS) {
+        cracked[pcr][pcc] = true;            // I4：terrain 0／1 都得；1 保留權屬底色
+        terrainUntil[pcr][pcc] = 0;          // I4：裂格永久 —— 強制清 5 秒到期（唔受清零影響）
+        applyTerrainClass(pcr, pcc);
+        fx("裂!", pcc, pcr, "#ffd94a");
+        glogEv("panelcrack", { r: pcr, c: pcc });
       }
     } else {
       spawnProj({ cls: type === "cannon" ? "cannon" : "wide", c: player.c + 0.3,
@@ -3158,7 +4245,8 @@
       p = projs[i];
       prev = p.c;
       p.prev = prev;
-      p.c += p.dir * PROJ_SPEED * (p.spd || 1) * (p.side === "p" ? PLAYER_PROJ_MUL : 1) * dt;
+      p.c += p.dir * PROJ_SPEED * (p.spd || 1) *
+        (p.side === "p" ? PLAYER_PROJ_MUL : ((p.spd || 1) === 1 ? ENEMY_PROJ_MUL : 1)) * dt;
       placeProj(p);
 
       if (p.side === "p") {
@@ -3200,7 +4288,7 @@
         if (p.c > COLS + 0.5) { glogEv("tail", { cls: p.cls, row: p.r, eRow: enemy.r, eC: enemy.c }); removeProj(i); continue; }
       } else {
         if (p.c + 0.12 >= player.c - 0.35 && p.c - 0.12 <= player.c + 0.5) {
-          if (player.r === p.r) { hurtPlayer(p.dmg); if (!gameOver) applyHitFx(); }
+          if (player.r === p.r) { if (hurtPlayer(p.dmg) && !gameOver) applyHitFx(p.cls); }
           removeProj(i); continue;
         }
         if (p.c < -1) { removeProj(i); continue; }
@@ -3209,7 +4297,9 @@
   }
 
   function frame(ts) {
-    var dt = rafLast ? Math.min(0.05, (ts - rafLast) / 1000) : 0;
+    if (frameLast && ts - frameLast < 33) { requestAnimationFrame(frame); return; } // 30fps 封頂：skip 幀，dt 下幀以真時間差補返
+    frameLast = ts;
+    var dt = rafLast ? Math.min(0.1, (ts - rafLast) / 1000) : 0;
     rafLast = ts;
     if (!battleActive) { if (shakeAmt > 0 || (shakeEl && shakeEl.style.transform !== "")) { shakeAmt = 0; if (shakeEl) shakeEl.style.transform = ""; } requestAnimationFrame(frame); return; } // P7a：主頁期間唔推進、唔 render（player／enemy 未建立）
     if (Date.now() < _hitstopUntil) { requestAnimationFrame(frame); return; } // FX4-A: 受擊定格
@@ -3225,6 +4315,7 @@
           }
         }
         if (!manualSkillTick) updateSkills(dt);
+        shadowAcTick(Date.now()); // T4 A/C 招節奏器：接駁入主迴圈（原本只定義未接線）
       } // 組牌／揀對手／地圖／商店／撤退確認期間零推進
       var now = Date.now(), i;
       terrainTick(); // F4：每幀掃地形時限，到期即清 0＋re-apply class（唔靠 query 先同步）
@@ -3243,6 +4334,8 @@
     shakeAmt = 0; if (shakeEl) shakeEl.style.transform = ""; // 批 A：清殘留震動
     manualSkillTick = false; // fix1：清 test-only 手動 tick 旗標，否則 restart 後技能永久凍結
     _hitstopUntil = 0; _lastPHp = -1; _lastEHp = -1; // 挑刺#8: 清上局定格/HP 閃追蹤，防新局帶住舊狀態
+    _shadowHitUntil = 0; _shadowAtkUntil = 0;         // 影子人三態：新局清 hit/attack 窗
+    shadowPreload(); // 預載三態圖：restart 8 條路徑（地圖／重逢／tourney…）都會行到，冷快取唔再第一幀空白
     var keepMapNode = mapBattleNode; // M1：地圖開嘅仗要保留標記，勝利先推進 map（非地圖戰鬥本身為 null）
     homeOpen = false;
     var hvEl = $("homeview"); if (hvEl) hvEl.classList.remove("open");
@@ -3523,7 +4616,7 @@
     var m = $("chipInfo"), img = $("ci-img"), nm = $("ci-nm"), inf = $("ci-info");
     if (!m || !img) return false;
     var fb = $("ci-fb");
-    if (id === "panelgrab" || id === "panelout") {
+    if (id === "panelgrab" || id === "panelout" || id === "panelcrack") {
       // F8：地形 chip 冇新 SVG → CSS 漸變＋文字 fallback（同 renderHand 同款），唔准指 chip_<id>.svg
       img.style.display = "none";
       img.removeAttribute("src");
@@ -3536,7 +4629,9 @@
       fb.style.display = "";
       fb.style.backgroundImage = (id === "panelgrab")
         ? "linear-gradient(135deg, rgba(61,139,255,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #1a3a6b, #0d1f3c)"
-        : "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)";
+        : (id === "panelout")
+          ? "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)"
+          : "linear-gradient(135deg, rgba(255,214,80,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #4a3a12, #1a1406)";
       fb.textContent = CHIP_DEFS[id].name;
     } else {
       if (fb) fb.style.display = "none";
@@ -3880,7 +4975,10 @@
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     var dur = ms || 380;
     if (el.__twRaf) { cancelAnimationFrame(el.__twRaf); el.__twRaf = 0; }
+    el.__twLast = 0;
     function step(ts) {
+      if (el.__twLast && ts - el.__twLast < 33) { el.__twRaf = requestAnimationFrame(step); return; } // 30fps 封頂
+      el.__twLast = ts;
       var k = Math.min(1, (ts - t0) / dur);
       var e = 1 - Math.pow(1 - k, 3);
       if (k < 1) { el.textContent = f(from + (to - from) * e); el.__twRaf = requestAnimationFrame(step); }
@@ -3914,7 +5012,7 @@
 
   // 主頁卡片：全部只讀 loadGame，唔新增存檔欄位；缺欄／壞檔顯示 0／預設
   function renderHome() {
-    var nm = "Rockman", maxHp = PLAYER_MAX, zenny = 0, shards = 0, hpCur = -1;
+    var nm = "洛克人", maxHp = PLAYER_MAX, zenny = 0, shards = 0, hpCur = -1;
     var rs = { hp: 0, atk: 0, spd: 0 };
     try {
       var s = loadGame();
@@ -4184,7 +5282,7 @@
     var q = questsOf(s);
     var ecoEl = $("sh-eco");
     if (ecoEl) ecoEl.textContent = "💰 " + ecoVal(s.economy && s.economy.zenny) + " Z　💎 " + ecoVal(s.economy && s.economy.shards);
-    var i, id, row, nm, info, btn;
+    var i, id, row, nm, info, btn, def;
 
     // 任務
     var qBox = $("sh-quests");
@@ -4267,6 +5365,28 @@
         row.appendChild(nm); row.appendChild(info); row.appendChild(bx); row.appendChild(bd);
         eBox.appendChild(row);
       }
+
+      // A 層：84 張新卡商店條目（用 Z 買；唔郁 giveRandomCard 池）
+      var buyHead = document.createElement("div");
+      buyHead.className = "sh-h";
+      buyHead.textContent = "🛒 晶片商店（Z 購買）";
+      eBox.appendChild(buyHead);
+      for (i = 0; i < CHIP_NEW_IDS.length; i++) {
+        id = CHIP_NEW_IDS[i];
+        def = CHIP_DEFS[id];
+        var cprice = chipPrice(def), cown = clampOwned(ownedNow[id]);
+        row = document.createElement("div");
+        row.className = "sh-row";
+        nm = document.createElement("div");
+        nm.className = "sh-nm"; nm.textContent = def.name;
+        info = document.createElement("div");
+        info.className = "sh-info"; info.textContent = "傷害 " + def.dmg + " · " + def.kind + " · 擁有 " + cown;
+        var bbuy = document.createElement("button");
+        bbuy.className = "sh-act"; bbuy.dataset.cbuy = id; bbuy.textContent = cprice + " Z";
+        bbuy.disabled = ecoVal(s.economy && s.economy.zenny) < cprice || cown >= 99;
+        row.appendChild(nm); row.appendChild(info); row.appendChild(bbuy);
+        eBox.appendChild(row);
+      }
     }
   }
 
@@ -4288,6 +5408,26 @@
     }
     updateHud(); renderShop(); render();
     shopMsg("已購買：" + cfg.label + "（Lv." + st2[cfg.stat] + "）");
+    return true;
+  }
+
+  // A 層：卡價（Z）＝按 dmg 遞增，最低 200 Z；只影響新卡商店入口
+  function chipPrice(def) {
+    var d = Math.max(1, Math.floor(Number(def && def.dmg) || 1));
+    return Math.max(200, Math.round(d / 10) * 100);
+  }
+
+  // A 層：用 Z 買新卡（入 collection.owned，可入 deck）
+  function shopBuyCard(id) {
+    if (!CHIP_DEFS[id]) return false;
+    var price = chipPrice(CHIP_DEFS[id]);
+    var s = loadGame();
+    var owned = (s.collection && s.collection.owned) || {};
+    if (clampOwned(owned[id]) >= 99) { shopMsg("該卡已達上限（99）", true); renderShop(); return false; }
+    if (!spendZenny(price)) { shopMsg("Z 不足，需要 " + price + " Z", true); renderShop(); return false; }
+    addCard(id, 1);
+    updateHud(); renderShop();
+    shopMsg("已購買：" + CHIP_DEFS[id].name);
     return true;
   }
 
@@ -4421,6 +5561,7 @@
     else if (t.dataset.q && t.dataset.act === "accept") shopAccept(t.dataset.q);
     else if (t.dataset.ex) shopExchange(t.dataset.ex);
     else if (t.dataset.dismantle) shopDismantle(t.dataset.dismantle);
+    else if (t.dataset.cbuy) shopBuyCard(t.dataset.cbuy);
   });
 
   function renderMap() {
@@ -4687,58 +5828,219 @@
     return d;
   }
 
-  function renderDeck() {
-    if (!deckDraft) return;
+  // 建 tab bar（只一次；插喺 dv-head 同 dv-list 之間，喺 #dv-list 之外）
+  function ensureDeckTabs() {
+    var tabs = document.getElementById("dv-tabs");
+    var list = $("dv-list");
+    if (tabs) return tabs;
+    tabs = document.createElement("div");
+    tabs.id = "dv-tabs";
+    tabs.className = "dv-tabs";
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "組牌分類");
+    var defs = [["s1", "使用中"], ["s2", "我有"], ["s3", "圖鑑·未擁有"]], i, b;
+    for (i = 0; i < defs.length; i++) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-tab";
+      b.id = "dv-tab-" + defs[i][0];
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-controls", "dv-list");
+      b.dataset.sec = defs[i][0];
+      b.textContent = defs[i][1];
+      tabs.appendChild(b);
+    }
+    if (list && list.parentNode) list.parentNode.insertBefore(tabs, list);
+    // 視窗尺寸變（換行令頁頭高變）→ 重新量 head 高度寫入 var
+    if (!window.__dvheadResizeBound) {
+      window.__dvheadResizeBound = true;
+      window.addEventListener("resize", function () { syncDeckHeadHeight(); });
+    }
+    // 點擊切換（delegation）
+    tabs.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== tabs) {
+        if (t.classList && t.classList.contains("dv-tab")) { switchDeckTab(t.dataset.sec); return; }
+        t = t.parentNode;
+      }
+    });
+    // 鍵盤：Enter／Space 切當前；左右方向鍵移動並切換；Home／End 到頭尾
+    tabs.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains("dv-tab")) return;
+      var key = t.dataset.sec, idx = key === "s1" ? 0 : (key === "s2" ? 1 : 2), nk = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") nk = idx === 2 ? "s1" : (idx === 0 ? "s2" : "s3");
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") nk = idx === 0 ? "s3" : (idx === 1 ? "s1" : "s2");
+      else if (e.key === "Home") nk = "s1";
+      else if (e.key === "End") nk = "s3";
+      if (nk) {
+        e.preventDefault();
+        switchDeckTab(nk);
+        var nb = document.getElementById("dv-tab-" + nk);
+        if (nb) nb.focus();
+        return;
+      }
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        switchDeckTab(key);
+      }
+    });
+    return tabs;
+  }
+
+  // 手動切 tab：同 tab 唔重繪（保持捲動）；切換就歸零捲動
+  function switchDeckTab(sec) {
+    if (sec !== "s1" && sec !== "s2" && sec !== "s3") return;
+    if (deckActiveSec === sec) return;
+    deckActiveSec = sec;
+    deckScrollReset = true;
+    renderDeck();
+  }
+
+  // 量度 dv-head 高度寫入 CSS var --dv-head-h，令 sticky .dv-tabs 貼喺頁頭之下（唔撞位）
+  function syncDeckHeadHeight() {
+    var view = $("deckview");
+    if (!view) return 0;
+    var head = view.querySelector(".dv-head");
+    var h = head ? (head.offsetHeight || Math.ceil(head.getBoundingClientRect().height) || 0) : 0;
+    if (h > 0) view.style.setProperty("--dv-head-h", h + "px");
+    return h;
+  }
+
+  function renderDeck(forceId) {
+    if (!deckDraft) { deckScrollReset = false; return; } // 早退都要清旗標，免殘留（下次開頁誤歸零）
     var msgEl = $("dv-msg");
     if (msgEl) msgEl.textContent = ""; // 改動令舊已儲存提示過期
-    var owned = ownedMap(), ids = Object.keys(CHIP_DEFS), i, id, def, cnt;
+    var owned = ownedMap(), ids = Object.keys(CHIP_DEFS), i, id, cnt, ow, j;
     var list = $("dv-list");
-    list.innerHTML = "";
+    var view = $("deckview");
+    var prevST = view ? view.scrollTop : 0;
+    var resetST = deckScrollReset; deckScrollReset = false;
+    // 三分組：s1 使用中／s2 我有／s3 圖鑑（未擁有）——只建當前 tab 卡行 DOM
+    var secs = { s1: [], s2: [], s3: [] }, secOf = {}, movedId = "";
     for (i = 0; i < ids.length; i++) {
-      id = ids[i]; def = CHIP_DEFS[id]; cnt = deckDraft[id] || 0;
+      id = ids[i]; cnt = deckDraft[id] || 0; ow = owned[id] || 0;
+      if (cnt > 0) { secs.s1.push(id); secOf[id] = "s1"; }
+      else if (ow > 0) { secs.s2.push(id); secOf[id] = "s2"; }
+      else { secs.s3.push(id); secOf[id] = "s3"; }
+    }
+    // 跨 tab 移動：由操作者傳入嘅 forceId 判斷（唔掃全部卡猜邊張搬咗）
+    if (forceId && secOf[forceId] && deckPrevSec[forceId] &&
+        deckPrevSec[forceId] !== secOf[forceId]) {
+      deckActiveSec = secOf[forceId]; // 自動切去目標 tab
+      movedId = forceId;
+    }
+    deckPrevSec = secOf;
+    if (deckActiveSec !== "s1" && deckActiveSec !== "s2" && deckActiveSec !== "s3") deckActiveSec = "s1";
+    var makeRow = function (rid) {
+      var def = CHIP_DEFS[rid], cnt2 = deckDraft[rid] || 0, ow2 = owned[rid] || 0;
       var row = document.createElement("div");
       row.className = "dv-row";
+      row.dataset.id = rid;
       row.innerHTML = '<div class="dv-nm">' + def.name + '</div>' +
         '<div class="dv-info">' + def.info + ' · MB ' + def.mb + '</div>' +
-        '<div class="dv-owned">擁有 ' + owned[id] + '</div>';
+        '<div class="dv-owned">擁有 ' + ow2 + '</div>';
       var thumb;
-      if (id === "panelgrab" || id === "panelout") {
+      if (rid === "panelgrab" || rid === "panelout" || rid === "panelcrack") {
         // F8：地形 chip 冇新 SVG → div fallback（CSS 漸變＋文字，同 renderHand 同款），唔准指 chip_<id>.svg
         thumb = document.createElement("div");
         thumb.className = "dv-thumb dv-thumb-fb";
-        thumb.style.backgroundImage = (id === "panelgrab")
+        thumb.style.backgroundImage = (rid === "panelgrab")
           ? "linear-gradient(135deg, rgba(61,139,255,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #1a3a6b, #0d1f3c)"
-          : "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)";
+          : (rid === "panelout")
+            ? "linear-gradient(135deg, rgba(255,80,80,.4), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #3a1a1a, #150a0a)"
+            : "linear-gradient(135deg, rgba(255,214,80,.5), rgba(6,9,15,.92) 55%), linear-gradient(180deg, #4a3a12, #1a1406)";
+        thumb.textContent = def.name;
+      } else if (!chipHasSvg(rid)) {
+        // A 層新 chip 冇專屬 SVG → kind 漸變＋文字 fallback（同 renderHand 一致，唔露白卡）
+        thumb = document.createElement("div");
+        thumb.className = "dv-thumb dv-thumb-fb";
+        thumb.style.backgroundImage = KIND_BG[def.kind] || KIND_BG.shot;
         thumb.textContent = def.name;
       } else {
         thumb = document.createElement("img");
         thumb.className = "dv-thumb";
         thumb.alt = def.name;
-        thumb.src = "assets/chips/chip_" + id + ".svg";
+        thumb.src = "assets/chips/chip_" + rid + ".svg";
         thumb.onerror = function () { this.style.display = "none"; }; // 無 SVG：退回文字行，不露白
       }
       row.insertBefore(thumb, row.firstChild);
       var star = document.createElement("button");
-      star.className = "dv-star" + (deckReg === id ? " on" : "") + (def.mb > REG_CAP ? " over" : "");
-      star.textContent = deckReg === id ? "★" : "☆";
+      star.className = "dv-star" + (deckReg === rid ? " on" : "") + (def.mb > REG_CAP ? " over" : "");
+      star.textContent = deckReg === rid ? "★" : "☆";
       star.title = "設做 Regular（" + def.mb + " MB／容量 " + REG_CAP + "）";
-      star.dataset.id = id;
+      star.dataset.id = rid;
       row.appendChild(star);
       var ctrl = document.createElement("div");
       ctrl.className = "dv-ctrl";
       var minus = document.createElement("button");
       minus.className = "dv-step"; minus.textContent = "－";
-      minus.disabled = cnt <= 0;
-      minus.dataset.id = id; minus.dataset.d = "-1";
+      minus.disabled = cnt2 <= 0;
+      minus.dataset.id = rid; minus.dataset.d = "-1";
       var num = document.createElement("span");
-      num.className = "dv-num"; num.textContent = cnt;
+      num.className = "dv-num"; num.textContent = cnt2;
       var plus = document.createElement("button");
       plus.className = "dv-step"; plus.textContent = "＋";
-      plus.disabled = cnt >= owned[id];
-      plus.dataset.id = id; plus.dataset.d = "1";
+      plus.disabled = cnt2 >= ow2;
+      plus.dataset.id = rid; plus.dataset.d = "1";
       ctrl.appendChild(minus); ctrl.appendChild(num); ctrl.appendChild(plus);
       row.appendChild(ctrl);
-      list.appendChild(row);
+      return row;
+    };
+    // tab bar：只建一次，之後只更新文字／active／roving tabindex（唔會被 list.innerHTML 清走）
+    var tabs = ensureDeckTabs();
+    var tabDefs = [
+      ["s1", "使用中（" + secs.s1.length + " 款）"],
+      ["s2", "我有（" + secs.s2.length + " 款）"],
+      ["s3", "圖鑑·未擁有（" + secs.s3.length + " 款）"]
+    ], tb, tk;
+    for (j = 0; j < tabDefs.length; j++) {
+      tk = tabDefs[j][0];
+      tb = document.getElementById("dv-tab-" + tk);
+      if (!tb) continue;
+      tb.textContent = tabDefs[j][1];
+      if (tk === deckActiveSec) tb.classList.add("on"); else tb.classList.remove("on");
+      tb.setAttribute("aria-selected", tk === deckActiveSec ? "true" : "false");
+      tb.tabIndex = tk === deckActiveSec ? 0 : -1; // roving tabindex
+    }
+    list.innerHTML = "";
+    list.setAttribute("role", "tabpanel");
+    list.setAttribute("aria-labelledby", "dv-tab-" + deckActiveSec);
+    // 只建當前 tab 卡行 DOM
+    var curArr = secs[deckActiveSec], k;
+    for (k = 0; k < curArr.length; k++) list.appendChild(makeRow(curArr[k]));
+    if (curArr.length === 0) {
+      // 當前 tab 0 款：插空狀態提示，免空白一片（⑥）
+      var emptyEl = document.createElement("div");
+      emptyEl.className = "dv-empty";
+      emptyEl.textContent = deckActiveSec === "s1"
+        ? "未揀任何晶片——去「我有」或「圖鑑」揀返"
+        : (deckActiveSec === "s2" ? "冇其他已擁有嘅晶片喇"
+          : "未擁有其他晶片，去商店買");
+      list.appendChild(emptyEl);
+    }
+    // 捲動：手動切 tab → 歸零；跨 tab 加減 → 歸零＋scrollIntoView 落點；同 tab 加減 → 保持
+    if (movedId) {
+      if (view) view.scrollTop = 0;
+      var rowEl = null, allRows = list.querySelectorAll(".dv-row");
+      for (j = 0; j < allRows.length; j++) {
+        if (allRows[j].dataset && allRows[j].dataset.id === movedId) { rowEl = allRows[j]; break; }
+      }
+      if (rowEl && rowEl.scrollIntoView) {
+        // sticky 頁頭＋tab bar 高度會隨換行變（手機 <400px 可去到 150px+），逐次量度再設 scroll-margin-top，免捲到頁頭後面
+        var headEl = view ? view.querySelector(".dv-head") : null;
+        var tabsEl = document.getElementById("dv-tabs");
+        var hm = headEl ? Math.ceil(headEl.getBoundingClientRect().height) : 0;
+        var tm = tabsEl ? Math.ceil(tabsEl.getBoundingClientRect().height) : 0;
+        var stickyH = hm + tm;
+        if (stickyH <= 0) stickyH = 72; // 量唔到時 fallback（≥ 頁頭＋tab 高度）
+        rowEl.style.scrollMarginTop = (stickyH + 12) + "px";
+        rowEl.scrollIntoView({ block: "nearest" });
+      }
+    } else if (resetST) {
+      if (view) view.scrollTop = 0;
+    } else if (view) {
+      view.scrollTop = prevST;
     }
     var total = draftTotal(deckDraft), ownedAll = ownedTotal(owned);
     var totEl = $("dv-total");
@@ -4759,6 +6061,7 @@
     if (regMsgEl) regMsgEl.textContent = regMsg;
     $("dv-req").textContent = total === DECK_SIZE ? "" : "需 36 張（現 " + total + "）";
     $("dv-save").disabled = (total !== DECK_SIZE || ownedAll < DECK_SIZE);
+    syncDeckHeadHeight(); // 更新 --dv-head-h，令 sticky tab bar 貼喺頁頭之下（②）
   }
 
   // 加減：只改頁內草稿，唔郁對戰變量
@@ -4772,7 +6075,7 @@
     if (next < 0) next = 0;
     if (next > owned[id]) next = owned[id];
     deckDraft[id] = next;
-    renderDeck();
+    renderDeck(id); // 傳操作嗰張卡：跨段就靠佢定捲邊張
   });
 
   // ★ 設 Regular（容量式 MB）：MB 超過 REG_CAP 一律拒絕＋紅字，提示存狀態變數、重繪後仍在
@@ -4783,15 +6086,16 @@
     if (!sid || !CHIP_DEFS[sid]) return;
     if (CHIP_DEFS[sid].mb > REG_CAP) {
       regMsg = "✖ " + CHIP_DEFS[sid].name + " 需 " + CHIP_DEFS[sid].mb + " MB，超過 Regular 容量 " + REG_CAP + " MB，唔可以設做 Regular";
-      renderDeck();
+      renderDeck(sid);
       return;
     }
     deckReg = (deckReg === sid) ? "" : sid;
     regMsg = "";
-    renderDeck();
+    renderDeck(sid);
   });
 
   // 儲存：只喺 36 張且 enabled 時入得嚟
+
   $("dv-save").addEventListener("click", function (e) {
     e.preventDefault();
     if (!deckDraft) return;
@@ -4836,6 +6140,15 @@
     deckCorrupt = detectCorrupt();
     refreshOwnedCache(); // 開頁時 parse 一次，加減用 cache
     deckDraft = draftFromSave();
+    deckActiveSec = "s1"; // 每次開頁重設預設 tab
+    deckPrevSec = {};
+    deckScrollReset = false;
+    if (draftTotal(deckDraft) === 0) {
+      // 空 deck：s1 無卡 → 跳「我有」；「我有」都 0 款 → 跳「圖鑑」
+      var _ow = ownedMap(), _ids = Object.keys(CHIP_DEFS), _s2n = 0, _k;
+      for (_k = 0; _k < _ids.length; _k++) if (!(deckDraft[_ids[_k]] > 0) && (_ow[_ids[_k]] || 0) > 0) _s2n++;
+      deckActiveSec = _s2n > 0 ? "s2" : "s3";
+    }
     deckReg = regularOf(loadGame());
     regMsg = "";
     markPause();
@@ -5059,6 +6372,19 @@
   }
 
   window.__t = {
+    shadowAc: function () {   // T4 A/C 招 probe：節奏／冷卻／命中狀態（只讀）
+      return { aAt: _shadowAc.aAt, cAt: _shadowAc.cAt, aIn: Math.max(0, _shadowAc.aAt - Date.now()),
+        cIn: Math.max(0, _shadowAc.cAt - Date.now()), busy: _shadowAc.busy > Date.now(),
+        last: _shadowAc.last, aN: _shadowAc.aN, cN: _shadowAc.cN,
+        stun: Date.now() < stunUntil,
+        fxEls: document.querySelectorAll(".shadow-pool,.shadow-spike,.shadow-cross,.shadow-domain,.hyakki-slash,.hyakki-emblem").length,
+        clones: document.querySelectorAll(".shadow-clone").length };
+    },
+    forceShadow: function (k) {  // test-only：'A'／'C' 強制下一 frame 出招
+      _shadowAc.force = (k === "A" || k === "C") ? k : "";
+      return _shadowAc.force;
+    },
+    shadowAcReset: function () { shadowAcReset(); return true; },
     state: function () {
       if (!battleActive || !player || !enemy) { // P7a：主頁／未開戰：報 idle，唔炸
         return { battle: false, home: !!homeOpen, p: null, e: null,
@@ -5073,6 +6399,8 @@
         shield: !!player.shield,
         // F10豁免：terrain 唔入 save（saveGame 唔存 terrain；現時無續戰，reload 後全 0）
         terrain: (function () { var t = [], r, c; for (r = 0; r < ROWS; r++) { t[r] = []; for (c = 0; c < COLS; c++) t[r][c] = (terrain[r] && terrain[r][c]) || 0; } return t; })(),
+        // F10豁免同 terrain：cracked 唔入 saveGame（reload 後全 false）；只俾 probe 讀
+        cracked: (function () { var t = [], r, c; for (r = 0; r < ROWS; r++) { t[r] = []; for (c = 0; c < COLS; c++) t[r][c] = !!(cracked[r] && cracked[r][c]); } return t; })(),
         chargeReady: (Date.now() - chargeStart >= CHARGE_MS) && (Date.now() >= busterUntil) && chargeStart > 0 };
     },
     startBattle: function () {
@@ -5092,6 +6420,7 @@
     pose: function () { var im = $("playerPose"); return { state: poseState, src: im ? im.getAttribute("src") : null }; },
     poseShoot: function () { poseShoot(); return poseState; },
     poseHit: function () { poseHit(); return poseState; },
+    slash: function (mode) { return fxSlashArt(mode || "frontSweep", false); },
     setHand: function (arr) {
       hand = [null, null, null, null, null];
       for (var i = 0; i < arr.length && i < 5; i++) if (CHIP_DEFS[arr[i]]) hand[i] = arr[i];
@@ -5102,11 +6431,13 @@
         player.c = Math.max(0, Math.min(COLS - 1, p.c | 0));
         player.r = Math.max(0, Math.min(ROWS - 1, p.r | 0));
         clampOffBlocked(player, 0, 1); // load clamp：禁行格唔准入
+        stepInto(player.r, player.c); // L2：load clamp 都經 stepInto —— 落位踩裂格即塌；load 強制落位，回傳值唔用
       }
       if (e) {
         enemy.c = Math.max(0, Math.min(COLS - 1, e.c | 0));
         enemy.r = Math.max(0, Math.min(ROWS - 1, e.r | 0));
         clampOffBlocked(enemy, COLS - 1, 1); // load clamp：禁行格唔准入
+        stepInto(enemy.r, enemy.c); // L2：同上
       }
       render();
     },
@@ -5232,6 +6563,16 @@
     claim: function (id) { return shopClaim(id); },
     exchange: function (id) { return shopExchange(id); },
     dismantle: function (id) { return shopDismantle(id); },
+    buyCard: function (id) { return shopBuyCard(id); },
+    chipPrice: function (id) { return CHIP_DEFS[id] ? chipPrice(CHIP_DEFS[id]) : 0; },
+    chipDefs: function () {
+      var ids = Object.keys(CHIP_DEFS), out = {};
+      for (var i = 0; i < ids.length; i++) {
+        var d = CHIP_DEFS[ids[i]];
+        out[ids[i]] = { name: d.name, kind: d.kind, dmg: d.dmg, mb: d.mb, info: d.info };
+      }
+      return { count: ids.length, newIds: CHIP_NEW_IDS.slice(), defs: out };
+    },
     addCard: function (id, n) { return addCard(id, n); },
     grantEco: function (z, sh) {
       var s = loadGame();

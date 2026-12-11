@@ -2,5 +2,11 @@
   "player": {
     "img": "player_shoot.png",
     "muzzle": [0.9989, 0.2908]
+  },
+  "shadow": {
+    "size": 1.83,
+    "flip": -1,
+    "muzzle": [0.7473, 0.2793],
+    "pos": [-0.06, -0.07]
   }
 }

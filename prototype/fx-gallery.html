@@ -46,6 +46,7 @@ button.go{background:var(--acc);color:#241c00;font-weight:700}
 .lane.a{top:0;border-bottom:1px dashed rgba(255,255,255,.08)}
 .lane.b{bottom:0}
 .fxLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fxCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .spark{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;will-change:transform,opacity}
 /* v3 粒子形狀：火星＝拉長光條（燃燒尾），碎片＝不規則多邊形（會翻滾） */
 .spark.streak{border-radius:3px;
@@ -97,6 +98,17 @@ button.go{background:var(--acc);color:#241c00;font-weight:700}
 .bolt .sl.b{top:76%;width:62px;left:-56px}
 .mflash{position:absolute;width:26px;height:26px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
   background:radial-gradient(circle,#fff 0%,rgba(190,240,255,.9) 38%,rgba(70,190,255,.35) 66%,rgba(40,140,255,0) 100%)}
+/* 集氣炮新版：炮口白熱核心 + 同心能量環 + 穿透光束 */
+.whiteflash{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.92) 38%,rgba(255,255,255,0) 72%)}
+.muzzleRing{position:absolute;border-radius:50%;pointer-events:none;
+  border:2px solid #7df9ff;
+  box-shadow:0 0 12px rgba(0,216,255,.9),inset 0 0 8px rgba(180,248,255,.75);
+  will-change:transform,opacity}
+.busterBeam{position:absolute;height:20px;border-radius:0 99px 99px 0;pointer-events:none;transform-origin:0 50%;
+  background:linear-gradient(90deg,#ffffff 0%,rgba(120,240,255,.92) 32%,rgba(0,185,255,.6) 76%,rgba(0,185,255,0) 100%);
+  box-shadow:0 0 18px rgba(41,224,255,.85);will-change:transform,opacity}
+.busterBeam::after{content:'';position:absolute;left:0;top:30%;right:12%;height:40%;border-radius:99px;background:#fff}
 /* v5 斬擊：直接用兩張參考圖（洋紅底由 JS 去背），高度跟角色 120px */
 .slashArt{position:absolute;width:90px;height:120px;pointer-events:none;opacity:0;
   transform:translateX(-50%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));will-change:transform,opacity}
@@ -152,6 +164,59 @@ footer{padding:18px 14px 34px;color:var(--dim);font-size:12.5px;text-align:cente
 @keyframes sheen{to{transform:rotate(360deg)}}
 .shield.hit{border-color:#fff;box-shadow:0 0 26px #cfefff,inset 0 0 30px #cfefff}
 
+/* ===== 影子人獨特招式 CSS 特效 ===== */
+
+/* ① 影縫・暗夜突刺 */
+.shadow-pool {
+  position: absolute; height: 22px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at center, #090612 35%, #3b1c6e 72%, rgba(88, 40, 168, 0) 100%);
+  box-shadow: 0 0 14px #6a28d9, inset 0 0 8px #000;
+}
+.shadow-spike {
+  position: absolute; bottom: 0; width: 16px; pointer-events: none;
+  transform-origin: bottom center;
+  clip-path: polygon(50% 0%, 100% 85%, 75% 100%, 25% 100%, 0% 85%);
+  background: linear-gradient(180deg, #b8f2ff 0%, #6328d9 45%, #120826 100%);
+  filter: drop-shadow(0 0 8px #7df9ff);
+}
+.shadow-cross {
+  position: absolute; width: 64px; height: 10px; border-radius: 99px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(125,249,255,0), #fff 50%, rgba(125,249,255,0));
+  box-shadow: 0 0 12px #7df9ff, 0 0 22px #7832ff;
+}
+
+/* ② 虛實・影武者三連射 */
+.shadow-clone {
+  position: absolute; width: 90px; height: 120px; pointer-events: none;
+  transform: translateX(-50%);
+  filter: brightness(1.4) sepia(1) hue-rotate(175deg) saturate(4) drop-shadow(0 0 10px #38d9ff);
+}
+.shadow-shuriken {
+  position: absolute; width: 28px; height: 28px; pointer-events: none;
+  clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+  background: radial-gradient(circle, #ffffff 15%, #7df9ff 48%, #48249c 85%);
+  box-shadow: 0 0 14px #7df9ff;
+}
+.shadow-shuriken::after {
+  content: ''; position: absolute; inset: 9px; border-radius: 50%; background: #140c28;
+}
+
+/* ③ 暗影結界・百鬼夜行斬 */
+.shadow-domain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 65% 55%, rgba(28, 12, 56, 0.45) 10%, rgba(6, 3, 14, 0.88) 90%);
+}
+.hyakki-slash {
+  position: absolute; height: 8px; border-radius: 99px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(90,30,180,0), #9b5cff 30%, #ffffff 55%, #7df9ff 80%, rgba(125,249,255,0));
+  box-shadow: 0 0 14px #8a3ffc, 0 0 6px #7df9ff;
+}
+.hyakki-emblem {
+  position: absolute; width: 96px; height: 96px; pointer-events: none;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  background: radial-gradient(circle, #ffffff 12%, #7df9ff 42%, #591ec2 78%, rgba(25,10,55,0) 100%);
+  filter: drop-shadow(0 0 18px #7df9ff);
+}
 </style>
 </head>
 <body>
@@ -219,6 +284,68 @@ function makeBolt(L,x,y,opts){
   });
   return b;
 }
+
+/* 炮口爆發：白熱核心 + 兩層同心能量環 + 12 粒扇形飛散火花；
+   withBeam=true 時同步噴出穿透光束（集氣炮「穿透光束」模式用） */
+function spawnMuzzleBurst(L,mx,my,withBeam,dist){
+  const core=document.createElement('div');
+  core.className='whiteflash';
+  core.style.cssText='left:'+(mx-18)+'px;top:'+(my-18)+'px;width:36px;height:36px';
+  L.appendChild(core);
+  core.animate([
+    {opacity:0,transform:'scale(.4)'},
+    {opacity:1,offset:.25,transform:'scale(1.15)'},
+    {opacity:0,transform:'scale(1.6)'}
+  ],{duration:220,easing:'ease-out'}).onfinish=()=>core.remove();
+
+  [0,1].forEach(idx=>{
+    const rg=document.createElement('div');
+    rg.className='muzzleRing';
+    const w=16+idx*8, h=38+idx*16;
+    rg.style.cssText='left:'+(mx+6+idx*7)+'px;top:'+my+'px;width:'+w+'px;height:'+h+'px;margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px';
+    L.appendChild(rg);
+    rg.animate([
+      {transform:'translateX(0) scale(.45)',opacity:0},
+      {transform:'translateX(4px) scale(1)',opacity:.95,offset:.22},
+      {transform:'translateX('+(14+idx*8)+'px) scale(1.48)',opacity:0}
+    ],{duration:280+idx*70,delay:idx*40,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>rg.remove();
+  });
+
+  if(withBeam){
+    const bm=document.createElement('div');
+    bm.className='busterBeam';
+    bm.style.cssText='left:'+(mx+4)+'px;top:'+(my-10)+'px;width:'+dist+'px';
+    L.appendChild(bm);
+    bm.animate([
+      {transform:'scaleX(.12) scaleY(.5)',opacity:0},
+      {transform:'scaleX(1) scaleY(1.15)',opacity:1,offset:.18},
+      {transform:'scaleX(1) scaleY(.85)',opacity:.9,offset:.72},
+      {transform:'scaleX(1.04) scaleY(.15)',opacity:0}
+    ],{duration:360,easing:'cubic-bezier(.2,.8,.25,1)'}).onfinish=()=>bm.remove();
+  }
+
+  for(let i=0;i<12;i++){
+    const sp=document.createElement('span');
+    sp.className='spark streak';
+    const c=i%2===0?'#ffffff':'#5ce8ff';
+    const ang=rnd(-0.95,0.95);
+    const d=rnd(34,78);
+    const deg=ang*180/Math.PI;
+    sp.style.setProperty('--pc',c);
+    sp.style.width=rnd(10,16)+'px';
+    sp.style.height=rnd(2.5,3.8)+'px';
+    sp.style.background='linear-gradient(90deg,rgba(255,255,255,0),'+c+' 65%,#fff)';
+    sp.style.boxShadow='0 0 7px '+c;
+    sp.style.left=(mx+10)+'px';
+    sp.style.top=my+'px';
+    L.appendChild(sp);
+    sp.animate([
+      {transform:'translate(-50%,-50%) rotate('+deg+'deg) scaleX(1.15)',opacity:1},
+      {transform:'translate('+(Math.cos(ang)*d)+'px,'+(Math.sin(ang)*d)+'px) rotate('+deg+'deg) scaleX(.3)',opacity:0}
+    ],{duration:rnd(220,340),easing:'cubic-bezier(.15,.75,.3,1)'}).onfinish=()=>sp.remove();
+  }
+}
+
 /* v5 斬擊用圖：JPEG 洋紅底 → 記憶體 canvas 去背（原檔一個 byte 都唔改）
    只喺顯示時才 keying；洋紅殘邊順手 despill，避免紫邊 */
 const KEYED={};
@@ -454,20 +581,40 @@ vig:{
 },
 slash: {
   title:'斬擊特效',tag:'新',isNew:true,char:true,
-  note:'v10 <b>四段姿勢序列</b>：待機 <code>idle.png</code> → 硬切 <code>slash_start.jpeg</code>（持 170ms，揮劍起手）→ 硬切 <code>slash_end.jpeg</code>（微彈＋爆火花＋微震，持 270ms）→ 60ms 極快淡返待機。三張圖同位置同尺寸，角色全程唔消失。<br><b>新增劍形揮動光弧</b>：由持劍手位置掃出有刃口嘅弧形光帶（外緣白刃＋中線芯光＋兩端收尖），130ms 起手掃到 300ms 斬中幀收。<b>卡下面可切換三種劍</b>：普通劍（基準弧）／長劍（半徑更大、掃幅更長）／闊劍（光帶更厚、斬擊面更闊）。',
+  note:'加大揮動角度幅度同劍刃覆蓋範圍：<b>方案一</b>由高斜向下大跨度劈出（ang −0.55→+0.70）；<b>方案二</b>由低斜向上大角度挑斬（ang 0.72→−0.96）。劍光、16 粒重力火花同命中徑向光爆全部喺 <code>.fxCanvas</code> 上繪；劍刃亦加大：普通劍／長劍／闊劍。',
   build(st){
     naviBig(st,74,16);
-    layer(st);
+
+    /* 劍光/火花/hit burst 全部 canvas 繪（z-index 5，喺角色圖之上） */
+    const fxCv=document.createElement('canvas');
+    fxCv.className='fxCanvas';
+    st.appendChild(fxCv);
+    const fxCtx=fxCv.getContext('2d');
+
+    function syncCanvasSize(){
+      const dpr=Math.min(2,window.devicePixelRatio||1);
+      const w=Math.max(1,st.clientWidth), h=Math.max(1,st.clientHeight);
+      if(fxCv.width!==Math.round(w*dpr)||fxCv.height!==Math.round(h*dpr)){
+        fxCv.width=Math.round(w*dpr);
+        fxCv.height=Math.round(h*dpr);
+      }
+      fxCtx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
     const LEFT=36, BOTTOM=4;
-    /* 待機用透明底 PNG；同兩張 keyed canvas 共用 .slashArt（90×120、同 transform），保證換 pose 唔跳位 */
-    const idle=document.createElement('img');
-    idle.className='slashArt'; idle.alt=''; idle.src='fx-assets/idle.png';
-    idle.style.left=LEFT+'%'; idle.style.bottom=BOTTOM+'px'; idle.style.opacity='0';
+    const SRC_IDLE='fx-assets/idle.png';
+    const SRC_A='fx-assets/slash_start.jpeg';
+    const SRC_B='fx-assets/slash_end.jpeg';
+
+    /* 待機用透明底 PNG；兩張洋紅底 JPEG 用 keyed() 去背後畫入同尺寸 canvas，
+       三張都係 .slashArt（90×120、同 transform），換 pose 唔跳位 */
+    const pose=(el)=>{el.style.left=LEFT+'%';el.style.bottom=BOTTOM+'px';return el;};
+    const idle=pose(document.createElement('img'));
+    idle.className='slashArt'; idle.alt=''; idle.src=SRC_IDLE; idle.style.opacity='0';
     st.appendChild(idle);
-    const mk=(src)=>{
-      const c=document.createElement('canvas');
-      c.className='slashArt'; c.style.left=LEFT+'%'; c.style.bottom=BOTTOM+'px';
-      c.width=896; c.height=1200;
+    const makeKeyed=(src)=>{
+      const c=pose(document.createElement('canvas'));
+      c.className='slashArt'; c.width=896; c.height=1200; c.style.opacity='0';
       keyed(src,()=>{
         const x=c.getContext('2d');
         x.clearRect(0,0,c.width,c.height);
@@ -475,191 +622,330 @@ slash: {
       });
       st.appendChild(c); return c;
     };
-    const SRC_A='fx-assets/slash_start.jpeg', SRC_B='fx-assets/slash_end.jpeg';
-    const A=mk(SRC_A), B=mk(SRC_B);
-    /* ===== v10：三種劍型（普通／長／闊）===== */
-    const SWORD={
-      normal:{label:'普通劍',R:70,span:118,thick:11},
-      long:  {label:'長劍',  R:100,span:150,thick:9},
-      broad: {label:'闊劍',  R:62,span:100,thick:24,double:true}
-    };
-    let sword='normal', arcSeq=0, arcs=[];
+    const A=makeKeyed(SRC_A), B=makeKeyed(SRC_B);
 
-    /* 由持劍手（圓心）掃出一條有劍刃感嘅弧形光帶：厚度兩端收尖，中段最闊 */
-    function arcPath(R,span,thick){
-      const N=30, mid=-12, a0=mid-span/2, a1=mid+span/2;
-      const rad=d=>d*Math.PI/180;
-      const P=(ang,r)=>[(R+r)*Math.cos(rad(ang)),(R+r)*Math.sin(rad(ang))];
-      const out=[],inn=[],core=[];
-      for(let i=0;i<=N;i++){
-        const t=i/N, ang=a0+(a1-a0)*t;
-        const th=thick*Math.pow(Math.sin(Math.PI*t),.6);
-        out.push(P(ang,th/2)); inn.push(P(ang,-th/2)); core.push(P(ang,0));
+    /* 劍刃尺寸（主人原稿數字，唔准改） */
+    const BLADE={
+      normal:{length:108, width:14, coreRatio:0.42},
+      long:  {length:148, width:13, coreRatio:0.38},
+      broad: {length:112, width:28, coreRatio:0.48}
+    };
+
+    let moveMode='frontSweep';
+    let sword='normal';
+    let run=0;
+    let rafId=0;
+    let timers=[];
+    let sparks=[];
+
+    function clearTimers(){
+      timers.forEach(id=>clearTimeout(id));
+      timers=[];
+    }
+    function schedule(ms,fn){
+      const id=setTimeout(()=>{
+        timers=timers.filter(x=>x!==id);
+        fn();
+      },ms);
+      timers.push(id);
+    }
+
+    function paintBladeShape(ctx,len,halfW,coreRatio){
+      const tipInset=Math.min(24,len*0.24);
+
+      const bladeGrad=ctx.createLinearGradient(0,0,len,0);
+      bladeGrad.addColorStop(0,'rgba(220,252,255,0.96)');
+      bladeGrad.addColorStop(0.45,'rgba(64,226,255,0.92)');
+      bladeGrad.addColorStop(1,'rgba(220,252,255,0.99)');
+
+      ctx.fillStyle=bladeGrad;
+      ctx.beginPath();
+      ctx.moveTo(0,-halfW*0.72);
+      ctx.lineTo(len-tipInset,-halfW);
+      ctx.lineTo(len,0);
+      ctx.lineTo(len-tipInset,halfW);
+      ctx.lineTo(0,halfW*0.72);
+      ctx.closePath();
+      ctx.fill();
+
+      const coreHalfW=Math.max(2,halfW*coreRatio);
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(2,-coreHalfW*0.65);
+      ctx.lineTo(len-tipInset*0.65,-coreHalfW*0.85);
+      ctx.lineTo(len-1.5,0);
+      ctx.lineTo(len-tipInset*0.65,coreHalfW*0.85);
+      ctx.lineTo(2,coreHalfW*0.65);
+      ctx.closePath();
+      ctx.fill();
+
+      const hiltGlow=ctx.createRadialGradient(0,0,1,0,0,halfW*1.65);
+      hiltGlow.addColorStop(0,'#ffffff');
+      hiltGlow.addColorStop(0.5,'rgba(125,249,255,0.88)');
+      hiltGlow.addColorStop(1,'rgba(0,195,255,0)');
+      ctx.fillStyle=hiltGlow;
+      ctx.beginPath();
+      ctx.arc(0,0,halfW*1.65,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    /* 方案一：前方突現橫劈（加大角度擺幅同掃擊範圍） */
+    function renderFrontSweep(ctx,p,g,cfg){
+      if(p<=0||p>1) return;
+      const appear=Math.min(1,p/0.20);
+      const fade=p<0.72?1:Math.max(0,1-(p-0.72)/0.28);
+
+      const hx=(g.vcx+48)-p*24;
+      const hy=(g.vTop+0.28*g.vh)+p*32;
+      const ang=-0.55+p*1.25;
+      const len=cfg.length*(0.62+0.38*appear);
+      const halfW=(cfg.width/2)*(0.52+0.48*appear);
+
+      ctx.save();
+      ctx.globalAlpha=fade;
+      ctx.translate(hx,hy);
+      ctx.rotate(ang);
+      ctx.shadowColor='#00d8ff';
+      ctx.shadowBlur=22;
+      paintBladeShape(ctx,len,halfW,cfg.coreRatio);
+      ctx.restore();
+    }
+
+    /* 方案二：低位拉長上挑（加大向上挑斬角度同覆蓋高度） */
+    function renderRisingSlash(ctx,p,g,cfg){
+      if(p<=0||p>1) return;
+      const stretch=Math.min(1,p/0.32);
+      const fade=p<0.72?1:Math.max(0,1-(p-0.72)/0.28);
+
+      const hx=(g.vcx+24)+p*22;
+      const hy=(g.vTop+0.72*g.vh)-p*46;
+      const ang=0.72-p*1.68;
+      const len=cfg.length*(0.28+0.72*stretch);
+      const halfW=(cfg.width/2)*(0.75+0.25*stretch);
+
+      ctx.save();
+      ctx.globalAlpha=fade;
+      ctx.translate(hx,hy);
+      ctx.rotate(ang);
+      ctx.shadowColor='#00d8ff';
+      ctx.shadowBlur=22;
+      paintBladeShape(ctx,len,halfW,cfg.coreRatio);
+      ctx.restore();
+    }
+
+    function addBurstSparks(x,y,count){
+      for(let i=0;i<count;i++){
+        const ang=rnd(-2.5,0.65);
+        const spd=rnd(105,265);
+        sparks.push({
+          x,y,
+          vx:Math.cos(ang)*spd,
+          vy:Math.sin(ang)*spd,
+          life:0,
+          maxLife:rnd(0.26,0.45),
+          len:rnd(9,17),
+          color:i%2===0?'#ffffff':'#6eeeff'
+        });
       }
-      const f=p=>p[0].toFixed(2)+' '+p[1].toFixed(2);
-      let d='M'+out.map(f).join('L');
-      for(let i=N;i>=0;i--) d+='L'+f(inn[i]);
-      return {d:d+'Z', edge:'M'+out.map(f).join('L'), core:'M'+core.map(f).join('L')};
     }
 
-    /* 生成一道劍弧：外緣白刃＋中線芯光＋整體甩動（rotate/scale），230ms 內完成 */
-    function spawnArc(g){
-      const C=SWORD[sword], M=C.R+40, S=M*2, pid='swg'+(++arcSeq);
-      const P=arcPath(C.R,C.span,C.thick);
-      const ns='http://www.w3.org/2000/svg';
-      const wrap=document.createElement('div'); wrap.className='swordWrap';
-      wrap.style.cssText='left:'+(g.vcx+0.30*HERO.w)+'px;top:'+(g.vTop+0.44*g.vh)+'px;'+
-        'width:'+S+'px;height:'+S+'px;opacity:0';
-      const svg=document.createElementNS(ns,'svg');
-      svg.setAttribute('class','swordArc');
-      svg.setAttribute('viewBox',(-M)+' '+(-M)+' '+S+' '+S);
-      svg.style.cssText='width:'+S+'px;height:'+S+'px';
-      const dbl=C.double?arcPath(C.R+15,C.span*.9,C.thick*.34):null;
-      svg.innerHTML='<defs><linearGradient id="'+pid+'" x1="0" y1="0" x2=".9" y2=".9">'+
-        '<stop offset="0" stop-color="#7df9ff" stop-opacity=".12"/>'+
-        '<stop offset=".28" stop-color="#bff3ff" stop-opacity=".6"/>'+
-        '<stop offset=".62" stop-color="#eafcff" stop-opacity=".95"/>'+
-        '<stop offset="1" stop-color="#ffffff"/></linearGradient></defs>'+
-        (dbl?'<path class="band" d="'+dbl.d+'" fill="url(#'+pid+')" opacity=".8"/>'+
-             '<path class="edge" d="'+dbl.edge+'" fill="none" stroke="#dffbff" stroke-width="1.6" stroke-linecap="round"/>':'')+
-        '<path class="band" d="'+P.d+'" fill="url(#'+pid+')"/>'+
-        '<path class="edge" d="'+P.edge+'" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+
-        '<path class="core" d="'+P.core+'" fill="none" stroke="rgba(160,244,255,.9)" stroke-width="1.4" stroke-linecap="round"/>'+
-        '<path class="iedge" d="'+P.core.replace('M','M')+'" fill="none" stroke="rgba(120,225,255,.5)" stroke-width="1"/>';
-      /* 刃尖光點：喺 t=1（掃落終點）位置閃一下，強化「劍鋒」感 */
-      const rad=d=>d*Math.PI/180, ax=(C.R)*Math.cos(rad(-12+C.span/2)), ay=(C.R)*Math.sin(rad(-12+C.span/2));
-      const tip=document.createElementNS(ns,'circle');
-      tip.setAttribute('class','tip'); tip.setAttribute('cx',ax.toFixed(1)); tip.setAttribute('cy',ay.toFixed(1));
-      tip.setAttribute('r','3.4'); tip.setAttribute('fill','#fff');
-      svg.appendChild(tip);
-      wrap.appendChild(svg); st.appendChild(wrap); arcs.push(wrap);
-      /* 白刃由起手端掃到刃尖（dash 掃描）→ 一眼睇到係「劍揮過」唔係光條 */
-      [...svg.querySelectorAll('.edge'),svg.querySelector('.core')].forEach(el=>{
-        const len=el.getTotalLength();
-        el.style.strokeDasharray=len; el.style.strokeDashoffset=len;
-        el.animate([{strokeDashoffset:len},{strokeDashoffset:0}],
-          {duration:120,easing:'cubic-bezier(.3,.9,.3,1)',fill:'forwards'});
-      });
-      wrap.animate([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.7},{opacity:0}],
-        {duration:230,easing:'ease-out',fill:'forwards'});
-      svg.animate([{transform:'rotate(-11deg) scale(.9)'},
-        {transform:'rotate(-4deg) scale(1)',offset:.35},
-        {transform:'rotate(6deg) scale(1.06)',offset:.75},
-        {transform:'rotate(12deg) scale(1.1)'}],
-        {duration:220,easing:'cubic-bezier(.2,.85,.25,1)',fill:'forwards'});
-      const kill=()=>{wrap.remove();arcs=arcs.filter(x=>x!==wrap);};
-      setTimeout(kill,320);
+    function getHitPoint(g,cfg){
+      if(moveMode==='risingSlash'){
+        const hx=g.vcx+42, hy=g.vTop+0.36*g.vh, ang=-0.62;
+        return {x:hx+Math.cos(ang)*cfg.length*0.85, y:hy+Math.sin(ang)*cfg.length*0.85};
+      }
+      const hx=g.vcx+34, hy=g.vTop+0.48*g.vh, ang=0.45;
+      return {x:hx+Math.cos(ang)*cfg.length*0.85, y:hy+Math.sin(ang)*cfg.length*0.85};
     }
 
-    /* 卡內劍型切換（只影響第 8 卡）：普通／長／闊 */
-    (function(){
-      const card=st.closest('.card'); if(!card) return;
-      const bar=document.createElement('div'); bar.className='swordBar';
-      const lb=document.createElement('span'); lb.className='lbl'; lb.textContent='劍型：'; bar.appendChild(lb);
-      ['normal','long','broad'].forEach(k=>{
-        const b=document.createElement('button'); b.type='button'; b.dataset.sw=k; b.textContent=SWORD[k].label;
-        b.onclick=()=>{sword=k;[].forEach.call(bar.querySelectorAll('button'),x=>x.classList.toggle('on',x.dataset.sw===k));fire();};
-        bar.appendChild(b);
+    function renderSlashFx(now,startTs,g){
+      syncCanvasSize();
+      fxCtx.clearRect(0,0,st.clientWidth,st.clientHeight);
+
+      const elapsed=now-startTs;
+      const p=Math.min(1,Math.max(0,(elapsed-130)/360));
+      const cfg=BLADE[sword]||BLADE.normal;
+
+      if(elapsed>=130&&elapsed<=520){
+        if(moveMode==='risingSlash'){
+          renderRisingSlash(fxCtx,p,g,cfg);
+        }else{
+          renderFrontSweep(fxCtx,p,g,cfg);
+        }
+      }
+
+      if(elapsed>=300&&elapsed<=450){
+        const kp=(elapsed-300)/150;
+        const pt=getHitPoint(g,cfg);
+        fxCtx.save();
+        fxCtx.globalAlpha=(1-kp)*0.88;
+        const rad=fxCtx.createRadialGradient(pt.x,pt.y,1,pt.x,pt.y,30*(0.5+kp));
+        rad.addColorStop(0,'#ffffff');
+        rad.addColorStop(0.5,'rgba(125,249,255,0.68)');
+        rad.addColorStop(1,'rgba(125,249,255,0)');
+        fxCtx.fillStyle=rad;
+        fxCtx.beginPath();
+        fxCtx.arc(pt.x,pt.y,30*(0.5+kp),0,Math.PI*2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      const dt=1/60;
+      sparks=sparks.filter(s=>{
+        s.life+=dt;
+        if(s.life>=s.maxLife) return false;
+        s.x+=s.vx*dt;
+        s.y+=s.vy*dt;
+        s.vy+=320*dt;
+        const k=1-s.life/s.maxLife;
+        const mag=Math.hypot(s.vx,s.vy)||1;
+        fxCtx.save();
+        fxCtx.globalAlpha=k;
+        fxCtx.strokeStyle=s.color;
+        fxCtx.lineWidth=2.6*k;
+        fxCtx.lineCap='round';
+        fxCtx.beginPath();
+        fxCtx.moveTo(s.x,s.y);
+        fxCtx.lineTo(s.x-(s.vx/mag)*s.len,s.y-(s.vy/mag)*s.len);
+        fxCtx.stroke();
+        fxCtx.restore();
+        return true;
       });
-      bar.querySelector('[data-sw="normal"]').classList.add('on');
-      card.insertBefore(bar, card.querySelector('.note'));
-    })();
-    let run=0;                              /* run token：重播時舊 timer／舊預載回呼自動作廢 */
-    const put=(el,o,sc)=>{el.style.opacity=o;
-      el.style.transform='translateX(-50%) scale('+sc+')';};
-    const reset=()=>{
-      [idle,A,B].forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
-      put(idle,0,1); put(A,0,1); put(B,0,1);
-      arcs.slice().forEach(w=>w.remove()); arcs=[];   /* 重播時清走上一輪劍弧，唔累積 */
+
+      if(elapsed<650||sparks.length>0){
+        rafId=requestAnimationFrame(ts=>renderSlashFx(ts,startTs,g));
+      }
+    }
+
+    const put=(el,o,sc)=>{
+      el.style.opacity=String(o);
+      el.style.transform='translateX(-50%) scale('+(sc==null?1:sc)+')';
     };
+
+    const reset=()=>{
+      clearTimers();
+      if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+      sparks=[];
+      fxCtx.clearRect(0,0,st.clientWidth,st.clientHeight);
+      [idle,A,B].forEach(el=>{
+        el.getAnimations().forEach(a=>a.cancel());
+        put(el,0,1);
+      });
+    };
+
     function fire(){
       const my=++run;
       reset();
-      put(idle,1,1);                    /* 重播即刻顯示待機：唔等兩張洋紅幀 keyed，唔會有空白期 */
-      /* 兩張洋紅底幀未 keyed 好之前唔切走待機 — 任何時刻都要見到角色 */
-      keyed(SRC_A,()=>keyed(SRC_B,()=>{
+      put(idle,1,1);
+
+      const startSequence=()=>{
         if(my!==run) return;
-        const L=layer(st), g=geom(st,idle);
-        const at=(ms,fn)=>setTimeout(()=>{if(my===run)fn();},ms);
-        /* 四段：idle 0→130｜A 130→300｜B 300→570（300-356 微彈）｜idle 570 起 60ms 極快淡返
-           原子 swap：新幀先 put(1)、舊幀後 put(0)，同一個回調內完成 →
-           舊幀「先消失」嘅空白幀唔會出現，任何一次 render 都至少有一個 pose 可見 */
+        const g=geom(st,idle);
+        const cfg=BLADE[sword]||BLADE.normal;
+        const at=(ms,fn)=>schedule(ms,()=>{if(my===run)fn();});
         const swap=(on,off,sc)=>{put(on,1,sc); put(off,0,1);};
-        put(idle,1,1);                                     /* 0ms：待機已經在場（同步，唔等 timer） */
-        at(130,()=>{swap(A,idle,.96); spawnArc(g);});       /* idle→A：A 先出、idle 後 cut；同時起劍光 */
+
+        const startTs=performance.now();
+        rafId=requestAnimationFrame(ts=>renderSlashFx(ts,startTs,g));
+
+        put(idle,1,1);
+        at(130,()=>swap(A,idle,.96));
         at(150,()=>put(A,1,1));
-        at(300,()=>swap(B,A,.95));                         /* A→B：B 先出、A 後 cut */
-        at(318,()=>put(B,1,1.05));                         /* 斬中衝擊微彈 1→1.05 */
+        at(300,()=>{
+          swap(B,A,.95);
+          const pt=getHitPoint(g,cfg);
+          addBurstSparks(pt.x,pt.y,16);
+          shakeOnce(st);
+        });
+        at(318,()=>put(B,1,1.05));
         at(356,()=>put(B,1,1));
-        at(570,()=>{                                       /* B→idle：idle 先出、B 後 cut */
+        at(570,()=>{
           idle.getAnimations().forEach(a=>a.cancel());
-          put(idle,1,1);                                   /* 返待機：60ms 極快淡（.35→1） */
+          put(idle,1,1);
           idle.animate([{opacity:.35},{opacity:1}],{duration:60,easing:'ease-out'});
           put(B,0,1);
         });
-        /* 300ms（完結幀出現同一刻）：斬中位爆火花（光條＋碎片）＋中心白閃＋微震 */
-        const bx=g.vcx+56, by=g.vTop+0.46*g.vh;
-        at(300,()=>{
-          const wf=document.createElement('div'); wf.className='whiteflash';
-          wf.style.cssText='left:'+(bx-27)+'px;top:'+(by-27)+'px;width:54px;height:54px';
-          L.appendChild(wf);
-          wf.animate([{opacity:.92,transform:'scale(.5)'},{opacity:0,transform:'scale(1.25)'}],
-            {duration:170,easing:'ease-out'}).onfinish=()=>wf.remove();
-          for(let i=0;i<12;i++){
-            const c=['#ffffff','#cfefff','#7df9ff'][i%3];
-            const a=rnd(-2.6,-0.15), d=rnd(26,72);
-            if(i%3===2){
-              const sp=document.createElement('span'); sp.className='spark debris';
-              const sz=rnd(6,9);
-              sp.style.width=sp.style.height=sz+'px';
-              sp.style.background=c; sp.style.boxShadow='0 0 7px '+c;
-              sp.style.clipPath=DEBRIS_CLIP[i%DEBRIS_CLIP.length];
-              sp.style.left=bx+'px'; sp.style.top=by+'px'; L.appendChild(sp);
-              const d0=rnd(0,360), d1=d0+rnd(180,540);
-              sp.animate([{transform:'translate(-50%,-50%) rotate('+d0+'deg)',opacity:1},
-                {transform:'translate('+(Math.cos(a)*d-4)+'px,'+(Math.sin(a)*d-4)+'px) rotate('+d1+'deg) scale(.3)',opacity:0}],
-                {duration:rnd(280,420),easing:'cubic-bezier(.15,.75,.3,1)'}).onfinish=()=>sp.remove();
-            }else{
-              const sp=document.createElement('span'); sp.className='spark streak';
-              sp.style.setProperty('--pc',c);
-              sp.style.width=rnd(12,17)+'px'; sp.style.height=rnd(3,4)+'px';
-              sp.style.background='linear-gradient(90deg,rgba(255,255,255,0),'+c+' 65%,#fff)';
-              sp.style.boxShadow='0 0 8px '+c;
-              sp.style.left=bx+'px'; sp.style.top=by+'px'; L.appendChild(sp);
-              const deg=a*180/Math.PI;
-              sp.animate([{transform:'translate(-50%,-50%) rotate('+deg+'deg) scaleX(1.2)',opacity:1},
-                {transform:'translate('+(Math.cos(a)*d-4)+'px,'+(Math.sin(a)*d-4)+'px) rotate('+deg+'deg) scaleX(.3)',opacity:0}],
-                {duration:rnd(280,420),easing:'cubic-bezier(.15,.75,.3,1)'}).onfinish=()=>sp.remove();
-            }
-          }
-          shakeOnce(st);
-        });
-      }));
+      };
+
+      keyed(SRC_A,()=>keyed(SRC_B,startSequence));
     }
+
+    /* 卡底兩條 bar：出現＆位置（兩方案）＋ 尺寸（三劍），切換即 fire */
+    (function(){
+      const card=st.closest('.card'); if(!card) return;
+      const noteEl=card.querySelector('.note');
+      const posBar=document.createElement('div'); posBar.className='swordBar'; posBar.id='posBar';
+      posBar.innerHTML='<span class="lbl">出現＆位置：</span>'+
+        '<button type="button" data-po="frontSweep" class="on">方案一：前方突現橫劈</button>'+
+        '<button type="button" data-po="risingSlash">方案二：低位拉長上挑</button>';
+      const swordBar=document.createElement('div'); swordBar.className='swordBar'; swordBar.id='swordBar';
+      swordBar.innerHTML='<span class="lbl">尺寸：</span>'+
+        '<button type="button" data-sw="normal" class="on">普通劍</button>'+
+        '<button type="button" data-sw="long">長劍</button>'+
+        '<button type="button" data-sw="broad">闊劍</button>';
+      const ins=bar=>{noteEl?card.insertBefore(bar,noteEl):card.appendChild(bar);};
+      ins(posBar); ins(swordBar);
+      posBar.querySelectorAll('button').forEach(b=>{
+        b.onclick=()=>{
+          moveMode=b.dataset.po;
+          posBar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+          fire();
+        };
+      });
+      swordBar.querySelectorAll('button').forEach(b=>{
+        b.onclick=()=>{
+          sword=b.dataset.sw;
+          swordBar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+          fire();
+        };
+      });
+    })();
+
     return fire;
   }
 },
 charge:{
   title:'集氣炮發射',tag:'大招',char:true,
-  note:'零前搖：撳即射。細長<b>錐形能量彈</b>（白熱核心＋能量外層＋漸隱拖尾＋速度線）即時飛出，480ms 後連殘骸一齊清走。',
+  note:'零前搖：撳即射，切換 <code>shoot.png</code> 並於炮口爆出<b>同心能量環＋扇形飛散火花</b>。可切換<b>錐形能量彈</b>或<b>穿透光束</b>。',
   build(st){
     const me=hero(st,24);
     layer(st);
-    return ()=>{
+    let shotMode='bolt';
+    const fire=()=>{
       const L=layer(st), g=geom(st,me);
-      pose(me,'shoot',240);
+      pose(me,'shoot',260);
       /* v7 再上移：彈心離底 bottom≈91.9px（由 69.9 累升 22px），貼槍口高度飛出 */
       const my=g.muzzle.y-21;
-      muzzleFlash(L,{muzzle:{x:g.muzzle.x,y:my}});
-      const bolt=makeBolt(L,g.muzzle.x+12,my,{w:124,h:30});
       const dist=st.clientWidth*0.72;
-      bolt.animate([
-        {transform:'translate(-50%,-50%) scaleX(.72)',opacity:0},
-        {transform:'translate(-50%,-50%) scaleX(1)',opacity:1,offset:.10},
-        {transform:'translate(calc(-50% + '+dist+'px),-50%) scaleX(1)',opacity:1,offset:.92},
-        {transform:'translate(calc(-50% + '+(dist+18)+'px),-50%) scaleX(1.06)',opacity:0}
-      ],{duration:480,easing:'cubic-bezier(.25,.55,.35,1)'}).onfinish=()=>bolt.remove();
+      spawnMuzzleBurst(L,g.muzzle.x+2,my,shotMode==='beam',dist);
+      if(shotMode==='bolt'){
+        const bolt=makeBolt(L,g.muzzle.x+14,my,{w:124,h:30});
+        bolt.animate([
+          {transform:'translate(-50%,-50%) scaleX(.72)',opacity:0},
+          {transform:'translate(-50%,-50%) scaleX(1)',opacity:1,offset:.10},
+          {transform:'translate(calc(-50% + '+dist+'px),-50%) scaleX(1)',opacity:1,offset:.92},
+          {transform:'translate(calc(-50% + '+(dist+18)+'px),-50%) scaleX(1.06)',opacity:0}
+        ],{duration:480,easing:'cubic-bezier(.25,.55,.35,1)'}).onfinish=()=>bolt.remove();
+      }
     };
+    /* 模式掣：放卡底 .ctl 下面（沿用 gallery .swordBar 樣式），兩掣互斥、切換即射一次 */
+    const card=st.closest('.card'), ctl=card&&card.querySelector('.ctl');
+    if(ctl){
+      const bar=document.createElement('div');
+      bar.className='swordBar modeBar';
+      bar.innerHTML='<span class="lbl">炮擊：</span>'+
+        '<button type="button" data-sm="bolt" class="on">錐形能量彈</button>'+
+        '<button type="button" data-sm="beam">穿透光束</button>';
+      ctl.insertAdjacentElement('afterend',bar);
+      bar.querySelectorAll('button').forEach(b=>{
+        b.onclick=()=>{
+          shotMode=b.dataset.sm;
+          bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+          fire();
+        };
+      });
+    }
+    return fire;
   }
 },
 chargeup:{
@@ -961,9 +1247,184 @@ shield:{
     };
   }
 }
+,
+shadow_stitch: {
+  title: '影縫・暗夜突刺', tag: '影子人', isNew: true, char: true,
+  note: '角色遁入影陣消失 $\\to$ 敵人腳下黑影擴張刺出暗影尖刺定身 $\\to$ 十字白青光斬瞬殺收招。',
+  build(st) {
+    const me = hero(st, 24);
+    naviBig(st, 74, 16);
+    layer(st);
+    return () => {
+      const L = layer(st), g = geom(st, me), p = ep(st, 74, 16);
+      const groundY = st.clientHeight - 16;
+
+      // 1. 己方腳下影池展開，本體半透明遁地
+      const pool1 = document.createElement('div'); pool1.className = 'shadow-pool';
+      pool1.style.cssText = `left:${g.vcx - 36}px;top:${groundY - 11}px;width:72px`;
+      L.appendChild(pool1);
+      pool1.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .3 }, { transform: 'scale(0)', opacity: 0 }], { duration: 480 }).onfinish = () => pool1.remove();
+      me.animate([{ opacity: 1, transform: 'translateX(-50%) scaleY(1)' }, { opacity: .18, transform: 'translateX(-50%) scaleY(.75)', offset: .25 }, { opacity: .18, offset: .78 }, { opacity: 1, transform: 'translateX(-50%) scaleY(1)' }], { duration: 760 });
+
+      // 2. 220ms 後敵人腳下黑影暴起 + 3 根暗影尖刺穿出
+      setTimeout(() => {
+        const pool2 = document.createElement('div'); pool2.className = 'shadow-pool';
+        pool2.style.cssText = `left:${p.x - 48}px;top:${groundY - 11}px;width:96px`;
+        L.appendChild(pool2);
+        pool2.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .25 }, { transform: 'scale(.8)', opacity: 0 }], { duration: 540 }).onfinish = () => pool2.remove();
+
+        [-22, 0, 22].forEach((dx, idx) => {
+          const sp = document.createElement('div'); sp.className = 'shadow-spike';
+          const h = idx === 1 ? 82 : 62;
+          sp.style.cssText = `left:${p.x + dx - 8}px;bottom:16px;height:${h}px`;
+          L.appendChild(sp);
+          sp.animate([
+            { transform: `rotate(${dx * 0.4}deg) scaleY(0)`, opacity: 0 },
+            { transform: `rotate(${dx * 0.4}deg) scaleY(1.12)`, opacity: 1, offset: .35 },
+            { transform: `rotate(${dx * 0.4}deg) scaleY(1)`, opacity: .9, offset: .7 },
+            { transform: `rotate(${dx * 0.4}deg) scaleY(0)`, opacity: 0 }
+          ], { duration: 420, delay: idx * 35, easing: 'cubic-bezier(.15,.85,.3,1)' }).onfinish = () => sp.remove();
+        });
+
+        // 3. 420ms 十字迴旋斬擊爆開 + 震動
+        setTimeout(() => {
+          [-38, 38].forEach(ang => {
+            const cr = document.createElement('div'); cr.className = 'shadow-cross';
+            cr.style.cssText = `left:${p.x - 32}px;top:${p.y - 5}px`;
+            L.appendChild(cr);
+            cr.animate([
+              { transform: `rotate(${ang}deg) scaleX(.2)`, opacity: 0 },
+              { transform: `rotate(${ang}deg) scaleX(1.25)`, opacity: 1, offset: .35 },
+              { transform: `rotate(${ang}deg) scaleX(1.4)`, opacity: 0 }
+            ], { duration: 240, easing: 'ease-out' }).onfinish = () => cr.remove();
+          });
+          shakeOnce(st);
+        }, 200);
+      }, 220);
+    };
+  }
+},
+
+shadow_clone_barrage: {
+  title: '虛實・影武者三連射', tag: '影子人', isNew: true, char: true,
+  note: '分身前後閃出形成三路交叉陣型，同步連射高速旋轉嘅暗藍光刃手裏劍。',
+  build(st) {
+    const me = hero(st, 22);
+    naviBig(st, 76, 16);
+    layer(st);
+    return () => {
+      const L = layer(st), g = geom(st, me), p = ep(st, 76, 16);
+      pose(me, 'shoot', 460);
+
+      // 生成 2 個半透明青藍影分身（上下錯位）
+      const offsets = [
+        { dx: -16, dy: -26, delay: 0 },
+        { dx: 18,  dy: 14,  delay: 50 }
+      ];
+      offsets.forEach(o => {
+        const cl = document.createElement('img');
+        cl.src = 'fx-assets/shoot.png';
+        cl.className = 'shadow-clone';
+        cl.style.cssText = `left:${me.offsetLeft + o.dx}px;bottom:${8 - o.dy}px;opacity:0`;
+        L.appendChild(cl);
+        cl.animate([
+          { opacity: 0, transform: 'translateX(-70%) scale(.9)' },
+          { opacity: .72, transform: 'translateX(-50%) scale(1)', offset: .22 },
+          { opacity: .72, transform: 'translateX(-50%) scale(1)', offset: .78 },
+          { opacity: 0, transform: 'translateX(-40%) scale(.95)' }
+        ], { duration: 540, delay: o.delay }).onfinish = () => cl.remove();
+      });
+
+      // 本體 + 2 分身共 3 路射出旋轉手裏劍（每路 2 發）
+      const lanes = [g.muzzle.y - 28, g.muzzle.y - 4, g.muzzle.y + 14];
+      lanes.forEach((sy, laneIdx) => {
+        for (let wave = 0; wave < 2; wave++) {
+          setTimeout(() => {
+            const sh = document.createElement('div'); sh.className = 'shadow-shuriken';
+            const sx = g.muzzle.x + (laneIdx === 2 ? 14 : 0);
+            sh.style.cssText = `left:${sx}px;top:${sy}px`;
+            L.appendChild(sh);
+            const dist = (p.x - sx) + rnd(-10, 12);
+            const ty = (p.y - sy) * 0.65 + rnd(-14, 14);
+            sh.animate([
+              { transform: 'translate(-50%,-50%) rotate(0deg) scale(.5)', opacity: 0 },
+              { transform: `translate(${dist * .25}px, ${ty * .25}px) rotate(240deg) scale(1)`, opacity: 1, offset: .18 },
+              { transform: `translate(${dist}px, ${ty}px) rotate(900deg) scale(1.15)`, opacity: 1, offset: .88 },
+              { transform: `translate(${dist + 18}px, ${ty}px) rotate(1080deg) scale(.3)`, opacity: 0 }
+            ], { duration: 360, easing: 'cubic-bezier(.25,.6,.35,1)' }).onfinish = () => sh.remove();
+          }, laneIdx * 55 + wave * 130);
+        }
+      });
+    };
+  }
+},
+
+hyakki_night_slash: {
+  title: '暗影結界・百鬼夜行斬', tag: 'Giga大招', isNew: true, char: true,
+  note: '黑夜結界籠罩 $\\to$ 敵陣高速 Z 字型瞬移斬擊殘影 $\\to$ 中央巨大四手裏劍暗影風暴引爆。',
+  build(st) {
+    const me = hero(st, 22);
+    naviBig(st, 72, 16);
+    layer(st);
+    return () => {
+      const L = layer(st), p = ep(st, 72, 16);
+
+      // 1. 黑夜暗影結界降臨
+      const dom = document.createElement('div'); dom.className = 'shadow-domain';
+      L.appendChild(dom);
+      dom.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: 960 }).onfinish = () => dom.remove();
+
+      // 本體高速瞬移隱身
+      me.animate([{ opacity: 1 }, { opacity: .1, offset: .12 }, { opacity: .1, offset: .78 }, { opacity: 1 }], { duration: 920 });
+
+      // 2. Z 字型 5 連瞬移斬擊光痕
+      const cuts = [
+        { x: p.x - 45, y: p.y - 36, w: 110, ang: 24,  t: 120 },
+        { x: p.x - 35, y: p.y + 10, w: 115, ang: -28, t: 210 },
+        { x: p.x - 50, y: p.y - 18, w: 125, ang: 12,  t: 300 },
+        { x: p.x - 30, y: p.y - 42, w: 105, ang: 52,  t: 380 },
+        { x: p.x - 42, y: p.y + 18, w: 120, ang: -42, t: 460 }
+      ];
+      cuts.forEach(c => {
+        setTimeout(() => {
+          const sl = document.createElement('div'); sl.className = 'hyakki-slash';
+          sl.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px`;
+          L.appendChild(sl);
+          sl.animate([
+            { transform: `rotate(${c.ang}deg) scaleX(0)`, opacity: 0 },
+            { transform: `rotate(${c.ang}deg) scaleX(1.15)`, opacity: 1, offset: .3 },
+            { transform: `rotate(${c.ang}deg) scaleX(1)`, opacity: 0 }
+          ], { duration: 240, easing: 'ease-out' }).onfinish = () => sl.remove();
+        }, c.t);
+      });
+
+      // 3. 560ms 敵陣中央巨型四手裏劍影之風暴爆發 + 擴散光環 + 強震
+      setTimeout(() => {
+        const emb = document.createElement('div'); emb.className = 'hyakki-emblem';
+        emb.style.cssText = `left:${p.x - 48}px;top:${p.y - 48}px`;
+        L.appendChild(emb);
+        emb.animate([
+          { transform: 'scale(.2) rotate(0deg)', opacity: 0 },
+          { transform: 'scale(1.25) rotate(135deg)', opacity: 1, offset: .4 },
+          { transform: 'scale(1.6) rotate(270deg)', opacity: 0 }
+        ], { duration: 420, easing: 'cubic-bezier(.15,.8,.3,1)' }).onfinish = () => emb.remove();
+
+        const rg = document.createElement('div'); rg.className = 'ring';
+        rg.style.cssText = `left:${p.x - 16}px;top:${p.y - 16}px;width:32px;height:32px;border-color:#7df9ff`;
+        L.appendChild(rg);
+        rg.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(4.2)', opacity: 0 }], { duration: 450 }).onfinish = () => rg.remove();
+
+        shakeOnce(st);
+      }, 560);
+    };
+  }
+}
 };
 
-const order=['smooth','spark','boom','flash','dmgnum','shake','vig','slash','charge','chargeup','throw','terrain','heal','shield'];
+const order = [
+  'smooth','spark','boom','flash','dmgnum','shake','vig','slash','charge','chargeup','throw','terrain','heal','shield',
+  'shadow_stitch', 'shadow_clone_barrage', 'hyakki_night_slash'
+];
 const grid=$('#grid'); const picked=new Set();
 order.forEach((k,i)=>{
   const f=FX[k];
